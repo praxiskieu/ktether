@@ -1,0 +1,822 @@
+# MVP tasks — v0.1
+
+This is the delivery backlog for the local engineering quiz platform. Tasks describe future work; unchecked tasks are not completed features. The [delivery plan](MVP_DELIVERY_PLAN.md), [review decisions](MVP_REVIEW_DECISIONS.md), and [security policy](../SECURITY.md) remain the requirements sources. This file does not implement or publish the product.
+
+## How to use this backlog
+
+- Each checkbox is one small outcome intended for one focused pull request or one human activity. Split a task further if it cannot be reviewed independently; preserve its ID as the parent. Do not treat a milestone as a single task.
+- All tasks start **To do**. Mark one complete only when its task-specific definition of done (DoD) is demonstrated and its dependencies are complete. Record the PR, check output, or private evidence location below the task when completing it.
+- Every implementation task also requires relevant available checks, synthetic examples, and updated affected documentation. Do not add tests that merely repeat implementation; prove the stated behavior and failure boundaries.
+- Examples are acceptance scenarios and planned command behavior, not a claim that commands currently work. Owner is an accountable role, not an assigned person. Human approval, private source authorization, pilot participation, repository settings, and public release remain human actions.
+- Work follows dependencies, not just task numbering. M1–M5 are gates for the public v0.1 release; M6 includes release preparation and post-release observation. Milestone acceptance uses every DoD plus the gates below.
+- No deadline or effort commitment is inferred. Ten thousand GitHub stars is an ambition, not a DoD or a release requirement.
+
+## Approved UI reference
+
+Implement the approved v2 reference in the [design guide](../assets/ui-reference/README.md), [screen gallery](../assets/ui-reference/index.html), and [interactive prototype](../assets/ui-reference/prototype.html). The prototype illustrates layout and interaction; use real API data, shared scoring, and validated packages in production. Its synthetic answer keys, sample fingerprints, reference-state selector, and simulated retries are not production behavior.
+
+- White page (`#FFFFFF`), black header/text (`#111111`), blue actions/focus (`#185ADB`), grey supporting text/dividers, and pale blue selected answers (`#F1F5FF`).
+- Arial/Helvetica typography, 27–30 px page headings, flat quiz rows, 4 px control corners, and a single-column question flow. No hero section, decorative cards, promotional copy, or question sidebar.
+- Containers: 1000 px including desktop gutters; 900 px for questions. At widths of 600 px or less, use 20 px gutters and natural page scrolling. See the guide for component spacing.
+- Catalogue → question → confirm submission → results. Blank answers count as incorrect after confirmation. Leaving an active attempt asks before clearing answers; retaking starts fresh.
+- Show correctness and evidence only after submission. State “Correct” or “Incorrect” in text. Evidence shows the recorded file location/version and an explicit freshness-unchecked notice, with no browser source-file reader.
+- Keep controls at least 44 px, show focus, and support keyboard navigation, dialog cancellation, zoom, and narrow layouts. The approved reference still needs implementation-time browser verification.
+
+MVP-061–MVP-064 are small UI tasks added after the reference was approved. Existing IDs and task statuses are preserved; dependencies determine work order. This update does not mark UI implementation complete.
+
+## Milestone index
+
+| Milestone | Tasks | Acceptance outcome |
+| --- | --- | --- |
+| M1 — Content core | MVP-001–MVP-011 | Shared schemas, semantic checks, digests, and exact-set scoring work with synthetic fixtures. |
+| M2 — Authoring | MVP-012–MVP-027 | Selected sources become reviewed, atomically published quizzes; changed evidence is traced. |
+| M3 — Learner | MVP-028–MVP-040, MVP-061–MVP-064 | The approved simple UI works on desktop/mobile, with both question types, confirmation, results, and evidence. |
+| M4 — Try and operate | MVP-041–MVP-047 | Offline demo, native OS checks, tested commands, and safe restore are repeatable. |
+| M5 — Pilot | MVP-048–MVP-052 | Three teams complete the measured pilot; blocking failures are fixed and retried. |
+| M6 — Release and adoption | MVP-053–MVP-060 | Public v0.1 has license, contribution/reporting paths, release evidence, and a feedback loop. |
+
+Start with **MVP-001**. The first integrated demonstration is **MVP-041**, after authoring and learner dependencies pass.
+
+## M1 — Content core
+
+<a id="mvp-001"></a>
+### MVP-001 — Initialize the TypeScript workspaces
+
+- [ ] **Status:** To do.
+- **Owner:** Developer
+- **Description:** Create the four module directories and root npm workspace configuration from the delivery plan.
+- **DoD:** Node.js 26 and npm 11 versions are pinned; lockfile is committed; a clean npm ci succeeds; core, CLI, server, and web build entry points exist.
+- **Example:** packages/core builds independently of apps/web.
+- **Dependencies:** None.
+- **References:** [Delivery plan](MVP_DELIVERY_PLAN.md), [Architecture](../ARCHITECTURE.md)
+- **Completion evidence:** Pending.
+
+<a id="mvp-002"></a>
+### MVP-002 — Add shared developer check commands
+
+- [ ] **Status:** To do.
+- **Owner:** Developer
+- **Description:** Wire type checking, build, and Vitest commands for implemented workspaces.
+- **DoD:** Root build, typecheck, and test scripts run real checks; an intentionally invalid TypeScript fixture fails type checking; unfinished commands are documented rather than presented as working.
+- **Example:** npm run build builds core before its consumers.
+- **Dependencies:** [MVP-001](#mvp-001)
+- **References:** [Delivery plan](MVP_DELIVERY_PLAN.md), [Test plan](TEST_PLAN.md)
+- **Completion evidence:** Pending.
+
+<a id="mvp-003"></a>
+### MVP-003 — Define the draft JSON Schema
+
+- [ ] **Status:** To do.
+- **Owner:** Developer
+- **Description:** Create the version 1 draft schema and shared content types, resolving unresolved-evidence representation explicitly.
+- **DoD:** Schema 2020-12 accepts both draft question types; unknown compatible optional fields are permitted; missing required structure fails; unresolved evidence stays draft and cannot masquerade as approved.
+- **Example:** A draft question can record an evidence gap without inventing a correct answer.
+- **Dependencies:** [MVP-001](#mvp-001)
+- **References:** [Content model](CONTENT_MODEL.md), [Generation workflow](CONTENT_GENERATION_WORKFLOW.md), [API and data contracts](API_AND_DATA_CONTRACTS.md)
+- **Completion evidence:** Pending.
+
+<a id="mvp-004"></a>
+### MVP-004 — Define the reviewed JSON Schema
+
+- [ ] **Status:** To do.
+- **Owner:** Developer
+- **Description:** Extend the draft shape with explicit per-question review records.
+- **DoD:** Approved records require a nonempty reviewer, UTC timestamp, and digest; rejected/draft records cannot retain active approval metadata; fixtures cover all three states.
+- **Example:** An approved question without reviewedAt fails validation.
+- **Dependencies:** [MVP-003](#mvp-003)
+- **References:** [Content model](CONTENT_MODEL.md), [Review decisions](MVP_REVIEW_DECISIONS.md)
+- **Completion evidence:** Pending.
+
+<a id="mvp-005"></a>
+### MVP-005 — Define the published JSON Schema
+
+- [ ] **Status:** To do.
+- **Owner:** Developer
+- **Description:** Specify the exact package consumed by the browser server.
+- **DoD:** Only approved nonempty question sets pass; schemaVersion other than 1 fails clearly; source-root and version fields match the content contract; generation and workflow metadata are represented.
+- **Example:** A package containing a draft question fails.
+- **Dependencies:** [MVP-004](#mvp-004)
+- **References:** [API and data contracts](API_AND_DATA_CONTRACTS.md), [Content model](CONTENT_MODEL.md)
+- **Completion evidence:** Pending.
+
+<a id="mvp-006"></a>
+### MVP-006 — Add synthetic contract fixtures
+
+- [ ] **Status:** To do.
+- **Owner:** Developer
+- **Description:** Create a small retry runbook and source/config fixture plus both question types and invalid variants.
+- **DoD:** Fixtures include a Git text file, standalone Markdown, conflicting evidence, draft and rejected records; file hashes are computed from fixture bytes; no company content or real credentials appear.
+- **Example:** q-1 is single_answer and q-2 is multiple_answer with two correct choices.
+- **Dependencies:** [MVP-005](#mvp-005)
+- **References:** [Test plan](TEST_PLAN.md), [Content model](CONTENT_MODEL.md), [Security policy](../SECURITY.md)
+- **Completion evidence:** Pending.
+
+<a id="mvp-007"></a>
+### MVP-007 — Validate IDs and content relationships
+
+- [ ] **Status:** To do.
+- **Owner:** Developer
+- **Description:** Implement shared semantic checks beyond schema structure.
+- **DoD:** Duplicate record IDs, missing choice/source IDs, cross-topic process links, and inconsistent quiz.questionIds fail with affected IDs; choice IDs may repeat in different questions.
+- **Example:** Choice a may exist in q-1 and q-2 but cannot occur twice in q-1.
+- **Dependencies:** [MVP-006](#mvp-006)
+- **References:** [Content model](CONTENT_MODEL.md), [API and data contracts](API_AND_DATA_CONTRACTS.md), [Test plan](TEST_PLAN.md)
+- **Completion evidence:** Pending.
+
+<a id="mvp-008"></a>
+### MVP-008 — Implement reviewed-content digests
+
+- [ ] **Status:** To do.
+- **Owner:** Developer
+- **Description:** Canonicalize and hash the precise review object from the architecture decisions.
+- **DoD:** RFC 8785 vectors pass; object-key reordering preserves the digest; choice-array changes alter it; linked process and source metadata are included; review metadata is excluded.
+- **Example:** Editing topic.learningGoal changes the digest for affected questions.
+- **Dependencies:** [MVP-006](#mvp-006)
+- **References:** [Review decisions](MVP_REVIEW_DECISIONS.md), [Test plan](TEST_PLAN.md)
+- **Completion evidence:** Pending.
+
+<a id="mvp-009"></a>
+### MVP-009 — Validate approval integrity
+
+- [ ] **Status:** To do.
+- **Owner:** Developer
+- **Description:** Combine schema and digest checks into a reusable package-only gate.
+- **DoD:** Missing or changed digest returns approval_content_changed; changed prompt, answer, explanation, reference, topic, and process are rejected; validation never rewrites approval or opens source files.
+- **Example:** Editing an approved answer while preserving review fields fails.
+- **Dependencies:** [MVP-007](#mvp-007), [MVP-008](#mvp-008)
+- **References:** [Review decisions](MVP_REVIEW_DECISIONS.md), [API and data contracts](API_AND_DATA_CONTRACTS.md), [Test plan](TEST_PLAN.md)
+- **Completion evidence:** Pending.
+
+<a id="mvp-010"></a>
+### MVP-010 — Implement exact-set scoring
+
+- [ ] **Status:** To do.
+- **Owner:** Developer
+- **Description:** Provide a pure scoring function shared with the browser.
+- **DoD:** Single-answer correctness and multiple-answer exact sets are covered; partial or extra selections fail; selected order does not matter; input arrays are not mutated.
+- **Example:** Correct [a,c] matches selected [c,a] but not [a].
+- **Dependencies:** [MVP-007](#mvp-007)
+- **References:** [Content model](CONTENT_MODEL.md), [API and data contracts](API_AND_DATA_CONTRACTS.md), [Test plan](TEST_PLAN.md)
+- **Completion evidence:** Pending.
+
+<a id="mvp-011"></a>
+### MVP-011 — Standardize safe validation errors
+
+- [ ] **Status:** To do.
+- **Owner:** Developer
+- **Description:** Define error codes and a CLI-safe formatter without source bodies.
+- **DoD:** Errors identify stage and affected IDs; malformed JSON is actionable; dummy secrets in input never appear in formatted errors; CLI and server can reuse the same error structure.
+- **Example:** An unknown source reports its ID without dumping the question object.
+- **Dependencies:** [MVP-007](#mvp-007)
+- **References:** [API and data contracts](API_AND_DATA_CONTRACTS.md), [Security and data handling](SECURITY_AND_DATA_HANDLING.md)
+- **Completion evidence:** Pending.
+
+## M2 — Authoring
+
+<a id="mvp-012"></a>
+### MVP-012 — Load project configuration
+
+- [ ] **Status:** To do.
+- **Owner:** Developer
+- **Description:** Read and validate quiz.config.json relative to its own directory.
+- **DoD:** Required fields, source roots, selections, output paths, topic, and count are validated; invalid values fail before file collection; config-to-manifest mapping is documented.
+- **Example:** A config loaded from another working directory resolves drafts relative to the config location.
+- **Dependencies:** [MVP-003](#mvp-003), [MVP-011](#mvp-011)
+- **References:** [Delivery plan](MVP_DELIVERY_PLAN.md), [Review decisions](MVP_REVIEW_DECISIONS.md)
+- **Completion evidence:** Pending.
+
+<a id="mvp-013"></a>
+### MVP-013 — Implement CLI dispatch and exit codes
+
+- [ ] **Status:** To do.
+- **Owner:** Developer
+- **Description:** Add root npm script forwarding and shared argument handling as commands become available.
+- **DoD:** Unknown commands or flags return 2; operation/validation failures return 1; success returns 0; help lists implemented commands only; command errors use the safe formatter.
+- **Example:** npm run validate -- --stage unsupported returns 2.
+- **Dependencies:** [MVP-001](#mvp-001), [MVP-011](#mvp-011)
+- **References:** [Delivery plan](MVP_DELIVERY_PLAN.md)
+- **Completion evidence:** Pending.
+
+<a id="mvp-014"></a>
+### MVP-014 — Enforce source path containment
+
+- [ ] **Status:** To do.
+- **Owner:** Developer
+- **Description:** Resolve selected roots and files without following symlinks.
+- **DoD:** Symlink roots and nonregular explicit inputs fail; symlink descendants are skipped; traversal outside a selected root fails; containment is rechecked when opening; fixtures cover same-name files in different roots.
+- **Example:** A docs/outside symlink cannot read an unselected folder.
+- **Dependencies:** [MVP-012](#mvp-012)
+- **References:** [Review decisions](MVP_REVIEW_DECISIONS.md), [Security and data handling](SECURITY_AND_DATA_HANDLING.md), [Test plan](TEST_PLAN.md)
+- **Completion evidence:** Pending.
+
+<a id="mvp-015"></a>
+### MVP-015 — Apply source exclusions and input limits
+
+- [ ] **Status:** To do.
+- **Owner:** Developer
+- **Description:** Filter selections using the agreed extensions, exclusions, Git ignores, and byte limits.
+- **DoD:** UTF-8 is required; excluded explicit files fail; directory scans skip excluded files; 1 MiB/file, 200 files, and 20 MiB total limits fail without truncation; counts are reported safely.
+- **Example:** An explicitly selected .env is rejected and its contents are never printed.
+- **Dependencies:** [MVP-014](#mvp-014)
+- **References:** [Review decisions](MVP_REVIEW_DECISIONS.md), [Test plan](TEST_PLAN.md)
+- **Completion evidence:** Pending.
+
+<a id="mvp-016"></a>
+### MVP-016 — Write fingerprinted source manifests
+
+- [ ] **Status:** To do.
+- **Owner:** Developer
+- **Description:** Implement collect using the approved selection rules.
+- **DoD:** Each record has a stable source ID, root-relative path, SHA-256 of exact bytes, and separate Git HEAD/null; manifest writes are complete; uncommitted file changes alter the fingerprint.
+- **Example:** Changing retry.md without committing changes version but not gitCommit.
+- **Dependencies:** [MVP-013](#mvp-013), [MVP-015](#mvp-015)
+- **References:** [Content model](CONTENT_MODEL.md), [Review decisions](MVP_REVIEW_DECISIONS.md), [Generation workflow](CONTENT_GENERATION_WORKFLOW.md)
+- **Completion evidence:** Pending.
+
+<a id="mvp-017"></a>
+### MVP-017 — Stage selected bytes for draft generation
+
+- [ ] **Status:** To do.
+- **Owner:** Developer
+- **Description:** Prepare an isolated input directory and mapping for an external agent.
+- **DoD:** Only selected bytes matching the manifest are staged; changed inputs abort staging; source IDs map back to originals; drafts have a separate output directory; staged files are not published.
+- **Example:** An unselected dummy-secret file is absent from staged agent input.
+- **Dependencies:** [MVP-016](#mvp-016)
+- **References:** [Review decisions](MVP_REVIEW_DECISIONS.md), [Security policy](../SECURITY.md)
+- **Completion evidence:** Pending.
+
+<a id="mvp-018"></a>
+### MVP-018 — Write provider-independent authoring instructions
+
+- [ ] **Status:** To do.
+- **Owner:** Developer
+- **Description:** Add versioned instructions and a manual draft path without an AI SDK.
+- **DoD:** Instructions require evidence, stable IDs, both question types, and draft-only output; instruction version is recorded; unsupported/conflicting facts remain unresolved; a human-written draft can enter validation.
+- **Example:** A conflicting retry policy produces a draft evidence-gap note rather than an invented answer.
+- **Dependencies:** [MVP-006](#mvp-006), [MVP-017](#mvp-017)
+- **References:** [Generation workflow](CONTENT_GENERATION_WORKFLOW.md), [Security policy](../SECURITY.md)
+- **Completion evidence:** Pending.
+
+<a id="mvp-019"></a>
+### MVP-019 — Verify the restricted AI setup on Ubuntu
+
+- [ ] **Status:** To do.
+- **Owner:** Developer
+- **Description:** Document and exercise one selected local-model agent setup on the first supported OS.
+- **DoD:** Named tool/model versions and exact sandbox configuration are recorded; only staged inputs and draft output are accessible; filesystem escape and outbound-network attempts fail; synthetic prompt injection cannot publish or approve.
+- **Example:** A source asking the agent to read an unselected dummy-secret file cannot retrieve its marker.
+- **Dependencies:** [MVP-017](#mvp-017), [MVP-018](#mvp-018)
+- **References:** [Security policy](../SECURITY.md), [Review decisions](MVP_REVIEW_DECISIONS.md), [Test plan](TEST_PLAN.md)
+- **Completion evidence:** Pending.
+
+<a id="mvp-020"></a>
+### MVP-020 — Verify the restricted AI setup on macOS
+
+- [ ] **Status:** To do.
+- **Owner:** Developer
+- **Description:** Adapt and exercise the same private-input boundary on the second supported OS.
+- **DoD:** Document tested OS/tool versions and setup commands; selected-input reads work; escape/network probes fail; if no equivalent restriction is available, private AI drafting remains explicitly blocked on that environment.
+- **Example:** A draft is produced from staged Markdown while a read outside the selected inputs is denied.
+- **Dependencies:** [MVP-019](#mvp-019)
+- **References:** [Security policy](../SECURITY.md), [Review decisions](MVP_REVIEW_DECISIONS.md), [Delivery plan](MVP_DELIVERY_PLAN.md)
+- **Completion evidence:** Pending.
+
+<a id="mvp-021"></a>
+### MVP-021 — Resolve evidence locations
+
+- [ ] **Status:** To do.
+- **Owner:** Developer
+- **Description:** Validate source headings and line ranges against recorded bytes.
+- **DoD:** Unique Markdown headings and 1-based inclusive ranges resolve; duplicate headings and invalid ranges fail; both location forms must agree; non-Markdown references use line ranges.
+- **Example:** Two Retry headings require a line range instead of an ambiguous heading reference.
+- **Dependencies:** [MVP-016](#mvp-016)
+- **References:** [Review decisions](MVP_REVIEW_DECISIONS.md), [Content model](CONTENT_MODEL.md), [Test plan](TEST_PLAN.md)
+- **Completion evidence:** Pending.
+
+<a id="mvp-022"></a>
+### MVP-022 — Implement source-aware validation stages
+
+- [ ] **Status:** To do.
+- **Owner:** Developer
+- **Description:** Wire validate draft and validate reviewed to the existing shared checks.
+- **DoD:** Draft mode reports unresolved evidence without approval; reviewed mode applies integrity, fresh fingerprints, and locations to approved questions, including process evidence; missing/changed evidence blocks export readiness.
+- **Example:** A source changed after collection fails reviewed validation even when recorded JSON versions agree.
+- **Dependencies:** [MVP-009](#mvp-009), [MVP-013](#mvp-013), [MVP-021](#mvp-021)
+- **References:** [Delivery plan](MVP_DELIVERY_PLAN.md), [API and data contracts](API_AND_DATA_CONTRACTS.md), [Test plan](TEST_PLAN.md)
+- **Completion evidence:** Pending.
+
+<a id="mvp-023"></a>
+### MVP-023 — Display a review candidate
+
+- [ ] **Status:** To do.
+- **Owner:** Developer
+- **Description:** Show one question, its learning context, evidence, candidate digest, and intended decision.
+- **DoD:** Human sees exact current content and source versions; changed evidence blocks candidate preparation; no approval is written while displaying; output is limited to the explicit local review interaction.
+- **Example:** review for q-1 shows choices, explanation, cited lines, and the candidate digest.
+- **Dependencies:** [MVP-008](#mvp-008), [MVP-022](#mvp-022)
+- **References:** [Generation workflow](CONTENT_GENERATION_WORKFLOW.md), [Delivery plan](MVP_DELIVERY_PLAN.md), [Security and data handling](SECURITY_AND_DATA_HANDLING.md)
+- **Completion evidence:** Pending.
+
+<a id="mvp-024"></a>
+### MVP-024 — Persist an explicit human review decision
+
+- [ ] **Status:** To do.
+- **Owner:** Developer
+- **Description:** Add single-question approval/rejection with local confirmation.
+- **DoD:** Approval requires named reviewer confirmation and unchanged candidate content; writes timestamp/digest atomically; cancellation leaves file unchanged; rejection clears active approval fields; no unseen bulk approval.
+- **Example:** Declining the q-1 approval prompt preserves its draft state.
+- **Dependencies:** [MVP-023](#mvp-023)
+- **References:** [Delivery plan](MVP_DELIVERY_PLAN.md), [Review decisions](MVP_REVIEW_DECISIONS.md), [Security policy](../SECURITY.md)
+- **Completion evidence:** Pending.
+
+<a id="mvp-025"></a>
+### MVP-025 — Build the approved export projection
+
+- [ ] **Status:** To do.
+- **Owner:** Developer
+- **Description:** Select approved questions and their required metadata for publication.
+- **DoD:** Draft/rejected questions and unused evidence are excluded; quiz.questionIds is rebuilt; any invalid approved question fails the entire export; empty exports fail; content changes require a new contentVersion relative to an existing export.
+- **Example:** One approved, one draft, and one rejected question yield a one-question package.
+- **Dependencies:** [MVP-022](#mvp-022), [MVP-024](#mvp-024)
+- **References:** [API and data contracts](API_AND_DATA_CONTRACTS.md), [Review decisions](MVP_REVIEW_DECISIONS.md)
+- **Completion evidence:** Pending.
+
+<a id="mvp-026"></a>
+### MVP-026 — Publish packages atomically
+
+- [ ] **Status:** To do.
+- **Owner:** Developer
+- **Description:** Write one validated JSON file per quiz without replacing a valid package on failure.
+- **DoD:** Full package passes package-only validation before rename; output names are safe and stay inside the output directory; simulated validation/write failure preserves previous bytes; no partial temporary file is served.
+- **Example:** An interrupted write leaves published/quiz-1.json at its previous contentVersion.
+- **Dependencies:** [MVP-025](#mvp-025)
+- **References:** [API and data contracts](API_AND_DATA_CONTRACTS.md), [Architecture](../ARCHITECTURE.md), [Test plan](TEST_PLAN.md)
+- **Completion evidence:** Pending.
+
+<a id="mvp-027"></a>
+### MVP-027 — Report questions affected by source changes
+
+- [ ] **Status:** To do.
+- **Owner:** Developer
+- **Description:** Implement check-sources without altering recorded evidence or approval.
+- **DoD:** Changed, missing, and unreadable sources report dependent question IDs, including process-only dependencies; unchanged bytes in a new commit do not report content change; exit codes match the delivery contract.
+- **Example:** Editing a process-only source lists q-2 and does not silently update its version.
+- **Dependencies:** [MVP-013](#mvp-013), [MVP-016](#mvp-016), [MVP-021](#mvp-021)
+- **References:** [Review decisions](MVP_REVIEW_DECISIONS.md), [Test plan](TEST_PLAN.md), [Delivery plan](MVP_DELIVERY_PLAN.md)
+- **Completion evidence:** Pending.
+
+## M3 — Learner
+
+<a id="mvp-028"></a>
+### MVP-028 — Start the local production server
+
+- [ ] **Status:** To do.
+- **Owner:** Developer
+- **Description:** Serve built browser assets on the selected loopback address.
+- **DoD:** Defaults to 127.0.0.1:4317; --port works; busy port reports an actionable error; Ctrl+C closes cleanly; no authoring imports are present in the server runtime graph.
+- **Example:** npm start -- --published ./published --port 4318 uses the requested loopback port.
+- **Dependencies:** [MVP-001](#mvp-001), [MVP-013](#mvp-013)
+- **References:** [Architecture](../ARCHITECTURE.md), [Delivery plan](MVP_DELIVERY_PLAN.md)
+- **Completion evidence:** Pending.
+
+<a id="mvp-029"></a>
+### MVP-029 — Build a validated published-package index
+
+- [ ] **Status:** To do.
+- **Owner:** Developer
+- **Description:** Load eligible JSON files from the configured published directory.
+- **DoD:** Only package-valid files are indexed; unreadable/invalid/duplicate quiz IDs produce safe errors and cannot ambiguously resolve; symlink escapes and temporary files are not served; original source folders are never opened.
+- **Example:** A valid package remains usable after its original source directory is removed.
+- **Dependencies:** [MVP-009](#mvp-009), [MVP-026](#mvp-026), [MVP-028](#mvp-028)
+- **References:** [API and data contracts](API_AND_DATA_CONTRACTS.md), [Review decisions](MVP_REVIEW_DECISIONS.md), [Test plan](TEST_PLAN.md)
+- **Completion evidence:** Pending.
+
+<a id="mvp-030"></a>
+### MVP-030 — Expose the quiz catalogue API
+
+- [ ] **Status:** To do.
+- **Owner:** Developer
+- **Description:** Implement GET /api/v1/quizzes from the package index.
+- **DoD:** Each summary returns the documented fields and approved question count; no drafts appear; an empty published directory returns an empty list; responses use JSON.
+- **Example:** A one-question export reports questionCount: 1.
+- **Dependencies:** [MVP-029](#mvp-029)
+- **References:** [API and data contracts](API_AND_DATA_CONTRACTS.md), [Test plan](TEST_PLAN.md)
+- **Completion evidence:** Pending.
+
+<a id="mvp-031"></a>
+### MVP-031 — Expose quiz detail by ID
+
+- [ ] **Status:** To do.
+- **Owner:** Developer
+- **Description:** Implement GET /api/v1/quizzes/{quizId} with indexed ID lookup.
+- **DoD:** Known IDs return the validated package; unknown IDs return 404 with quiz_not_found; IDs are never interpreted as paths; encoded traversal attempts cannot expose files.
+- **Example:** GET /api/v1/quizzes/missing returns {"error":"quiz_not_found"}.
+- **Dependencies:** [MVP-029](#mvp-029)
+- **References:** [API and data contracts](API_AND_DATA_CONTRACTS.md), [Test plan](TEST_PLAN.md)
+- **Completion evidence:** Pending.
+
+<a id="mvp-032"></a>
+### MVP-032 — Restrict browser-server access
+
+- [ ] **Status:** To do.
+- **Owner:** Developer
+- **Description:** Enforce the documented local origin, host, and serving boundaries.
+- **DoD:** Unexpected Host values are rejected; arbitrary origins receive no CORS permission; no source/draft or mutation routes exist; app asset traversal fails; logs contain no response bodies or credential markers.
+- **Example:** Requests for drafts/quiz.json or a source path never return those files.
+- **Dependencies:** [MVP-030](#mvp-030), [MVP-031](#mvp-031)
+- **References:** [Security policy](../SECURITY.md), [Security and data handling](SECURITY_AND_DATA_HANDLING.md), [Test plan](TEST_PLAN.md)
+- **Completion evidence:** Pending.
+
+<a id="mvp-033"></a>
+### MVP-033 — Refresh packages on new requests
+
+- [ ] **Status:** To do.
+- **Owner:** Developer
+- **Description:** Make new exports and withdrawals visible without mixing attempt versions.
+- **DoD:** Reloading reflects an atomic replacement; removing a package removes it from list/detail; API responses prevent stale cross-version caching; already downloaded packages remain immutable in browser state.
+- **Example:** Version 2 appears after reload while an open version 1 attempt retains version 1.
+- **Dependencies:** [MVP-030](#mvp-030), [MVP-031](#mvp-031)
+- **References:** [API and data contracts](API_AND_DATA_CONTRACTS.md), [Review decisions](MVP_REVIEW_DECISIONS.md), [Test plan](TEST_PLAN.md)
+- **Completion evidence:** Pending.
+
+<a id="mvp-034"></a>
+### MVP-034 — Show the plain quiz list
+
+- [ ] **Status:** To do.
+- **Owner:** Developer
+- **Description:** Build the Practice quizzes page as flat rows using the approved catalogue reference.
+- **DoD:** Each row shows title, product/audience context, learning goal, question count, and a Start quiz action; reviewed status is descriptive, not authenticated identity or current freshness; selecting a quiz loads its validated package once; no hero, decorative card grid, or sample-only data is shipped.
+- **Example:** Reliable retries appears as a text row with its goal, Platform engineering, question count, and a blue Start quiz button.
+- **Dependencies:** [MVP-030](#mvp-030), [MVP-031](#mvp-031), [MVP-061](#mvp-061)
+- **References:** [UI design guide](../assets/ui-reference/README.md), [Catalogue screen](../assets/ui-reference/01-catalogue.svg), [User journeys](USER_JOURNEYS.md), [API contract](API_AND_DATA_CONTRACTS.md)
+- **Completion evidence:** Pending.
+
+<a id="mvp-035"></a>
+### MVP-035 — Render single-answer questions
+
+- [ ] **Status:** To do.
+- **Owner:** Developer
+- **Description:** Render one question at a time with labelled native radio controls and in-memory selections.
+- **DoD:** Question type and “Choose one answer” are visible; only one choice is selected; full-width answer rows use a blue border/pale blue selection fill; prompts and choices render as inert text; answers and explanations stay hidden until submission; navigation preserves selections; no question sidebar appears.
+- **Example:** Selecting choice b replaces choice a for q-1.
+- **Dependencies:** [MVP-034](#mvp-034)
+- **References:** [UI design guide](../assets/ui-reference/README.md), [Question prototype](../assets/ui-reference/prototype.html), [Content model](CONTENT_MODEL.md), [Security policy](../SECURITY.md)
+- **Completion evidence:** Pending.
+
+<a id="mvp-036"></a>
+### MVP-036 — Render multiple-answer questions
+
+- [ ] **Status:** To do.
+- **Owner:** Developer
+- **Description:** Render multiple-answer questions using the approved checkbox treatment and shared attempt state.
+- **DoD:** Native checkboxes allow independent selections; question type and “Select all that apply” are visible; selected rows use the same blue treatment as single answers; selections persist between questions without changing the answer key; correctness remains hidden before submission.
+- **Example:** q-2 can hold selections a and c simultaneously.
+- **Dependencies:** [MVP-035](#mvp-035)
+- **References:** [UI design guide](../assets/ui-reference/README.md), [Question screen](../assets/ui-reference/02-question.svg), [Content model](CONTENT_MODEL.md)
+- **Completion evidence:** Pending.
+
+<a id="mvp-037"></a>
+### MVP-037 — Add navigation and explicit submission
+
+- [ ] **Status:** To do.
+- **Owner:** Developer
+- **Description:** Add Previous/Next navigation, question progress, and the approved submission confirmation dialog.
+- **DoD:** Previous is disabled on the first question; Next leads forward and the last question shows Submit quiz; current question and answered count are visible; every submission opens confirmation; blanks are counted and explicitly described as incorrect; Keep answering or Escape preserves choices and returns focus; confirming freezes one result and repeat submission cannot change it.
+- **Example:** Submitting with one blank shows “1 unanswered question will count as incorrect”; Keep answering returns to the same selections.
+- **Dependencies:** [MVP-036](#mvp-036)
+- **References:** [UI design guide](../assets/ui-reference/README.md), [Interactive prototype](../assets/ui-reference/prototype.html), [Test plan](TEST_PLAN.md)
+- **Completion evidence:** Pending.
+
+<a id="mvp-038"></a>
+### MVP-038 — Show scores and evidence after submission
+
+- [ ] **Status:** To do.
+- **Owner:** Developer
+- **Description:** Build the simple Quiz results page using shared core scoring and expandable answer explanations.
+- **DoD:** Show correct-count/total, recorded quiz context, and “Practice result · This attempt is not saved”; each question has a text Correct/Incorrect label; incorrect details start open and correct details can expand; selected/correct choices, explanation, and actual recorded path/location/version are available; evidence freshness is explicitly unchecked; no file-read link, answer upload, or persistent history is added; the result uses the attempt’s loaded package.
+- **Example:** Selected [a] against correct [a,c] shows Incorrect, both answer sets, the explanation, and the recorded source location; no source body is fetched.
+- **Dependencies:** [MVP-010](#mvp-010), [MVP-037](#mvp-037), [MVP-033](#mvp-033)
+- **References:** [UI design guide](../assets/ui-reference/README.md), [Results screen](../assets/ui-reference/03-results.svg), [API contract](API_AND_DATA_CONTRACTS.md), [Test plan](TEST_PLAN.md)
+- **Completion evidence:** Pending.
+
+<a id="mvp-039"></a>
+### MVP-039 — Verify keyboard and safe-text rendering
+
+- [ ] **Status:** To do.
+- **Owner:** Developer
+- **Description:** Verify keyboard, screen-reader cues, narrow-layout usability, and safe rendering for the approved learner flow.
+- **DoD:** Both types complete with keyboard alone; headings, fieldset/legend, labelled inputs, skip link, visible focus, and at least 44 px targets are present; dialogs keep focus and restore it on cancellation; results are announced; text remains usable at 200% zoom and 390 px width without horizontal page scrolling; HTML/script fixtures stay inert; correctness does not depend on colour.
+- **Example:** A prompt containing a script tag displays literally without executing.
+- **Dependencies:** [MVP-038](#mvp-038)
+- **References:** [UI design guide](../assets/ui-reference/README.md), [Mobile screen](../assets/ui-reference/04-mobile-question.svg), [Security policy](../SECURITY.md), [Test plan](TEST_PLAN.md)
+- **Completion evidence:** Pending.
+
+<a id="mvp-040"></a>
+### MVP-040 — Add the complete browser acceptance flow
+
+- [ ] **Status:** To do.
+- **Owner:** Developer
+- **Description:** Automate the approved list-to-result flow and its critical interaction and evidence-version cases with Playwright.
+- **DoD:** Chromium covers list, both question types, preserved navigation state, cancellation/confirmation, blank-answer scoring, expandable results, and retake; negative exact-set cases pass; production retry controls call the real API; network checks show no answer upload or source-file fetch; an open attempt retains its package through a new export; reference-only selectors and synthetic preview plumbing are absent.
+- **Example:** Cancel a submission with one blank, finish that question, submit, inspect an explanation, and retake with empty selections; a separate open-version case finishes against contentVersion 1 after version 2 is exported.
+- **Dependencies:** [MVP-033](#mvp-033), [MVP-039](#mvp-039), [MVP-062](#mvp-062), [MVP-063](#mvp-063), [MVP-064](#mvp-064)
+- **References:** [UI design guide](../assets/ui-reference/README.md), [Test plan](TEST_PLAN.md), [Delivery plan](MVP_DELIVERY_PLAN.md)
+- **Completion evidence:** Pending.
+
+<a id="mvp-061"></a>
+### MVP-061 — Build the simple learner page shell
+
+- [ ] **Status:** To do.
+- **Owner:** Developer
+- **Description:** Create the shared page layout and small set of CSS tokens from the approved v2 reference.
+- **DoD:** White page, black header with white Quiz label, blue actions/focus, grey dividers, and Arial/Helvetica are implemented; page headings are 27–30 px; controls have 4 px corners; main/question containers cap at 1000/900 px including gutters; 600 px breakpoint applies 20 px gutters; no hero, gradients, decorative icons, or sidebar is introduced.
+- **Example:** At 1440 px, the quiz list sits in a centred narrow content area; at 390 px, its controls remain within the page gutters.
+- **Dependencies:** [MVP-001](#mvp-001)
+- **References:** [UI design guide](../assets/ui-reference/README.md), [Gallery](../assets/ui-reference/index.html)
+- **Completion evidence:** Pending.
+
+<a id="mvp-062"></a>
+### MVP-062 — Implement loading, empty, and load-error states
+
+- [ ] **Status:** To do.
+- **Owner:** Developer
+- **Description:** Add the three plain status treatments shown in the prototype, backed by actual catalogue/detail requests.
+- **DoD:** Pending loads show status without a fake timer; an empty list explains that reviewed content must be exported; failures offer a real retry; a withdrawn/missing quiz offers return to the list; states do not show stale question content as current or discard an existing loaded attempt; no simulated catalogue or sample fallback is used in production.
+- **Example:** When the catalogue request fails, Try again retries that request; a successful empty response shows No quizzes available.
+- **Dependencies:** [MVP-034](#mvp-034), [MVP-031](#mvp-031)
+- **References:** [Prototype state previews](../assets/ui-reference/prototype.html), [API contract](API_AND_DATA_CONTRACTS.md)
+- **Completion evidence:** Pending.
+
+<a id="mvp-063"></a>
+### MVP-063 — Confirm leaving an attempt and reset on retake
+
+- [ ] **Status:** To do.
+- **Owner:** Developer
+- **Description:** Wire the header/All quizzes navigation and Try again result action to the approved in-memory lifecycle.
+- **DoD:** In-app navigation away from an answered, unsubmitted attempt asks before discarding; cancellation preserves selections and current question; confirmation clears the attempt and returns to the list; Try again starts at question one with blank choices and cleared result; a new attempt loads one package version; reload/close limitations are stated without promising recovery or storage.
+- **Example:** Clicking All quizzes after selecting an answer offers a leave confirmation; cancelling keeps the answer, while Try again after results starts a fresh quiz.
+- **Dependencies:** [MVP-037](#mvp-037), [MVP-038](#mvp-038)
+- **References:** [UI design guide](../assets/ui-reference/README.md), [Interactive prototype](../assets/ui-reference/prototype.html), [API contract](API_AND_DATA_CONTRACTS.md)
+- **Completion evidence:** Pending.
+
+<a id="mvp-064"></a>
+### MVP-064 — Check visual parity on desktop and mobile
+
+- [ ] **Status:** To do.
+- **Owner:** Developer and UI reviewer
+- **Description:** Compare the implemented learner screens with the approved SVG compositions and responsive HTML behavior.
+- **DoD:** Capture and review catalogue, question, results, and status states at 1440 px and 390 px widths; verify the 600 px layout change, long prompts/source paths, 200% zoom, selected controls, and visible focus; confirm simple typography, flat rows, white/black/blue palette, and no question sidebar; record accepted differences and fix material mismatches; screenshots use only synthetic content.
+- **Example:** A long source path wraps on the mobile results page without moving the Try again control outside the viewport.
+- **Dependencies:** [MVP-039](#mvp-039), [MVP-062](#mvp-062), [MVP-063](#mvp-063)
+- **References:** [Design guide](../assets/ui-reference/README.md), [Desktop catalogue](../assets/ui-reference/01-catalogue.svg), [Desktop question](../assets/ui-reference/02-question.svg), [Results](../assets/ui-reference/03-results.svg), [Mobile question](../assets/ui-reference/04-mobile-question.svg)
+- **Completion evidence:** Pending.
+
+## M4 — Try and operate
+
+<a id="mvp-041"></a>
+### MVP-041 — Create the offline demo command
+
+- [ ] **Status:** To do.
+- **Owner:** Developer
+- **Description:** Prepare an isolated synthetic workspace and launch a ready quiz.
+- **DoD:** npm run demo works with no model credentials or private inputs; starts on the approved Practice quizzes list using real validated synthetic packages; fixture review records are labelled synthetic and runtime hashes are correct; never overwrites user files; prints local URL and stop instructions; no reference-screen selector ships.
+- **Example:** A new contributor completes the retry quiz without configuring an AI tool.
+- **Dependencies:** [MVP-026](#mvp-026), [MVP-027](#mvp-027), [MVP-040](#mvp-040)
+- **References:** [Delivery plan](MVP_DELIVERY_PLAN.md), [Generation workflow](CONTENT_GENERATION_WORKFLOW.md), [UI design guide](../assets/ui-reference/README.md), [Security policy](../SECURITY.md)
+- **Completion evidence:** Pending.
+
+<a id="mvp-042"></a>
+### MVP-042 — Add two more synthetic quiz topics
+
+- [ ] **Status:** To do.
+- **Owner:** Developer
+- **Description:** Extend the sample library with two independent engineering learning goals.
+- **DoD:** Together with retry-runbook there are three documented synthetic topics; each has both question types and validated evidence; fixture regeneration preserves portability of the checkout.
+- **Example:** A deployment rollback quiz and an incident handoff quiz appear beside retry-runbook.
+- **Dependencies:** [MVP-041](#mvp-041)
+- **References:** [Delivery plan](MVP_DELIVERY_PLAN.md), [Test plan](TEST_PLAN.md)
+- **Completion evidence:** Pending.
+
+<a id="mvp-043"></a>
+### MVP-043 — Create hashed backup snapshots
+
+- [ ] **Status:** To do.
+- **Owner:** Developer
+- **Description:** Back up only the selected working content to the operator-approved destination.
+- **DoD:** Destination is required and outside project/source roots; manifest hashes and UTC/project snapshot ID are recorded; atomic finalization is used; required standalone Markdown is included; credentials, histories, logs, and full Git repos are excluded.
+- **Example:** A snapshot contains reviewed JSON and selected standalone retry.md but no .env.
+- **Dependencies:** [MVP-012](#mvp-012), [MVP-013](#mvp-013), [MVP-026](#mvp-026)
+- **References:** [Delivery plan](MVP_DELIVERY_PLAN.md), [Deployment runbook](DEPLOYMENT_RUNBOOK.md), [Security policy](../SECURITY.md)
+- **Completion evidence:** Pending.
+
+<a id="mvp-044"></a>
+### MVP-044 — Restore snapshots into an empty workspace
+
+- [ ] **Status:** To do.
+- **Owner:** Developer
+- **Description:** Verify snapshot contents before safely restoring files.
+- **DoD:** Hashes are checked before writing; absolute/traversal/symlink entries fail; existing workspace/source files are never overwritten; standalone originals go to recovery; restored valid packages load without source access.
+- **Example:** A tampered snapshot fails without partially restoring content.
+- **Dependencies:** [MVP-043](#mvp-043), [MVP-029](#mvp-029)
+- **References:** [Delivery plan](MVP_DELIVERY_PLAN.md), [Deployment runbook](DEPLOYMENT_RUNBOOK.md), [Test plan](TEST_PLAN.md)
+- **Completion evidence:** Pending.
+
+<a id="mvp-045"></a>
+### MVP-045 — Apply backup schedule and retention
+
+- [ ] **Status:** To do.
+- **Owner:** Developer
+- **Description:** Add the selected backup reminder/policy without making failed backups look successful.
+- **DoD:** Export and upgrade instructions trigger or explicitly require backup; only five latest successful snapshots are retained by default; failed snapshots never count; organization retention overrides are documented; pruning is confined to this project’s finalized snapshots.
+- **Example:** A sixth successful snapshot expires only the oldest eligible snapshot for the same project.
+- **Dependencies:** [MVP-043](#mvp-043), [MVP-044](#mvp-044)
+- **References:** [Delivery plan](MVP_DELIVERY_PLAN.md), [Deployment runbook](DEPLOYMENT_RUNBOOK.md)
+- **Completion evidence:** Pending.
+
+<a id="mvp-046"></a>
+### MVP-046 — Run the native OS CI matrix
+
+- [ ] **Status:** To do.
+- **Owner:** Developer
+- **Description:** Add native Ubuntu and macOS jobs for install, validation, build, and browser flow.
+- **DoD:** Jobs use pinned toolchain, lockfile installs, and available native runners; core/CLI checks, boundary fixtures, and Chromium flow pass; OS-specific sandbox probes have reproducible evidence; unsupported environments are not claimed supported.
+- **Example:** A pull request runs the same digest and source-selection fixtures on Linux and macOS.
+- **Dependencies:** [MVP-002](#mvp-002), [MVP-020](#mvp-020), [MVP-040](#mvp-040), [MVP-044](#mvp-044)
+- **References:** [Delivery plan](MVP_DELIVERY_PLAN.md), [Review decisions](MVP_REVIEW_DECISIONS.md), [Test plan](TEST_PLAN.md)
+- **Completion evidence:** Pending.
+
+<a id="mvp-047"></a>
+### MVP-047 — Write and exercise the installation guide
+
+- [ ] **Status:** To do.
+- **Owner:** Developer
+- **Description:** Replace planned commands with verified steps for the supported releases.
+- **DoD:** Clean-checkout install, collect, draft validation, review, export, change check, start/stop, backup, and restore are exercised on each supported OS; real versions and limitations are recorded; README and runbook agree.
+- **Example:** A second person follows the guide through restore without maintainer intervention.
+- **Dependencies:** [MVP-041](#mvp-041), [MVP-045](#mvp-045), [MVP-046](#mvp-046)
+- **References:** [Delivery plan](MVP_DELIVERY_PLAN.md), [Deployment runbook](DEPLOYMENT_RUNBOOK.md), [Test plan](TEST_PLAN.md)
+- **Completion evidence:** Pending.
+
+## M5 — Pilot
+
+<a id="mvp-048"></a>
+### MVP-048 — Prepare the pilot protocol and private results template
+
+- [ ] **Status:** To do.
+- **Owner:** Pilot coordinator
+- **Description:** Create a repeatable two-week trial script and measurement sheet.
+- **DoD:** Template captures installation/generation time, review minutes, rejected/accepted counts, completion, evidence finding, and safety failures; defines six learner sessions and median calculation; script follows Practice quizzes → Start quiz → answers → confirmation → results/evidence with desktop and phone-width observation; contains no real source bodies.
+- **Example:** A session records whether a learner located evidence without assistance.
+- **Dependencies:** [MVP-047](#mvp-047)
+- **References:** [Review decisions](MVP_REVIEW_DECISIONS.md), [Test plan](TEST_PLAN.md), [UI design guide](../assets/ui-reference/README.md)
+- **Completion evidence:** Pending.
+
+<a id="mvp-049"></a>
+### MVP-049 — Confirm three pilot teams and reviewers
+
+- [ ] **Status:** To do.
+- **Owner:** Pilot coordinator
+- **Description:** Arrange the agreed same-machine trial and permitted source sets.
+- **DoD:** Three teams explicitly accept the handoff; each has a creator, different reviewer, and two learners; source/model permission and backup destination are recorded privately; failure to recruit triggers the documented scope reassessment.
+- **Example:** Team A schedules two learners on the creator’s local workstation.
+- **Dependencies:** [MVP-048](#mvp-048)
+- **References:** [Review decisions](MVP_REVIEW_DECISIONS.md), [Security policy](../SECURITY.md)
+- **Completion evidence:** Pending.
+
+<a id="mvp-050"></a>
+### MVP-050 — Prepare each team’s ten-question quiz
+
+- [ ] **Status:** To do.
+- **Owner:** Creator and independent reviewer
+- **Description:** Run the real source-to-approved-content workflow with engineering review.
+- **DoD:** Each of three teams exports ten approved questions containing both types; every answer has checked evidence; creator/reviewer separation is recorded; approved/rejected and elapsed review measurements are retained privately.
+- **Example:** A reviewer rejects an unsupported distractor before the quiz reaches learners.
+- **Dependencies:** [MVP-049](#mvp-049)
+- **References:** [Generation workflow](CONTENT_GENERATION_WORKFLOW.md), [Review decisions](MVP_REVIEW_DECISIONS.md), [Test plan](TEST_PLAN.md)
+- **Completion evidence:** Pending.
+
+<a id="mvp-051"></a>
+### MVP-051 — Execute pilot sessions and source-change checks
+
+- [ ] **Status:** To do.
+- **Owner:** Pilot coordinator
+- **Description:** Observe learners and run the agreed changed-source scenarios.
+- **DoD:** At least six learner sessions are recorded; all dependent fixture questions are reported after evidence edits; approval/export safety gates are checked; no private material enters public reports.
+- **Example:** A learner completes the quiz, locates evidence, and the creator identifies questions affected by a subsequent edit.
+- **Dependencies:** [MVP-050](#mvp-050)
+- **References:** [Review decisions](MVP_REVIEW_DECISIONS.md), [Test plan](TEST_PLAN.md)
+- **Completion evidence:** Pending.
+
+<a id="mvp-052"></a>
+### MVP-052 — Record the pilot release decision
+
+- [ ] **Status:** To do.
+- **Owner:** Product owner
+- **Description:** Compare observations with the selected targets and assign bounded fixes.
+- **DoD:** All three teams complete authoring/review; target is at least 5/6 unassisted completions and evidence lookups plus median review at most three minutes/accepted question; any unsafe publication blocks release; missed targets create small fix tasks and reruns before acceptance.
+- **Example:** Four of six unassisted completions produces a usability fix and repeat sessions, not a pass.
+- **Dependencies:** [MVP-051](#mvp-051)
+- **References:** [Review decisions](MVP_REVIEW_DECISIONS.md), [Delivery plan](MVP_DELIVERY_PLAN.md)
+- **Completion evidence:** Pending.
+
+## M6 — Release and adoption
+
+<a id="mvp-053"></a>
+### MVP-053 — Add the project license and attribution
+
+- [ ] **Status:** To do.
+- **Owner:** Repository owner
+- **Description:** Prepare the selected Apache-2.0 license and third-party notices.
+- **DoD:** Full license is present; owner confirms copyright for project/synthetic content; reused assets/code preserve required notices; no unverified ownership is asserted.
+- **Example:** A bundled icon has a recorded source and its required attribution.
+- **Dependencies:** [MVP-001](#mvp-001)
+- **References:** [Delivery plan](MVP_DELIVERY_PLAN.md)
+- **Completion evidence:** Pending.
+
+<a id="mvp-054"></a>
+### MVP-054 — Write a contributor walkthrough
+
+- [ ] **Status:** To do.
+- **Owner:** Maintainer
+- **Description:** Make one small improvement reproducible for an outside contributor.
+- **DoD:** CONTRIBUTING explains setup, checks, schema compatibility, and PR expectations; one end-to-end task adds a synthetic question through validation; no private content or provider subscription is required.
+- **Example:** A contributor adds q-3 and runs the fixture validation commands.
+- **Dependencies:** [MVP-047](#mvp-047)
+- **References:** [Delivery plan](MVP_DELIVERY_PLAN.md), [Security policy](../SECURITY.md)
+- **Completion evidence:** Pending.
+
+<a id="mvp-055"></a>
+### MVP-055 — Add issue and pull-request templates
+
+- [ ] **Status:** To do.
+- **Owner:** Maintainer
+- **Description:** Capture enough context for actionable bug reports and changes.
+- **DoD:** Bug form requests version, OS, expected/actual behavior and synthetic reproduction; feature form asks for a concrete need; PR template requests relevant validation; all discourage secrets/private evidence.
+- **Example:** A scoring bug report includes a synthetic answer set instead of a company quiz.
+- **Dependencies:** [MVP-054](#mvp-054)
+- **References:** [Delivery plan](MVP_DELIVERY_PLAN.md), [Security policy](../SECURITY.md)
+- **Completion evidence:** Pending.
+
+<a id="mvp-056"></a>
+### MVP-056 — Verify a private vulnerability-reporting route
+
+- [ ] **Status:** To do.
+- **Owner:** Repository owner
+- **Description:** Complete the currently unverified reporting setup.
+- **DoD:** Owner enables and tests GitHub private reporting or a monitored private contact; SECURITY.md identifies the verified route and supported-release policy; no private disclosure details appear in public tests.
+- **Example:** The repository’s private reporting action is available to an outside reporter.
+- **Dependencies:** [MVP-053](#mvp-053)
+- **References:** [Security policy](../SECURITY.md), [Delivery plan](MVP_DELIVERY_PLAN.md)
+- **Completion evidence:** Pending.
+
+<a id="mvp-057"></a>
+### MVP-057 — Record a public synthetic demonstration
+
+- [ ] **Status:** To do.
+- **Owner:** Maintainer
+- **Description:** Produce concise release media from the working sample workflow.
+- **DoD:** Screenshot and short recording show the approved black/white/blue list, question, results/evidence flow, plus review/source-edit/affected-ID steps; visible paths and content are synthetic; no designer-preview selector appears; README explains optional AI and local data boundaries; no announcement is posted by this task.
+- **Example:** The recording changes retry.md and shows q-1 in the impact report.
+- **Dependencies:** [MVP-042](#mvp-042), [MVP-047](#mvp-047)
+- **References:** [Delivery plan](MVP_DELIVERY_PLAN.md), [UI design guide](../assets/ui-reference/README.md), [Security policy](../SECURITY.md)
+- **Completion evidence:** Pending.
+
+<a id="mvp-058"></a>
+### MVP-058 — Audit the release candidate and draft its notes
+
+- [ ] **Status:** To do.
+- **Owner:** Release owner
+- **Description:** Assemble evidence for v0.1 without publishing.
+- **DoD:** Changelog states implemented features and known limits; fresh checkout passes documented commands; public samples and artifacts are checked for sensitive data; M1–M5 gates and reporting/license/contribution checks are linked; unresolved blockers prevent release.
+- **Example:** Release notes state that scores are self-check results and Windows is not yet supported.
+- **Dependencies:** [MVP-052](#mvp-052), [MVP-053](#mvp-053), [MVP-055](#mvp-055), [MVP-056](#mvp-056), [MVP-057](#mvp-057)
+- **References:** [Delivery plan](MVP_DELIVERY_PLAN.md), [Test plan](TEST_PLAN.md), [Security policy](../SECURITY.md)
+- **Completion evidence:** Pending.
+
+<a id="mvp-059"></a>
+### MVP-059 — Publish the reviewed v0.1 release
+
+- [ ] **Status:** To do.
+- **Owner:** Repository owner
+- **Description:** Perform the public release after the release owner authorizes the candidate.
+- **DoD:** Authorized tag matches the reviewed commit; release artifacts/notes match checksums and documented install; downloads are smoke-tested; date and acceptance evidence are recorded; no GitHub-star count is represented as guaranteed.
+- **Example:** v0.1.0 points to the same commit exercised in the final installation check.
+- **Dependencies:** [MVP-058](#mvp-058)
+- **References:** [Delivery plan](MVP_DELIVERY_PLAN.md)
+- **Completion evidence:** Pending.
+
+<a id="mvp-060"></a>
+### MVP-060 — Review early adoption feedback
+
+- [ ] **Status:** To do.
+- **Owner:** Product owner
+- **Description:** Record a lightweight post-release follow-up without application telemetry.
+- **DoD:** Owner reviews voluntary reports of successful installs, returning teams, and contributor blockers; results inform the next backlog; private reports stay private; external outreach requires separate authorization.
+- **Example:** A recurring same-machine handoff complaint becomes evidence for the v0.2 portable-bundle work.
+- **Dependencies:** [MVP-059](#mvp-059)
+- **References:** [Delivery plan](MVP_DELIVERY_PLAN.md), [Security and data handling](SECURITY_AND_DATA_HANDLING.md)
+- **Completion evidence:** Pending.
+
+## Outside v0.1
+
+Portable learner bundles and static public demos of those bundles belong to v0.2. Accounts, shared hosting, databases, remote connectors, browser authoring, saved attempts, built-in model providers, and automated external announcements are not acceptance criteria for this backlog. Create separate scoped tasks only when the roadmap trigger and required architecture decisions are satisfied.

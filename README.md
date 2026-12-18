@@ -5,6 +5,7 @@ Design for a local engineering quiz MVP: selected Git and Markdown sources → A
 The repository currently contains design documents only. Installation commands, application code, JSON Schemas, and executable tests are not yet available.
 
 - [MVP scope](docs/MVP_SCOPE.md)
+- [MVP task backlog](docs/MVP_TASKS.md)
 - [Architecture](ARCHITECTURE.md)
 - [Content model](docs/CONTENT_MODEL.md)
 - [API and data contracts](docs/API_AND_DATA_CONTRACTS.md)
@@ -22,3 +23,5 @@ Start implementation with one synthetic source set and both question types. Conf
 The selected implementation uses TypeScript, Node.js 26 LTS, npm workspaces, a local Fastify server, and React. Ubuntu 24.04 and macOS 14+ are initial release targets, subject to the documented acceptance checks. The delivery plan defines commands that still need implementation; they are not a working quickstart yet.
 
 The open-source ambition is 10,000 GitHub stars. The first delivery goal is a credential-free demo followed by a three-team pilot. Portable learner bundles follow the local MVP to support wider adoption.
+
+- [UI reference gallery and prototype](assets/ui-reference/index.html)
