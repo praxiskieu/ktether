@@ -1,0 +1,84 @@
+# MVP delivery plan
+
+## Product and adoption goal
+
+Build an open-source quiz platform for engineering knowledge: turn selected repository documents into evidence-backed practice questions, review them, and find the questions affected when documentation changes. The first install is local and requires neither accounts nor a model subscription. AI drafting is optional; manually authored schema-valid questions follow the same review gate.
+
+Ten thousand GitHub stars is a long-term visibility ambition, not a release gate, usage forecast, or promised outcome. The differentiating demonstration is a reviewed quiz whose affected questions are identified after a source edit. Prioritize repeat usage by engineering teams and outside contributions before adding infrastructure for hypothetical traffic.
+
+## Selected architecture
+
+Use a single repository with npm workspaces:
+
+| Location | Responsibility |
+| --- | --- |
+| `packages/core` | Three JSON Schemas, shared TypeScript types, canonicalization, package validation, scoring, and error codes |
+| `packages/cli` | Collection, manifest checks, candidate review digest, explicit review decisions, export, change reports, backup and restore |
+| `apps/server` | Fastify, static production UI, two existing read-only API endpoints, package-only validation, loopback and host checks |
+| `apps/web` | React/Vite quiz catalogue, question navigation, answer selection, submission, result, explanations, evidence-version notice |
+| `examples/retry-runbook` | Synthetic source tree, source selection config, draft, reviewed and published samples with both question types |
+| `instructions` | Versioned provider-independent drafting instructions and restricted-input setup |
+
+Keep collection and authoring modules out of the server runtime dependency graph. Do not expose review or filesystem mutation endpoints. Schema version 1 has no released consumers yet: finalize the contracts before tagging v0.1. Share validation code rather than maintaining parallel CLI and API rules.
+
+Node.js 26 is listed as LTS in the [official release table](https://nodejs.org/en/about/previous-releases), checked 18 December 2026. Use npm 11 workspaces, Ajv, Fastify, React, Vite, Vitest, and Playwright. Exact compatible package versions are pinned when dependencies are installed, with the lockfile committed. CI installs with [`npm ci`](https://docs.npmjs.com/cli/v11/commands/npm-ci/). This document selects the stack; it does not claim dependency compatibility has already been tested.
+
+## Command contract
+
+These are implementation acceptance commands. They are not executable in the current documentation-only repository. Root npm scripts dispatch to the CLI and apps; flags after `--` are passed to the command. Do not publish them as a working quickstart until the clean-checkout acceptance run passes.
+
+```bash
+npm ci
+npm run build
+npm test
+npm run test:e2e
+npm run demo
+npm run collect -- --config ./quiz.config.json
+npm run validate -- --stage draft --input ./drafts/quiz.json
+npm run review -- --input ./drafts/quiz.json --question q-1 --reviewer "Reviewer" --decision approved
+npm run validate -- --stage reviewed --input ./drafts/quiz.json
+npm run export -- --input ./drafts/quiz.json --out ./published
+npm run check-sources -- --input ./published/quiz-1.json
+npm start -- --published ./published --port 4317
+npm run backup -- --config ./quiz.config.json --destination /approved-backup/quiz
+npm run restore -- --snapshot /approved-backup/quiz/snapshot-id --destination ./restored-quiz
+```
+
+`demo` prepares the synthetic example in an isolated workspace, validates its reviewed package, and starts the local browser server. It never rewrites user content. The real-content review command displays the exact candidate question, sources, digest, and decision and requires an explicit local confirmation before writing approval. It cannot bulk-approve unseen content. Rejection and edits clear the approval metadata. Noninteractive example setup may use fixture review records labelled synthetic.
+
+Configuration is `quiz.config.json` in the current project. Required fields: `projectId`, `sourceRoots` (ID and absolute local path), `selectedPaths` (root ID plus relative path), `topic`, `requestedQuestionCount`, and `paths` (`inputs`, `drafts`, `published`, relative to the config directory). Optional fields: `collectionConfig` and `server.port` (default 4317). The host is fixed to `127.0.0.1`; a busy port reports an error and suggests `--port`. Generated manifest paths follow `CONTENT_MODEL.md`; resolve selection config into that format rather than mixing the two contracts.
+
+`--stage draft` reports structural failures while permitting unresolved evidence to remain a draft. `--stage reviewed` applies source-aware checks to approved questions. Export filters draft/rejected records and validates the complete resulting package. Server loading applies package-only checks. Commands return 0 on success, 1 on validation or operation failure, and 2 on invalid arguments; `check-sources` returns 1 when evidence changed or disappeared and prints affected IDs. No-content export is a failure. Ctrl+C gracefully stops the foreground server; there is no background daemon in v0.1.
+
+## Backup and restore contract
+
+The operator must supply an approved backup destination; the application does not infer a safe external service. Store snapshots under that destination by UTC time and project ID, write to a temporary directory, then atomically finalize with a manifest of paths and SHA-256 hashes. Include configuration, source manifests, versioned instructions, drafts/reviews, published packages, and explicitly selected standalone Markdown originals. Exclude credentials, agent histories, logs, and full Git repositories. Record the Git commits needed to restore repository evidence separately.
+
+Restore verifies hashes before writing and requires a new or empty destination. It never overwrites an existing workspace or original source file. Standalone source copies go into a recovery subdirectory for explicit operator placement. The server can use restored packages without original sources; new authoring needs restored roots and fresh evidence validation. If paths are remapped, recompute the review candidate and obtain explicit review again. Run backup after each successful content export and before an application upgrade; retain the latest five successful snapshots unless organization policy requires otherwise. The operator remains responsible for backing up the selected external destination.
+
+## Delivery sequence and release gates
+
+| Milestone | Concrete deliverable | Gate |
+| --- | --- | --- |
+| M1: Content core | Workspaces, schemas, fixtures, digest implementation, validation and scoring | Both question types round-trip; invalid IDs, evidence versions, and approval digests fail deterministically |
+| M2: Authoring | Collector, source manifest, safe staged inputs, manual/provider-independent draft path, review, export, change check | Selected-file boundary passes; uncommitted edits block export; changed process evidence identifies dependent questions |
+| M3: Learner | Local server, catalogue and complete accessible quiz flow | Browser tests pass; keyboard completion works; no source-reading route, cross-origin access, or attempt upload; open attempts retain their loaded version |
+| M4: Try and operate | Credential-free demo, native OS CI, commands, backup/restore, installation guide | Fresh checkout on each supported OS completes demo and restore without maintainer help |
+| M5: Pilot | Two-week, three-team trial defined in `MVP_REVIEW_DECISIONS.md` | Safety gates all pass; usability targets met or fixes retried and recorded |
+| M6: Public v0.1 | Versioned release, LICENSE, CONTRIBUTING, SECURITY reporting route, issue/PR templates, changelog, short demonstration | All earlier gates pass; release owner verifies public samples have no private content and reporting route works |
+
+The implementing maintainer owns M1–M4. The pilot coordinator and independent engineering reviewers own M5. The repository owner owns M6 and enables the chosen private vulnerability-reporting route before publishing SECURITY.md. Roles define responsibilities; this document does not invent people or claim settings are already enabled. Milestones are ordered by dependencies and do not imply an unverified calendar estimate.
+
+## Adoption and platform roadmap
+
+v0.1 serves engineering teams evaluating the workflow on one machine. Ship a screenshot and a short recording showing the demo, evidence review, source edit, and affected-question report. Explain the local/private-data boundary early. Provide three synthetic quiz topics and one end-to-end contributor task. Use GitHub issue forms for reproducible bugs and feature requests; follow [GitHub community-file guidance](https://docs.github.com/en/communities/setting-up-your-project-for-healthy-contributions/creating-a-default-community-health-file). Publish only after the demo works; there is no authorization here to post announcements or contact others.
+
+After the pilot, v0.2 prioritizes portable learner bundles because same-machine handoff limits independent team adoption. Design a distinct learner contract with relative display references and no machine-specific roots or reviewer personal data; validate integrity against the reviewed authoring package without mutating its digest. Specify import collision handling, schema versioning, and sensitivity review before implementation. Include a static synthetic web demo only after defining a browser-safe learner bundle. Do not publish private quiz content to a demo site.
+
+Add browser-based authoring when at least three pilot teams show JSON editing is the main repeat-use blocker. Consider a GitHub Action for change reports after the CLI is stable and a separate permission/security design exists. Shared hosting, authentication, organization permissions, and persistent attempts require a separate architecture decision triggered by demonstrated multi-user demand. Ten thousand stars does not itself require a database or distributed services.
+
+Track adoption through voluntary pilot follow-ups and public issues: independent successful installs, returning teams, new quizzes created after the first trial, external contributions merged, and response time to reproducible defects. No hidden telemetry. First adoption milestone: three pilot teams; next: ten independent teams with documented successful runs; then prioritize based on retention and contributor demand. Stars can be observed alongside those measures without a guaranteed date or count.
+
+## Status
+
+Architecture and pilot decisions are resolved here. M1–M6 remain unimplemented or unverified until their artifacts and acceptance evidence exist. This repository is not yet a runnable quiz platform. The next authorized implementation unit is M1, followed by the synthetic flow through M4 before recruiting pilot users.

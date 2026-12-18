@@ -71,7 +71,7 @@ Error messages should tell the creator which question ID or source ID needs atte
 
 ## Keeping and removing local data
 
-The MVP does not set a fixed retention period or run automatic deletion. The operator keeps only the source manifests, drafts, reviewed files, published packages, and logs needed for the current local work. When a project is no longer needed, remove its local working files and published packages using the organization's normal device and backup process. Deleting the quiz project does not delete the original Git repository or Markdown files.
+Keep the latest five successful backup snapshots unless organization policy requires otherwise; take one after each export and before upgrades. The MVP does not automatically delete working content. The operator keeps only the source manifests, drafts, reviewed files, published packages, and logs needed for the current local work. When a project is no longer needed, remove its local working files and published packages using the organization's normal device and backup process. Deleting the quiz project does not delete the original Git repository or Markdown files.
 
 If a credential is exposed, stop using it, revoke or rotate it through the credential provider, and inspect drafts, packages, and logs for copies. If sensitive source text enters an approved package, remove that package from the local server and publish a reviewed replacement.
 
@@ -87,3 +87,9 @@ If a credential is exposed, stop using it, revoke or rotate it through the crede
 ## Later decisions
 
 Remote Git and Confluence tokens, access rules for multiple people, server authentication, shared audit logs, retention periods, and a hosted AI provider need their own design before any shared deployment.
+
+## Enforcing the selected-file boundary
+
+Apply the canonical-root, symlink, exclusions, UTF-8, and size rules in [MVP review decisions](MVP_REVIEW_DECISIONS.md) to collection and agent input. A prompt or directory layout alone does not restrict filesystem access. Document the chosen agent sandbox or equivalent restricted input setup before private-source generation. The server only opens app assets and published packages through its configured serving paths. If OS-level read isolation is claimed, provide and test a sandbox or permission configuration; running under the same OS user alone does not provide that isolation.
+
+Review digests detect accidental edits; they do not authenticate people or prevent a local user from forging approval metadata. The server verifies package consistency without opening source references.

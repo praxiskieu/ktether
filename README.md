@@ -1,1 +1,22 @@
-# quiz
+# Quiz
+
+Design for a local engineering quiz MVP: selected Git and Markdown sources → AI-assisted draft → engineering review → validated JSON package → browser quiz.
+
+The repository currently contains design documents only. Installation commands, application code, JSON Schemas, and executable tests are not yet available.
+
+- [MVP scope](docs/MVP_SCOPE.md)
+- [Architecture](ARCHITECTURE.md)
+- [Content model](docs/CONTENT_MODEL.md)
+- [API and data contracts](docs/API_AND_DATA_CONTRACTS.md)
+- [Resolved architecture and pilot decisions](docs/MVP_REVIEW_DECISIONS.md)
+- [MVP delivery and adoption plan](docs/MVP_DELIVERY_PLAN.md)
+- [Content generation workflow](docs/CONTENT_GENERATION_WORKFLOW.md)
+- [Security and data handling](docs/SECURITY_AND_DATA_HANDLING.md)
+- [Deployment design runbook](docs/DEPLOYMENT_RUNBOOK.md)
+- [Test plan](docs/TEST_PLAN.md)
+
+Start implementation with one synthetic source set and both question types. Confirm the same-machine pilot workflow before adding deployment or account features.
+
+The selected implementation uses TypeScript, Node.js 26 LTS, npm workspaces, a local Fastify server, and React. Ubuntu 24.04 and macOS 14+ are initial release targets, subject to the documented acceptance checks. The delivery plan defines commands that still need implementation; they are not a working quickstart yet.
+
+The open-source ambition is 10,000 GitHub stars. The first delivery goal is a credential-free demo followed by a three-team pilot. Portable learner bundles follow the local MVP to support wider adoption.

@@ -55,7 +55,7 @@ The validator checks format and references; it cannot replace this human review.
 | D4 | Remove an explanation, source location, or selected source file. | The affected approved question cannot be exported. |
 | D5 | Make a source reference's version differ from the recorded source file version. | Validation fails with the affected question and source IDs. |
 | D6 | Change a cited Git file or Markdown file after export. | The change check lists questions citing that source for engineering review. It does not claim the answer is wrong. |
-| D7 | Edit the answer or explanation of an approved question. | Its approval is cleared before a new content version can be exported. |
+| D7 | Edit the answer or explanation of an approved question. | Tool edits clear approval; manual edits cause a digest mismatch. Export fails until explicit review is recorded again. |
 | D8 | Add an optional field to schema version `"1"`, then try an unsupported schema version. | The reader accepts the compatible field and clearly rejects the unsupported version. |
 
 ## Approval and local access tests
@@ -105,3 +105,19 @@ The local MVP is ready for an internal trial only when the contract and access t
 ## Later test scope
 
 Tests for Confluence tokens, shared accounts, authenticated reviewer identity, multi-user permissions, server-side scoring, AI generation in the GUI, and cross-device data belong to later phases.
+
+## Architecture review regression cases
+
+| ID | Scenario | Expected result |
+| --- | --- | --- |
+| R1 | Manually edit prompt, choice, answer, explanation, reference, topic learning goal, or linked process while leaving approval fields intact. | Export rejects the mismatched digest without rewriting approval. Explicit review is required. |
+| R2 | Change a cited Git file without committing, keeping manifest and reference versions unchanged. | Fresh hash check blocks export; change check lists dependent question IDs. |
+| R3 | Commit an unrelated file without changing any cited file bytes. | No false content-change report for unchanged evidence. |
+| R4 | Remove source folders after export and start the server. | A valid package still loads; server does not attempt source access. Re-export fails until evidence is available. |
+| R5 | Select an escaping symlink, ignored file, binary file, excluded credential path, or oversized input. | Apply selection rules and actionable errors; no unselected content reaches agent input. |
+| R6 | Cite a repeated heading or an out-of-range line. | Authoring validation rejects the location; reviewer must choose an unambiguous location. |
+| R7 | Change evidence cited only through a linked engineering process. | Change check lists dependent questions; export requires updated evidence and explicit review. |
+| R8 | Run the digest calculation on JSON objects with reordered keys, then reordered answer choices. | Object-key order preserves digest; choice-array order changes it. Use shared canonicalization fixtures in CLI and server. |
+| R9 | Use a published package after its source changes, then remove the package and reload. | Recorded-evidence notice is visible; removal withdraws it from subsequent list/detail requests. An already loaded attempt retains its package. |
+
+The internal trial also requires the executable setup guide and synthetic workflow listed in `MVP_REVIEW_DECISIONS.md`. Record pilot measurements against the selected targets in `MVP_REVIEW_DECISIONS.md`, including misses and resulting fixes.

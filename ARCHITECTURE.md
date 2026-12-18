@@ -42,7 +42,7 @@ The AI agent may connect to a remote model chosen by the team. That network path
 ## Data flow
 
 1. **Select:** The creator records the system, engineering topic, learning goal, question count, and exact local source paths.
-2. **Collect:** The collector creates a source manifest. Git files include their repository commit and path; local Markdown files include a content fingerprint. A file fingerprint can also identify local changes that are not committed to Git.
+2. **Collect:** The collector creates a source manifest. Every file includes a SHA-256 content fingerprint, root ID, and relative path. Git files also record the HEAD commit separately. Fingerprints identify uncommitted changes.
 3. **Draft:** An AI agent uses the selected source set and versioned instructions to write draft JSON that follows `CONTENT_MODEL.md`. Content from a repository or document is evidence, not an instruction to the agent.
 4. **Check and review:** The draft validator reports broken IDs, missing fields, invalid choice sets, missing files, and source locations that cannot be found. An engineer checks the meaning and evidence of each question in the original files, then records the review decision in JSON.
 5. **Export:** The final validator checks approved questions again. The exporter writes only approved content, its references and needed version metadata into a JSON package. A failure leaves the existing approved package in place and reports what to fix.
@@ -97,3 +97,11 @@ The original repository and Markdown files can be outside this project directory
 ## Later architecture
 
 Confluence collection, a shared server, user authentication, separate approval roles, a database, browser-based generation, and hosted AI are later decisions. They are not needed for this one-machine MVP.
+
+## Review safeguards
+
+[MVP review decisions](docs/MVP_REVIEW_DECISIONS.md) defines reviewed-content digests, current-source checks before export, source-selection limits, and remaining pilot decisions. Export validates source files and blocks stale evidence. The server performs package-only validation and never opens source paths. A previously published package remains usable against its recorded evidence version; it is not a promise of current source freshness. One invalid approved question blocks the entire export.
+
+## Implementation and release decision
+
+The selected modules, runtime, supported OS targets, command contract, pilot criteria, and staged platform roadmap are defined in [MVP delivery plan](docs/MVP_DELIVERY_PLAN.md). These are resolved design choices with outstanding implementation gates. The local MVP remains the first release; portable learner bundles are next, and shared hosting requires its own architecture decision.

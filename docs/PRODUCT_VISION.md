@@ -46,4 +46,4 @@ The MVP does not require an internal web deployment, accounts, cross-device prog
 
 In an internal trial, check that the creator can select real engineering sources and produce a draft; engineering reviewers can approve or reject each question with its evidence; only approved questions appear in the local quiz; and a learner can complete the quiz and understand the correct answers from the explanations and sources.
 
-When a source changes, the team should be able to identify the questions that cite it for review. Set numeric targets after measuring the first internal trial.
+When a source changes, the team should be able to identify the questions that cite it for review. Use the selected pilot targets in `MVP_REVIEW_DECISIONS.md` and reassess them against measured trial results. Ten thousand GitHub stars is an adoption ambition; repeat team usage and useful outside contributions guide the roadmap in `MVP_DELIVERY_PLAN.md`.

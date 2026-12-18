@@ -31,8 +31,8 @@ The exporter writes **one UTF-8 JSON file per quiz**. The file contains the fiel
 | Top-level field | Type | Rule |
 | --- | --- | --- |
 | `schemaVersion` | string | Required. MVP reader supports `"1"`. |
-| `sourceSet` | object | Required. ID and selected paths used to create the quiz. |
-| `sourceFiles` | array | Required. Include source records referenced by exported content; each has an ID, selected path, kind, and recorded version. |
+| `sourceSet` | object | Required. ID, selected paths, `roots` (ID and absolute local path), and collection configuration used to create the quiz. |
+| `sourceFiles` | array | Required. Include source records referenced by exported content; each has an ID, `rootId`, root-relative path, kind, and SHA-256 `version`; Git records also have `gitCommit`. |
 | `topic` | object | Required. Product or system, engineering audience, title, and learning goal. |
 | `engineeringProcesses` | array | May be empty. A quiz testing a named process points to a process in this array. |
 | `contentWorkflow` | object | Required. ID, version, and creation steps. This is distinct from the process being taught. |
@@ -40,7 +40,7 @@ The exporter writes **one UTF-8 JSON file per quiz**. The file contains the fiel
 | `quiz` | object | Required. ID, `contentVersion`, topic ID, title, question IDs, and optional engineering process ID. |
 | `questions` | array | Required and nonempty. Only approved questions with reviewer names. |
 
-A question has `id`, `quizId`, `prompt`, `type`, `choices`, `correctChoiceIds`, `explanation`, `sourceRefs`, and `review`. Each choice has an ID and text. Each source reference has a `sourceFileId`, a readable location such as `heading` or line range, and `sourceVersion`. The exact reviewed decision is preserved as `review.status: "approved"` and a nonempty `review.reviewerName`.
+A question has `id`, `quizId`, `prompt`, `type`, `choices`, `correctChoiceIds`, `explanation`, `sourceRefs`, and `review`. Each choice has an ID and text. Each source reference has a `sourceFileId`, a readable location such as `heading` or line range, and `sourceVersion`. The exact reviewed decision is preserved as `review.status: "approved"` and a nonempty `review.reviewerName`, UTC `review.reviewedAt`, and matching `review.contentDigest`. The digest algorithm and source selection rules are defined in [MVP review decisions](MVP_REVIEW_DECISIONS.md).
 
 Source paths are local paths interpreted on the same machine; the browser may display them to help the learner open the original document outside the quiz. The server does not provide a route that reads an arbitrary path from the browser. The package contains source metadata, not raw repository content.
 
@@ -51,48 +51,118 @@ This example uses illustrative names and a placeholder source fingerprint. It do
 ```json
 {
   "schemaVersion": "1",
-  "sourceSet": {"id": "set-1", "selectedPaths": ["docs/runbooks"]},
+  "sourceSet": {
+    "id": "set-1",
+    "selectedPaths": [
+      "<absolute selected directory>"
+    ],
+    "roots": [
+      {
+        "id": "root-1",
+        "path": "<absolute selected directory>"
+      }
+    ],
+    "collectionConfig": {
+      "additionalExtensions": [],
+      "maxFileBytes": 1048576,
+      "maxFiles": 200,
+      "maxTotalBytes": 20971520
+    }
+  },
   "sourceFiles": [
-    {"id": "src-1", "sourceSetId": "set-1", "kind": "markdown", "path": "docs/runbooks/retries.md", "version": "<file fingerprint>"}
+    {
+      "id": "src-1",
+      "sourceSetId": "set-1",
+      "kind": "markdown",
+      "path": "retry.md",
+      "version": "sha256:<64 lowercase hex characters>",
+      "rootId": "root-1"
+    }
   ],
   "topic": {
-    "id": "topic-1", "product": "Example system", "title": "Retry procedure",
-    "audience": "engineering", "learningGoal": "Find the documented retry procedure"
+    "id": "topic-1",
+    "product": "Example system",
+    "title": "Retry procedure",
+    "audience": "engineering",
+    "learningGoal": "Find the documented retry procedure"
   },
   "engineeringProcesses": [
-    {"id": "process-1", "topicId": "topic-1", "name": "Retry procedure", "sourceRefs": [
-      {"sourceFileId": "src-1", "heading": "Retry procedure", "sourceVersion": "<file fingerprint>"}
-    ]}
+    {
+      "id": "process-1",
+      "topicId": "topic-1",
+      "name": "Retry procedure",
+      "sourceRefs": [
+        {
+          "sourceFileId": "src-1",
+          "heading": "Retry procedure",
+          "sourceVersion": "sha256:<64 lowercase hex characters>"
+        }
+      ]
+    }
   ],
   "contentWorkflow": {
-    "id": "workflow-1", "version": "1",
-    "steps": ["collect", "draft", "review", "validate", "publish-locally"]
+    "id": "workflow-1",
+    "version": "1",
+    "steps": [
+      "collect",
+      "draft",
+      "review",
+      "validate",
+      "publish-locally"
+    ]
   },
   "generationRun": {
-    "id": "run-1", "contentWorkflowId": "workflow-1", "topicId": "topic-1",
-    "sourceSetId": "set-1", "requestedQuestionCount": 1,
-    "instructionsVersion": "1", "generatedAt": "<ISO 8601 time>"
+    "id": "run-1",
+    "contentWorkflowId": "workflow-1",
+    "topicId": "topic-1",
+    "sourceSetId": "set-1",
+    "requestedQuestionCount": 1,
+    "instructionsVersion": "1",
+    "generatedAt": "<ISO 8601 time>"
   },
   "quiz": {
-    "id": "quiz-1", "contentVersion": "1", "topicId": "topic-1",
-    "engineeringProcessId": "process-1", "title": "Retry procedure",
-    "questionIds": ["q-1"]
+    "id": "quiz-1",
+    "contentVersion": "1",
+    "topicId": "topic-1",
+    "engineeringProcessId": "process-1",
+    "title": "Retry procedure",
+    "questionIds": [
+      "q-1"
+    ]
   },
   "questions": [
     {
-      "id": "q-1", "quizId": "quiz-1",
+      "id": "q-1",
+      "quizId": "quiz-1",
       "prompt": "Which document should you read for the retry procedure?",
       "type": "single_answer",
       "choices": [
-        {"id": "a", "text": "The retry runbook"},
-        {"id": "b", "text": "The UI style guide"}
+        {
+          "id": "a",
+          "text": "The retry runbook"
+        },
+        {
+          "id": "b",
+          "text": "The UI style guide"
+        }
       ],
-      "correctChoiceIds": ["a"],
+      "correctChoiceIds": [
+        "a"
+      ],
       "explanation": "The retry runbook contains this procedure.",
       "sourceRefs": [
-        {"sourceFileId": "src-1", "heading": "Retry procedure", "sourceVersion": "<file fingerprint>"}
+        {
+          "sourceFileId": "src-1",
+          "heading": "Retry procedure",
+          "sourceVersion": "sha256:<64 lowercase hex characters>"
+        }
       ],
-      "review": {"status": "approved", "reviewerName": "<engineering reviewer>"}
+      "review": {
+        "status": "approved",
+        "reviewerName": "<engineering reviewer>",
+        "reviewedAt": "<UTC RFC 3339 review time>",
+        "contentDigest": "sha256:<reviewed-content digest>"
+      }
     }
   ]
 }
@@ -117,9 +187,9 @@ The MVP has no `POST` endpoint. The browser keeps the current answers in memory 
 
 1. Parse the JSON and check the supported `schemaVersion`.
 2. Check unique IDs and every relationship: `sourceSet`, `sourceFiles`, `topic`, optional engineering process, workflow, generation run, quiz, questions, and choices.
-3. Check that every exported question is approved with a nonempty reviewer name. An edit to an approved question clears its approval before a new export.
+3. Check that every exported question is approved with a nonempty reviewer name. Require a matching reviewed-content digest and review timestamp. An edited question must be reviewed again; reject a manually edited approved record whose digest no longer matches. Never refresh the digest automatically during export.
 4. Check at least two choices per question. `single_answer` has exactly one correct choice ID; `multiple_answer` has at least two. Correct IDs must be unique and present in the question's choices.
-5. Check that each question has a nonempty explanation and at least one reference to a selected, readable source location. Each reference's `sourceVersion` must match the recorded source file version.
+5. Check that each question has a nonempty explanation and at least one reference to a selected, readable source location. Each reference's `sourceVersion` must match the recorded source file SHA-256 version and a fresh hash of the current source bytes. Apply these checks to linked engineering-process evidence too. A changed or missing source blocks export until evidence is recollected and reviewed.
 6. Exclude draft and rejected questions. Update `quiz.questionIds` to the exported IDs and reject an empty quiz.
 7. Write a complete, validated package to a temporary local file and replace the published package only after the full write succeeds. An error leaves the earlier valid package intact.
 
@@ -131,7 +201,7 @@ These checks prove structure and traceability, not factual correctness. The engi
 | --- | --- |
 | Fix wording, answer, explanation, or referenced evidence in a question | Clear that question's approval; review it again; export a new `quiz.contentVersion`. |
 | Add or remove an approved question | Export a new `quiz.contentVersion`; keep unchanged question IDs stable. |
-| Change a cited Git file or Markdown file | Report affected question IDs by comparing commit or file fingerprint; review the effect before re-export. A changed source does not prove the answer is wrong. |
+| Change a cited Git file or Markdown file | Report affected question IDs by comparing file-byte SHA-256 fingerprints; review the effect before re-export. A changed source does not prove the answer is wrong. |
 | Add an optional JSON field without changing existing meaning | Keep `schemaVersion: "1"`; readers may ignore unknown optional fields. |
 | Rename or remove a required field, change the meaning of an existing field, or change answer scoring | Create a new `schemaVersion` and update the validator and reader together. The MVP reader rejects unsupported versions with a clear error. |
 
@@ -140,3 +210,7 @@ These checks prove structure and traceability, not factual correctness. The engi
 ## Contract limits
 
 The server binds to `127.0.0.1` or another loopback address. It serves only the approved package and app assets, not the source repository or draft directory. There is no login in the MVP. Correct answers are visible to anyone who can inspect the local JSON or API, so results are for self-check, not a trusted assessment. Confluence, shared deployment, remote APIs, user records, and server-side scoring belong to later phases.
+
+## Package-only server validation
+
+The server validates package structure, relationships, recorded reference versions, scoring rules, and approval digests without opening source paths. Source existence, locations, and freshness are checked only during authoring/export. A valid published package can load when its original sources are unavailable. The UI labels evidence as the recorded version, with current freshness unchecked. Existing packages are retained after a source change; the operator may withdraw one by removing its published file. A subsequent reload updates the quiz index. See `MVP_REVIEW_DECISIONS.md` for details.

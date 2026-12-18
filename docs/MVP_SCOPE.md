@@ -16,13 +16,13 @@ This document defines the smallest useful version of the product in `PRODUCT_VIS
 | Capability | Required behavior | Done when |
 | --- | --- | --- |
 | Choose a topic | The creator sets a product or system name, engineering audience, learning goal, source scope, and requested question count. | A draft run records these inputs. |
-| Collect sources | The local tool reads a selected local Git repository and local Markdown files. It keeps each file path and the Git commit or a file fingerprint when available. | A creator can inspect which files were used. Unselected files are not included. |
+| Collect sources | The local tool reads a selected local Git repository and local Markdown files. It keeps each file path and a SHA-256 fingerprint for every file, with Git commit recorded separately. | A creator can inspect which files were used. Unselected files are not included. |
 | Draft with an AI agent | The project provides instructions and a documented output format for an external AI agent used by the creator. The agent creates questions, answers, explanations, and source references. | A draft can be produced from a real engineering example and imported without manual changes to the file format. |
 | Check evidence | Each factual answer has at least one usable reference to its source. Missing or conflicting evidence is marked for review. | A draft without a required reference or a valid answer cannot be approved or shown to learners. |
-| Engineering approval | An engineering reviewer reads a local draft file and marks each question `approved` or `rejected`, with the reviewer's name recorded. | Only questions marked `approved` with a reviewer name can appear in a quiz. The local file records the review; it does not verify the person's identity. |
+| Engineering approval | An engineering reviewer reads a local draft file and marks each question `approved` or `rejected`, with the reviewer's name recorded. | Only questions marked `approved` with a reviewer name, review timestamp, and matching content digest can appear in a quiz. The local file records the review; it does not verify the person's identity. |
 | Validate content | A local check validates required fields, valid answer choices, references, and approval state. | Invalid content produces an actionable error and cannot enter the approved quiz set. |
 | Take a quiz | A local interface supports single-answer choice and multiple-answer choice. It shows a result after submission, then shows correct answers, explanations, and source references. | A learner can finish both kinds of questions on the local machine and review every answer. Multiple-answer questions are correct when the selected set matches the answer set. |
-| Review after source changes | The local tool can compare recorded source versions, when available, and list approved questions that cite a changed source. | A changed source is reported with the affected question IDs for engineering review. |
+| Review after source changes | The local tool can compare recorded source fingerprints and list approved questions that cite a changed source. | A changed source is reported with the affected question IDs for engineering review. |
 
 ## Completion criteria
 

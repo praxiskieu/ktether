@@ -1,7 +1,7 @@
 # Technical Stack and Open-Source References
 
-**Project:** Internal Knowledge & Workflow Platform — local engineering quiz MVP  
-**Status:** Proposed technical choices; product scope is agreed, implementation choices are recommendations.  
+**Project:** Internal Knowledge & Workflow Platform — local engineering quiz MVP
+**Status:** Stack selected for implementation in `MVP_DELIVERY_PLAN.md`; application and compatibility checks remain delivery work.
 **Reviewed:** 18 December 2026
 
 ## Goal and boundary
@@ -10,14 +10,14 @@ Build a small, open-source, local tool that helps an engineering team turn selec
 
 The quiz app does not run an AI model. An AI CLI runs during content creation and may use a remote model only if the team permits sending the selected private content to that model. The first release does not need accounts, a database, Confluence, hosted AI, or a shared deployment.
 
-See `PRODUCT_VISION.md`, `MVP_SCOPE.md`, `CONTENT_MODEL.md`, `CONTENT_GENERATION_WORKFLOW.md`, `ARCHITECTURE.md`, and `API_AND_DATA_CONTRACTS.md` for the agreed behavior and JSON contract. This document recommends tools to implement that behavior; it does not change those contracts.
+See `PRODUCT_VISION.md`, `MVP_SCOPE.md`, `CONTENT_MODEL.md`, `CONTENT_GENERATION_WORKFLOW.md`, `ARCHITECTURE.md`, and `API_AND_DATA_CONTRACTS.md` for the agreed behavior and JSON contract. This document records the selected tools and earlier reuse references; `MVP_DELIVERY_PLAN.md` resolves delivery decisions without changing the existing read-only quiz API.
 
-## Recommended language and tools
+## Selected language and tools
 
 | Part | Choice | Reason and MVP use |
 | --- | --- | --- |
 | Main language | **TypeScript** | One language for the local CLI, validation, server, and browser. Keep shared content types and schema in one package. |
-| Runtime and package manager | **Node.js 26 LTS + npm workspaces** | Supported runtime and simple monorepo setup. Check dependency support before locking the version. |
+| Runtime and package manager | **Node.js 26 LTS + npm 11 workspaces** | Supported runtime and simple monorepo setup. Check dependency support before locking the version. |
 | Source collection | **Node.js file APIs + installed Git CLI** | Read only selected paths. Use `git` to record the repository commit and Node's crypto API to fingerprint file content, including uncommitted files. The user obtains any private repo through their existing Git setup first. |
 | Content format | **UTF-8 JSON + JSON Schema** | Match the agreed draft, review, and published package contracts; enable deterministic checks and readable local files. |
 | Schema validator | **Ajv** | Validate the JSON structure in the CLI before export and when the server loads packages. Add custom checks for IDs, references, approvals, and source changes. Schema validation alone cannot prove an answer is true. |
@@ -25,11 +25,11 @@ See `PRODUCT_VISION.md`, `MVP_SCOPE.md`, `CONTENT_MODEL.md`, `CONTENT_GENERATION
 | Browser UI | **React + Vite + TypeScript** | Build a focused quiz interface with single-answer and multiple-answer choices, result, explanation, and source references. Keep the UI separate from content generation. |
 | Styling | **Plain CSS first** | Few screens are needed. Add a component library only if real UI needs justify it. |
 | AI authoring | **Versioned agent instructions and JSON examples; user-selected AI CLI** | Keep generation independent of one model provider. The agent writes a draft file; it never marks questions approved. No AI SDK is needed inside the application for MVP. |
-| Package scripts | **npm scripts** | Provide clear local commands such as `collect`, `validate`, `export`, `check-sources`, `build`, and `start`. Exact command names can be set during implementation. |
+| Package scripts | **npm scripts** | Provide clear local commands such as `collect`, `validate`, `export`, `check-sources`, `build`, and `start`. The exact command contract is selected in `MVP_DELIVERY_PLAN.md`. |
 | Verification | **Vitest for validation and scoring; one Playwright browser flow** | Test the content gate and the learner's basic path. A real example package should exercise source references and approval before release. |
 | Storage | **Local files only** | Keep source manifests in `inputs/`, drafts and review JSON in `drafts/`, approved packages in `published/`. No database is needed for a single-machine practice quiz. |
 
-This is a recommendation, not an approved implementation decision. If the team already uses Python heavily, a Python CLI with a small local web server is also viable; avoid two server stacks for this small MVP.
+This stack is selected for the MVP. Pin compatible exact versions in the implementation PR and exercise the supported OS matrix before claiming release support. Do not add a second server stack.
 
 ### Data path
 
@@ -60,15 +60,12 @@ These projects overlap in parts. This scan does not establish that any one proje
 
 ## Build, extend, or contribute?
 
-1. **First, run MarkQ with a small sample quiz** and inspect its format and CLI. Compare it to `CONTENT_MODEL.md` and `API_AND_DATA_CONTRACTS.md` using the same sample.
-2. **If its content model can support source references, review state, and source-version checks cleanly,** consider contributing a feature or making an extension. Confirm the maintainers' contribution path and the total maintenance cost.
-3. **If those additions would require a different content model or runtime,** build the small local tool described above. Reuse ideas, not source code without checking license terms.
-4. **Release with a safe sample repository and quiz** so people can try the complete flow without private company files or an AI subscription. Document the optional AI CLI step separately.
+Build the small local application around the agreed evidence and review contracts. The earlier comparison has not established a compatible reuse candidate, and no external code has been adopted. Reuse evaluation may inform later improvements but is no longer a prerequisite that blocks M1. Dependencies retain their existing licenses. The selected architecture and release sequence are in [MVP delivery plan](MVP_DELIVERY_PLAN.md).
 
 ## Open-source release plan
 
 - Publish a working local example, installation guide, JSON Schema, agent instructions, and the small validator/exporter before adding more connectors.
-- Use a license that matches the maintainers' goals. **Apache-2.0** is a reasonable proposed default because it permits broad reuse and includes an express patent grant. **MIT** is a shorter permissive option. Decide with contributors before the first public release and check licenses of any copied code or assets.
+- Select **Apache-2.0** for newly authored project code and synthetic examples. Add the full license and record copyright ownership before release; preserve third-party notices.
 - Keep sample inputs synthetic. Never commit private repositories, prompts containing private source text, draft quizzes from company systems, credentials, or real local source paths.
 - Define contribution rules, a security-reporting contact, and which changes require a new JSON `schemaVersion`.
 - Judge interest by actual runs and contributions from engineering teams, particularly whether people can review generated questions and find ones affected by source changes. Stars alone do not prove that the workflow is useful.
@@ -83,7 +80,7 @@ Open source makes the tool available for local adoption and feedback. It does no
 | GUI generation, user-supplied API keys, built-in AI providers | When adding generation inside the app. |
 | Shared deployment, accounts, trusted reviewer identity, results storage | When several people use one installation. |
 | Sales or other role-specific content and approval rules | When extending beyond the first engineering audience. |
-| Official OS support and backup destination | Before publishing a platform-specific installation runbook. Test at least the chosen first OS; do not claim support for untested systems. |
+| Supported environments and backup | Selected: Ubuntu 24.04 and macOS 14+, with operator-supplied approved external backup storage. Exercise the native install/restore matrix before release; see `MVP_DELIVERY_PLAN.md`. |
 
 ## Primary references
 

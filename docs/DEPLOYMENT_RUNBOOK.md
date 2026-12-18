@@ -4,7 +4,7 @@
 
 This runbook describes how to set up, start, update, back up, and restore the quiz MVP on one machine. It follows `MVP_SCOPE.md`, `ARCHITECTURE.md`, `API_AND_DATA_CONTRACTS.md`, and `SECURITY_AND_DATA_HANDLING.md`.
 
-This is a **deployment design runbook**, not a record of an installed application. The project has not selected a programming language, build tool, executable name, or port. The implementation must add its real install, validation, export, start, and stop commands before someone can follow this as an executable checklist.
+This is a **deployment design runbook**, not a record of an installed application. TypeScript, Node.js 26 LTS, npm 11, Ubuntu 24.04/macOS 14+, and loopback port 4317 are selected in `MVP_DELIVERY_PLAN.md`. Its command contract must be implemented and exercised before this becomes an executable checklist.
 
 ## What runs on the machine
 
@@ -20,10 +20,10 @@ The source repository is already available locally through the team's normal Git
 
 ## Environment setup
 
-1. Install the project from a trusted local copy of its source or a trusted release. Record the application version. Install the runtime and dependencies listed by the implemented project. **The exact install commands are not defined yet.**
+1. Install the project from a trusted local copy of its source or a trusted release. Record the application version. Install the runtime and dependencies listed by the implemented project. The selected `npm ci` and build command contract is in `MVP_DELIVERY_PLAN.md`; implementation must make it executable and verify it.
 2. Make the chosen Git repository and Markdown files available on the same machine. Check that the current operating-system user can read the selected paths. Do not copy Git credentials into the project.
 3. Prepare separate local areas for `inputs/`, `instructions/`, `drafts/`, and `published/`. Keep drafts and raw sources outside the directory served by the local server.
-4. Configure the selected source paths, quiz topic, engineering audience, learning goal, and the local server address and port. Bind the server to `127.0.0.1` or another loopback address. Choose an unused port; no port number is fixed by this document.
+4. Configure the selected source paths, quiz topic, engineering audience, learning goal, and the local server address and port. Bind the server to `127.0.0.1` or another loopback address. Use default port 4317 or supply `--port` for an unused port; report a busy port rather than silently choosing another.
 5. Set up an AI CLI approved by the team if new questions will be generated. Check its model endpoint and credential storage separately from the quiz server. The server needs no AI key.
 6. Confirm that the local machine has enough space for the selected sources, drafts, packages, and a backup. No hardware size has been set for the MVP.
 
@@ -32,7 +32,7 @@ The source repository is already available locally through the team's normal Git
 ## First local deployment
 
 1. Select the local repository and Markdown files needed for one engineering quiz. Inspect the selection for secrets and unrelated private data.
-2. Run the implemented **collect** command. Check the source manifest for file IDs, paths, Git commits or file fingerprints.
+2. Run the implemented **collect** command. Check the source manifest for file IDs, paths, SHA-256 file fingerprints and separate Git commits.
 3. Use the team's AI CLI and `CONTENT_GENERATION_WORKFLOW.md` to create a draft JSON file. Do not put an AI key in the draft or project configuration file.
 4. Run the implemented **draft validation** command. Fix invalid JSON, missing references, or unsupported answer choices.
 5. Have an engineering reviewer check each question against the original files. They mark questions `approved` or `rejected` and record their name in the local JSON file. An edited approved question must be reviewed again.
@@ -53,7 +53,7 @@ If the new package is invalid, do not replace the previous valid package. If the
 
 ## Backup
 
-**Backup destination:** to be confirmed. Keep the backup separate from the working project directory so a local project folder failure does not also remove the backup. Check the organization's rules before placing internal quiz content on any shared or external drive.
+**Backup destination:** a required operator-supplied approved directory on a separate device or managed backup volume, outside the project and original source roots. The destination is an environment value, not an unresolved architecture choice. Keep the backup separate from the working project directory so a local project folder failure does not also remove the backup. Check the organization's rules before placing internal quiz content on any shared or external drive.
 
 Stop the local server or take a consistent copy after the exporter finishes. Back up the items below together and record the application version and the backup date:
 
@@ -67,7 +67,7 @@ Stop the local server or take a consistent copy after the exporter finishes. Bac
 
 The application source can be reinstalled from its trusted release or repository if that copy is available. A Git repository can be obtained again through the normal Git process if its remote is still available; retain the commit recorded in the quiz references. Do not include AI keys, Git tokens, SSH private keys, credential stores, full agent prompts containing private data, or raw logs in the backup by default. Follow the organization's backup and device rules for private content.
 
-After copying the backup, check that the expected files exist and that the JSON packages parse. Test a restore on the same machine or an approved test location before depending on the backup. There is no fixed backup schedule or retention period in the MVP documents.
+After copying the backup, check that the expected files exist and that the JSON packages parse. Test a restore on the same machine or an approved test location before depending on the backup. Back up after each successful export and before an app upgrade. Retain five successful snapshots unless organization policy requires otherwise. See the snapshot/hash/restore contract in `MVP_DELIVERY_PLAN.md`.
 
 ## Restore
 
@@ -86,10 +86,16 @@ After copying the backup, check that the expected files exist and that the JSON 
 | Browser cannot reach the app | Server running, configured port, loopback binding | Restart the local server using the implemented command; do not expose a network address to fix this. |
 | No quiz in the list | `published/` contains a valid approved package | Validate and export; draft or rejected questions cannot create a learner quiz. |
 | Package is rejected | JSON parsing, schema version, IDs, answers, review fields, references | Fix the reported IDs and export again. Keep the earlier valid package. |
-| Source reference is broken | Local path, Git commit or file fingerprint, heading or line location | Restore the source or have engineering review and update the reference. |
+| Source reference is broken | Local path, SHA-256 file fingerprint, heading or line location | Restore the source or have engineering review and update the reference. |
 | Changed source is reported | Source version recorded in the quiz and current file | Review affected questions. A change report alone does not say that an answer is wrong. |
 | Unexpected quiz version | API quiz summary and package `contentVersion` | Reload the browser; check that export finished and the server is loading `published/`. |
 
 ## Before this runbook can be executed
 
-The implementation owner must fill in: supported operating system and runtime versions; exact installation and startup commands; configuration file location and field names; validation, export, backup, and restore commands if provided; and the port configuration method. These details are not set by the current product documents.
+The implementation owner must implement and exercise the selected OS/runtime targets, command contract, `quiz.config.json` fields, backup/restore behavior, and port override defined in `MVP_DELIVERY_PLAN.md`. Then replace design language with tested installation instructions and recorded acceptance evidence.
+
+## Review safeguards and implementation handoff
+
+Follow [MVP review decisions](MVP_REVIEW_DECISIONS.md) for source selection, fingerprints, and approval digests. Before export, run source-aware validation and reject changed evidence or mismatched approval digests. On server startup and package reload, run package-only validation without source access. During restore, a package-only check can restore quiz availability before original sources return; source-aware checks must pass before a new export.
+
+The OS, runtime, command names, default port, backup policy, same-machine handoff, and independent real-content pilot reviewer are selected in `MVP_DELIVERY_PLAN.md` and `MVP_REVIEW_DECISIONS.md`. Implementation and successful command execution remain delivery tasks. Do not treat this document as an executable setup guide until the synthetic example and native OS restore checks pass.

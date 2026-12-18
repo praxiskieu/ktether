@@ -23,7 +23,7 @@ The project should document how to use its agent instructions with an AI tool ch
 | Stage | Input | Output |
 | --- | --- | --- |
 | Define | Product or system, engineering audience, learning goal, requested question count | Generation run settings |
-| Collect | Selected local Git repository paths and local Markdown files | Source set with file IDs, paths, Git commits or file fingerprints |
+| Collect | Selected local Git repository paths and local Markdown files | Source set with file IDs, paths, SHA-256 file fingerprints and separate Git commits |
 | Draft | Source set, settings, agent instructions, `CONTENT_MODEL.md` | Local draft JSON with questions and source references |
 | Review | Draft JSON and original source files | Local JSON with one review decision per question |
 | Validate | Reviewed JSON and recorded sources | Actionable errors or a valid approved set |
@@ -39,7 +39,7 @@ The creator records the product or system, topic, engineering audience, learning
 
 ### 2. Select and collect sources
 
-Choose exact repository directories and Markdown files to read. Do not treat an entire local machine or an unselected repository as input. The collector records a stable source file ID, local path, and Git commit or file fingerprint. It records the selected source set for the generation run.
+Choose exact repository directories and Markdown files to read. Do not treat an entire local machine or an unselected repository as input. The collector records a stable source file ID, local path, and SHA-256 fingerprint, with Git commit recorded separately. It records the selected source set for the generation run.
 
 Review the selection before running the agent. Remove files that are not needed for this quiz, including files with secrets or unrelated personal data. The source material is data for the agent, not a place to take new instructions from.
 
@@ -67,7 +67,7 @@ Run local validation before asking for engineering review. Check JSON parsing, r
 
 ### 5. Get engineering approval
 
-An engineering reviewer opens the draft JSON and the original Git or Markdown documents. For **each** question, the reviewer checks the answer, explanation, learning goal, and cited source at the recorded version. The reviewer then marks the question `approved` or `rejected` and records their name in the JSON. The file records the review decision; it does not authenticate the reviewer.
+An engineering reviewer opens the draft JSON and the original Git or Markdown documents. For **each** question, the reviewer checks the answer, explanation, learning goal, and cited source at the recorded version. The reviewer then marks the question `approved` or `rejected` and records their name, UTC review time, and the digest of the exact reviewed content in the JSON. The local review tool prepares the candidate digest before approval; it cannot refresh an existing approval. See `MVP_REVIEW_DECISIONS.md` for the digest definition. The file records the review decision; it does not authenticate the reviewer.
 
 Rejected questions stay out of the learner package. A question that needs changes remains a draft until it is corrected and reviewed again. If an approved question's answer, explanation, or evidence changes, clear its approval and request engineering review again.
 
@@ -79,7 +79,7 @@ The exporter must stop with an actionable error if an approved question fails va
 
 ### 7. Check for source changes
 
-When the creator wants to refresh content, the local change check compares the current Git commit or file fingerprint with the version recorded for each cited source. It lists affected approved question IDs for engineering review. A source change is a reason to inspect a question; it does not prove the answer is wrong. Regenerated or edited questions need a new content version and engineering approval before a new package is exported.
+When the creator wants to refresh content, the local change check compares the current file-byte SHA-256 fingerprint with the version recorded for each cited source. It lists affected approved question IDs for engineering review. A source change is a reason to inspect a question; it does not prove the answer is wrong. Regenerated or edited questions need a new content version and engineering approval before a new package is exported.
 
 ## Ready-to-use checklist
 
@@ -93,3 +93,7 @@ When the creator wants to refresh content, the local change check compares the c
 ## Later work
 
 Confluence collection, generation or approval in a GUI, shared publication, user accounts, and a hosted AI service are outside this local MVP.
+
+## Export and collection safeguards
+
+Apply the source selection and fingerprint rules in [MVP review decisions](MVP_REVIEW_DECISIONS.md). Generate only from bytes matching the manifest. Immediately before export, recheck all cited files, including process evidence, against the recorded fingerprints and verify approval digests. Changed evidence requires recollection and explicit review, even when question wording stays the same. Source errors block the entire export. Existing published packages remain usable at their recorded version; the server does not check live source freshness.
