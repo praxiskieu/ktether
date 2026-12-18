@@ -11,6 +11,8 @@ The repository currently contains design documents only. Installation commands, 
 - [Resolved architecture and pilot decisions](docs/MVP_REVIEW_DECISIONS.md)
 - [MVP delivery and adoption plan](docs/MVP_DELIVERY_PLAN.md)
 - [Content generation workflow](docs/CONTENT_GENERATION_WORKFLOW.md)
+- [Agent instructions](AGENTS.md)
+- [Security policy and AI use](SECURITY.md)
 - [Security and data handling](docs/SECURITY_AND_DATA_HANDLING.md)
 - [Deployment design runbook](docs/DEPLOYMENT_RUNBOOK.md)
 - [Test plan](docs/TEST_PLAN.md)
