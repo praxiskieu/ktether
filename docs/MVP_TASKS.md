@@ -514,14 +514,14 @@ Continue with **MVP-019** after provider-independent authoring instructions. The
 <a id="mvp-040"></a>
 ### MVP-040 — Add the complete browser acceptance flow
 
-- [ ] **Status:** To do.
+- [x] **Status:** Complete.
 - **Owner:** Developer
 - **Description:** Automate the approved list-to-result flow and its critical interaction and evidence-version cases with Playwright.
 - **DoD:** Chromium covers list, both question types, preserved navigation state, cancellation/confirmation, blank-answer scoring, expandable results, and retake; negative exact-set cases pass; production retry controls call the real API; network checks show no answer upload or source-file fetch; an open attempt retains its package through a new export; reference-only selectors and synthetic preview plumbing are absent.
 - **Example:** Cancel a submission with one blank, finish that question, submit, inspect an explanation, and retake with empty selections; a separate open-version case finishes against contentVersion 1 after version 2 is exported.
 - **Dependencies:** [MVP-033](#mvp-033), [MVP-039](#mvp-039), [MVP-062](#mvp-062), [MVP-063](#mvp-063), [MVP-064](#mvp-064)
 - **References:** [UI design guide](../assets/ui-reference/README.md), [Test plan](TEST_PLAN.md), [Delivery plan](MVP_DELIVERY_PLAN.md)
-- **Completion evidence:** Pending.
+- **Completion evidence:** `npm run check` passed all 247 tests and `npm run test:e2e` passed 14 Chromium tests across desktop and 390 px projects. The production suite covers both question types, cancellation and submission, blank and non-matching answer sets, evidence expansion, retake, actual API retries, and retention of the loaded version across replacement. Network assertions allow only reads to the application and quiz endpoints.
 
 <a id="mvp-061"></a>
 ### MVP-061 — Build the simple learner page shell
@@ -538,38 +538,38 @@ Continue with **MVP-019** after provider-independent authoring instructions. The
 <a id="mvp-062"></a>
 ### MVP-062 — Implement loading, empty, and load-error states
 
-- [ ] **Status:** To do.
+- [x] **Status:** Complete.
 - **Owner:** Developer
 - **Description:** Add the three plain status treatments shown in the prototype, backed by actual catalogue/detail requests.
 - **DoD:** Pending loads show status without a fake timer; an empty list explains that reviewed content must be exported; failures offer a real retry; a withdrawn/missing quiz offers return to the list; states do not show stale question content as current or discard an existing loaded attempt; no simulated catalogue or sample fallback is used in production.
 - **Example:** When the catalogue request fails, Try again retries that request; a successful empty response shows No quizzes available.
 - **Dependencies:** [MVP-034](#mvp-034), [MVP-031](#mvp-031)
 - **References:** [Prototype state previews](../assets/ui-reference/prototype.html), [API contract](API_AND_DATA_CONTRACTS.md)
-- **Completion evidence:** Pending.
+- **Completion evidence:** The Chromium suite observed loading for pending requests, catalogue and quiz error recovery through the real API, return to the list after a withdrawal, and reload from an empty catalogue. A failed retake preserved the loaded result until a retry succeeded.
 
 <a id="mvp-063"></a>
 ### MVP-063 — Confirm leaving an attempt and reset on retake
 
-- [ ] **Status:** To do.
+- [x] **Status:** Complete.
 - **Owner:** Developer
 - **Description:** Wire the header/All quizzes navigation and Try again result action to the approved in-memory lifecycle.
 - **DoD:** In-app navigation away from an answered, unsubmitted attempt asks before discarding; cancellation preserves selections and current question; confirmation clears the attempt and returns to the list; Try again starts at question one with blank choices and cleared result; a new attempt loads one package version; reload/close limitations are stated without promising recovery or storage.
 - **Example:** Clicking All quizzes after selecting an answer offers a leave confirmation; cancelling keeps the answer, while Try again after results starts a fresh quiz.
 - **Dependencies:** [MVP-037](#mvp-037), [MVP-038](#mvp-038)
 - **References:** [UI design guide](../assets/ui-reference/README.md), [Interactive prototype](../assets/ui-reference/prototype.html), [API contract](API_AND_DATA_CONTRACTS.md)
-- **Completion evidence:** Pending.
+- **Completion evidence:** Chromium verified that cancelling the leave dialog preserves the current question, selections, and focus. Confirming returns to the catalogue. Retake fetches the package once, clears the result and selections, and starts from question one.
 
 <a id="mvp-064"></a>
 ### MVP-064 — Check visual parity on desktop and mobile
 
-- [ ] **Status:** To do.
+- [x] **Status:** Complete.
 - **Owner:** Developer and UI reviewer
 - **Description:** Compare the implemented learner screens with the approved SVG compositions and responsive HTML behavior.
 - **DoD:** Capture and review catalogue, question, results, and status states at 1440 px and 390 px widths; verify the 600 px layout change, long prompts/source paths, 200% zoom, selected controls, and visible focus; confirm simple typography, flat rows, white/black/blue palette, and no question sidebar; record accepted differences and fix material mismatches; screenshots use only synthetic content.
 - **Example:** A long source path wraps on the mobile results page without moving the Try again control outside the viewport.
 - **Dependencies:** [MVP-039](#mvp-039), [MVP-062](#mvp-062), [MVP-063](#mvp-063)
 - **References:** [Design guide](../assets/ui-reference/README.md), [Desktop catalogue](../assets/ui-reference/01-catalogue.svg), [Desktop question](../assets/ui-reference/02-question.svg), [Results](../assets/ui-reference/03-results.svg), [Mobile question](../assets/ui-reference/04-mobile-question.svg)
-- **Completion evidence:** Pending.
+- **Completion evidence:** Reviewed synthetic Chromium screenshots of the catalogue, question, results, and status states at 1440 px and 390 px. Verified the 600 px gutter breakpoint, selected rows and focus, long prompt and source-path wrapping, and native 200% zoom. Narrow catalogue actions and result columns stack, and status messages use the shared catalogue shell. See the [visual checks](TEST_PLAN.md#learner-journey-and-api-tests).
 
 ## M4 — Try and operate
 

@@ -76,6 +76,10 @@ Check the intended operating-system user's access to local working files. A shar
 
 ## Learner journey and API tests
 
+Run `npx playwright install chromium` and `npm run test:e2e` for the desktop and 390 px Chromium acceptance suite. It starts the built server on loopback with isolated synthetic packages. The suite exercises retry requests against the actual endpoints after an injected transport failure and replaces a synthetic package atomically during an open attempt. Screenshots of the catalogue, questions, results, and status states are saved in `test-results/`.
+
+The visual review uses those screenshots at 1440 px and 390 px and checks the gutter change at 600 px. On narrow screens, the Start quiz action sits below the row text and the results columns stack. Loading and error messages sit within the catalogue shell. Long evidence paths wrap, and the retake action remains within the page width.
+
 | ID | Scenario | Expected result |
 | --- | --- | --- |
 | U1 | Read an original local document, then open a quiz for its topic. | The learner finds the quiz without a separate learning page. |

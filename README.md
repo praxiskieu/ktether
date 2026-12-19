@@ -35,7 +35,16 @@ npm ci
 npm run check
 ```
 
-`npm run check` runs lint, the workspace build, type checking, and Vitest. After the workspace builds exist, run the stages individually with `npm run lint`, `npm run build`, `npm run typecheck`, and `npm test`. Type checking covers all four workspaces and the test suite. Vitest separately verifies that the intentionally invalid TypeScript fixture fails. Use `npm run build --workspace @quiz/core` to compile core by itself. Browser E2E and demo commands remain planned.
+`npm run check` runs lint, the workspace build, type checking, and Vitest. After the workspace builds exist, run the stages individually with `npm run lint`, `npm run build`, `npm run typecheck`, and `npm test`. Type checking covers all four workspaces and the test suite. Vitest separately verifies that the intentionally invalid TypeScript fixture fails. Use `npm run build --workspace @quiz/core` to compile core by itself.
+
+To run the production browser acceptance tests, install Chromium and run the suite from the repository root.
+
+```bash
+npx playwright install chromium
+npm run test:e2e
+```
+
+The suite builds the app and starts isolated loopback servers with synthetic packages. Desktop and narrow screenshots are written to `test-results/`.
 
 ## Start the local server
 
@@ -51,7 +60,7 @@ Use the `127.0.0.1` address and port printed at startup for both the browser and
 
 The server validates packages in `./published` at startup and on each quiz API request. Use `--published` to select another directory. The server reports unreadable files, invalid packages, and duplicate quiz IDs in the terminal. A new request sees completed exports and withdrawals without a server restart.
 
-Select **Start quiz** to load the approved package into the browser. Choose one option on single-answer questions or select all that apply on multiple-answer questions. **Previous** and **Next** preserve choices during the open attempt. On the last question, select **Submit quiz** to review the unanswered count before confirming. **Quiz results** shows the score, selected and correct answers, explanations, and recorded source locations. The attempt stays in the current tab and source freshness is unchecked.
+Select **Start quiz** to load the approved package into the browser. Choose one option on single-answer questions or select all that apply on multiple-answer questions. **Previous** and **Next** preserve choices during the open attempt. On the last question, select **Submit quiz** to review the unanswered count before confirming. **Quiz results** shows the score, selected and correct answers, explanations, and recorded source locations. **Try again** starts a fresh attempt with the currently published package. The attempt stays in the current tab and source freshness is unchecked.
 
 Open `http://127.0.0.1:4317/api/v1/quizzes` to view the JSON catalogue. It returns `[]` when there are no valid published packages. Append a quiz ID from the catalogue to the URL to retrieve its approved package.
 

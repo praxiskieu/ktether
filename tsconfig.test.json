@@ -5,9 +5,10 @@
     "moduleResolution": "Bundler",
     "resolveJsonModule": true,
     "allowJs": true,
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
     "types": ["node"],
     "noEmit": true
   },
-  "include": ["tests/**/*.ts"],
+  "include": ["tests/**/*.ts", "tests/**/*.mts"],
   "exclude": ["tests/fixtures/typecheck/invalid.ts"]
 }

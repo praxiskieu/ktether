@@ -59,10 +59,11 @@ Export publishes `<quiz-id>.json` under the configured `paths.published` directo
 
 After `npm run build`, `npm start` serves **Practice quizzes** at `http://127.0.0.1:4317`. To choose a different port, run `npm start -- --published ./published --port 4318`. A busy port causes startup to fail and the command reports how to choose another. Press Ctrl+C to close the server. The server validates and indexes packages at startup and on each quiz API request in `./published` or the directory supplied with `--published`. See the [published-package index contract](API_AND_DATA_CONTRACTS.md#published-package-index).
 
+Run `npx playwright install chromium` and `npm run test:e2e` to build the workspaces and exercise the production browser flow with synthetic packages.
+
 The remaining target commands are planned.
 
 ```bash
-npm run test:e2e
 npm run demo
 npm run backup -- --config ./quiz.config.json --destination /approved-backup/quiz
 npm run restore -- --snapshot /approved-backup/quiz/snapshot-id --destination ./restored-quiz

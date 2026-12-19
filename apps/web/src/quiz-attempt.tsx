@@ -1,26 +1,26 @@
 import { isCorrectAnswer, type PublishedQuizPackage } from "@quiz/core";
 import { useEffect, useId, useRef, useState } from "react";
+import { ConfirmationDialog } from "./confirmation-dialog.js";
 import { QuizResults, type SubmittedAnswer } from "./quiz-results.js";
 
 interface QuizAttemptProps {
   quiz: PublishedQuizPackage;
+  onBack: () => void;
+  onRetake?: () => void;
 }
 
-export function QuizAttempt({ quiz }: QuizAttemptProps) {
+export function QuizAttempt({ quiz, onBack, onRetake }: QuizAttemptProps) {
   const [position, setPosition] = useState(0);
   const [selections, setSelections] = useState<ReadonlyMap<string, readonly string[]>>(() => new Map());
   const [result, setResult] = useState<readonly SubmittedAnswer[] | null>(null);
+  const [confirmation, setConfirmation] = useState<"leave" | "submit" | null>(null);
   const questionPanel = useRef<HTMLElement>(null);
-  const submissionDialog = useRef<HTMLDialogElement>(null);
-  const keepAnswering = useRef<HTMLButtonElement>(null);
-  const confirmButton = useRef<HTMLButtonElement>(null);
+  const backButton = useRef<HTMLButtonElement>(null);
   const submitButton = useRef<HTMLButtonElement>(null);
   const hasNavigated = useRef(false);
   const groupId = useId();
   const progressId = `${groupId}-progress`;
   const hintId = `${groupId}-hint`;
-  const confirmationTitleId = `${groupId}-confirmation-title`;
-  const confirmationTextId = `${groupId}-confirmation-text`;
   const { questionIds, title } = quiz.quiz;
   const total = questionIds.length;
   const answered = selections.size;
@@ -31,7 +31,15 @@ export function QuizAttempt({ quiz }: QuizAttemptProps) {
     if (hasNavigated.current) questionPanel.current?.focus();
   }, [position]);
 
-  if (result) return <QuizResults quiz={quiz} answers={result} />;
+  if (result) {
+    return (
+      <>
+        <button className="text-action" onClick={onBack}>All quizzes</button>
+        <QuizResults quiz={quiz} answers={result} />
+        {onRetake && <button className="primary retake-action" onClick={onRetake}>Try again</button>}
+      </>
+    );
+  }
 
   if (!question) return <p role="alert">Could not open this question.</p>;
 
@@ -59,18 +67,8 @@ export function QuizAttempt({ quiz }: QuizAttemptProps) {
     });
   }
 
-  function reviewSubmission() {
-    const dialog = submissionDialog.current;
-    if (!dialog || dialog.open) return;
-    dialog.returnValue = "";
-    dialog.showModal();
-    keepAnswering.current?.focus();
-  }
-
   function confirmSubmission() {
-    const dialog = submissionDialog.current;
-    if (!dialog?.open) return;
-    dialog.close("submitted");
+    setConfirmation(null);
     setResult((previous) => previous ?? Object.freeze(quiz.questions.map((answer) => {
       const selectedChoiceIds = Object.freeze([...(selections.get(answer.id) ?? [])]);
       return Object.freeze({
@@ -83,6 +81,13 @@ export function QuizAttempt({ quiz }: QuizAttemptProps) {
 
   return (
     <>
+      <button
+        ref={backButton}
+        className="text-action"
+        onClick={() => answered ? setConfirmation("leave") : onBack()}
+      >
+        All quizzes
+      </button>
       <h1>{title}</h1>
       <section className="question-panel" aria-labelledby={progressId} ref={questionPanel} tabIndex={-1}>
         <progress className="attempt-progress" aria-label="Question progress" value={position + 1} max={total} />
@@ -115,41 +120,26 @@ export function QuizAttempt({ quiz }: QuizAttemptProps) {
         {position < total - 1 ? (
           <button className="primary" onClick={() => navigate(1)}>Next</button>
         ) : (
-          <button ref={submitButton} className="primary" onClick={reviewSubmission}>Submit quiz</button>
+          <button ref={submitButton} className="primary" onClick={() => setConfirmation("submit")}>Submit quiz</button>
         )}
       </nav>
-      <dialog
-        ref={submissionDialog}
-        className="submission-dialog"
-        aria-labelledby={confirmationTitleId}
-        aria-describedby={confirmationTextId}
-        onKeyDown={(event) => {
-          if (event.key !== "Tab" || event.altKey || event.ctrlKey || event.metaKey) return;
-          if (event.shiftKey && event.target === keepAnswering.current) {
-            event.preventDefault();
-            confirmButton.current?.focus();
-          } else if (!event.shiftKey && event.target === confirmButton.current) {
-            event.preventDefault();
-            keepAnswering.current?.focus();
-          }
-        }}
-        onClose={(event) => {
-          if (event.currentTarget.returnValue !== "submitted") submitButton.current?.focus();
-        }}
-      >
-        <h2 id={confirmationTitleId}>Submit your quiz?</h2>
-        <p id={confirmationTextId}>
-          {unanswered === 0
-            ? "You have answered every question."
-            : `${unanswered} unanswered ${unanswered === 1 ? "question" : "questions"} will count as incorrect.`}
-        </p>
-        <div className="submission-actions">
-          <button ref={keepAnswering} className="secondary" onClick={() => submissionDialog.current?.close()}>
-            Keep answering
-          </button>
-          <button ref={confirmButton} className="primary" onClick={confirmSubmission}>Submit quiz</button>
-        </div>
-      </dialog>
+      <p className="review-note">Reloading or closing this tab clears your attempt.</p>
+      {confirmation && (
+        <ConfirmationDialog
+          title={confirmation === "leave" ? "Leave this attempt?" : "Submit your quiz?"}
+          message={confirmation === "leave"
+            ? "Your selections will be cleared."
+            : unanswered === 0
+              ? "You have answered every question."
+              : `${unanswered} unanswered ${unanswered === 1 ? "question" : "questions"} will count as incorrect.`}
+          confirmLabel={confirmation === "leave" ? "Leave quiz" : "Submit quiz"}
+          onCancel={() => {
+            setConfirmation(null);
+            (confirmation === "leave" ? backButton : submitButton).current?.focus();
+          }}
+          onConfirm={confirmation === "leave" ? onBack : confirmSubmission}
+        />
+      )}
     </>
   );
 }

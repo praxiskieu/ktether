@@ -8,16 +8,9 @@ type Catalogue =
   | { status: "loading" | "error" }
   | { status: "ready"; quizzes: QuizSummary[] };
 
-type Selection =
-  | { status: "idle" | "error" }
-  | { status: "loading"; quizId: string }
-  | { status: "ready"; quiz: PublishedQuizPackage };
-
-async function readJson<T>(url: string, signal?: AbortSignal): Promise<T> {
-  const response = await fetch(url, { signal });
-  if (!response.ok) throw new Error("Quiz API request failed.");
-  return response.json();
-}
+type QuizRequest =
+  | { status: "idle" }
+  | { status: "loading" | "error" | "missing"; quizId: string };
 
 function questionCount(count: number) {
   return `${count} ${count === 1 ? "question" : "questions"}`;
@@ -25,39 +18,73 @@ function questionCount(count: number) {
 
 export function App() {
   const [catalogue, setCatalogue] = useState<Catalogue>({ status: "loading" });
-  const [selection, setSelection] = useState<Selection>({ status: "idle" });
+  const [catalogueRequest, setCatalogueRequest] = useState(0);
+  const [request, setRequest] = useState<QuizRequest>({ status: "idle" });
+  const [attempt, setAttempt] = useState<{ quiz: PublishedQuizPackage; key: number } | null>(null);
   const main = useRef<HTMLElement>(null);
-  const opening = useRef(false);
-  const openedQuiz = useRef(false);
+  const opening = useRef<AbortController | null>(null);
+  const moved = useRef(false);
 
   useEffect(() => {
     const controller = new AbortController();
-    void readJson<QuizSummary[]>(cataloguePath, controller.signal).then(
-      (quizzes) => setCatalogue({ status: "ready", quizzes }),
-      () => {
-        if (!controller.signal.aborted) setCatalogue({ status: "error" });
-      },
-    );
-    return () => controller.abort();
-  }, []);
 
-  const activeQuiz = selection.status === "ready" ? selection.quiz : null;
+    async function loadCatalogue() {
+      try {
+        const response = await fetch(cataloguePath, { signal: controller.signal });
+        if (!response.ok) throw new Error("Catalogue request failed.");
+        const quizzes: QuizSummary[] = await response.json();
+        if (!controller.signal.aborted) setCatalogue({ status: "ready", quizzes });
+      } catch {
+        if (!controller.signal.aborted) setCatalogue({ status: "error" });
+      }
+    }
+
+    void loadCatalogue();
+    return () => controller.abort();
+  }, [catalogueRequest]);
+
+  useEffect(() => () => opening.current?.abort(), []);
+
   useEffect(() => {
-    if (openedQuiz.current) main.current?.focus();
-  }, [activeQuiz]);
+    if (moved.current) main.current?.focus();
+  }, [attempt, request.status, catalogueRequest]);
+
+  function reloadCatalogue() {
+    moved.current = true;
+    opening.current?.abort();
+    opening.current = null;
+    setAttempt(null);
+    setRequest({ status: "idle" });
+    setCatalogue({ status: "loading" });
+    setCatalogueRequest((requestId) => requestId + 1);
+  }
 
   async function startQuiz(id: string) {
     if (opening.current) return;
-    opening.current = true;
-    setSelection({ status: "loading", quizId: id });
+    const controller = new AbortController();
+    opening.current = controller;
+    setRequest({ status: "loading", quizId: id });
+
     try {
-      const quiz = await readJson<PublishedQuizPackage>(`${cataloguePath}/${encodeURIComponent(id)}`);
-      openedQuiz.current = true;
-      setSelection({ status: "ready", quiz });
+      const response = await fetch(`${cataloguePath}/${encodeURIComponent(id)}`, { signal: controller.signal });
+      if (controller.signal.aborted) return;
+      moved.current = true;
+      if (response.status === 404) {
+        setRequest({ status: "missing", quizId: id });
+        return;
+      }
+      if (!response.ok) throw new Error("Quiz request failed.");
+      const quiz: PublishedQuizPackage = await response.json();
+      if (controller.signal.aborted) return;
+      setAttempt((previous) => ({ quiz, key: (previous?.key ?? 0) + 1 }));
+      setRequest({ status: "idle" });
     } catch {
-      setSelection({ status: "error" });
+      if (!controller.signal.aborted) {
+        moved.current = true;
+        setRequest({ status: "error", quizId: id });
+      }
     } finally {
-      opening.current = false;
+      if (opening.current === controller) opening.current = null;
     }
   }
 
@@ -67,23 +94,45 @@ export function App() {
       <header className="site-header">
         <div className="site-header-inner">Quiz</div>
       </header>
-      <main ref={main} id="main" className={activeQuiz ? "page question-layout" : "page"} tabIndex={-1}>
-        {activeQuiz ? (
-          <>
-            <button className="text-action" onClick={() => setSelection({ status: "idle" })}>All quizzes</button>
-            <QuizAttempt quiz={activeQuiz} />
-          </>
+      <main ref={main} id="main" className={attempt ? "page question-layout" : "page"} tabIndex={-1}>
+        {!attempt && <h1>Practice quizzes</h1>}
+        {request.status === "loading" && <p role="status">Loading quiz…</p>}
+        {request.status === "error" && (
+          <div className="load-status">
+            <p role="alert">Could not open the quiz.</p>
+            <button className="primary" onClick={() => void startQuiz(request.quizId)}>Try again</button>
+          </div>
+        )}
+        {request.status === "missing" && (
+          <div className="load-status">
+            <p role="alert">This quiz is no longer available.</p>
+            {!attempt && <button className="primary" onClick={reloadCatalogue}>Return to quiz list</button>}
+          </div>
+        )}
+        {attempt ? (
+          <QuizAttempt
+            key={attempt.key}
+            quiz={attempt.quiz}
+            onBack={reloadCatalogue}
+            onRetake={request.status === "idle" ? () => void startQuiz(attempt.quiz.quiz.id) : undefined}
+          />
         ) : (
           <>
-            <h1>Practice quizzes</h1>
             {catalogue.status === "loading" && <p role="status">Loading quizzes…</p>}
-            {catalogue.status === "error" && <p role="alert">Could not load the quiz catalogue. Reload to try again.</p>}
-            {catalogue.status === "ready" && (
+            {catalogue.status === "error" && (
+              <div className="load-status">
+                <p role="alert">Could not load the quiz catalogue.</p>
+                <button className="primary" onClick={reloadCatalogue}>Try again</button>
+              </div>
+            )}
+            {catalogue.status === "ready" && request.status !== "missing" && (
               catalogue.quizzes.length === 0 ? (
-                <p>No quizzes available. Export a reviewed quiz, then reload this page.</p>
+                <div className="load-status">
+                  <p>No quizzes available. Export a reviewed quiz to add it to the catalogue.</p>
+                  <button className="primary" onClick={reloadCatalogue}>Reload catalogue</button>
+                </div>
               ) : (
                 <>
-                  {selection.status === "error" && <p role="alert">Could not open the quiz. Try again or reload the catalogue.</p>}
                   <ul className="quiz-list" aria-label="Available quizzes">
                     {catalogue.quizzes.map((quiz) => (
                       <li className="quiz-row" key={quiz.id}>
@@ -97,10 +146,10 @@ export function App() {
                         <button
                           className="primary"
                           aria-label={`Start quiz: ${quiz.title}`}
-                          disabled={selection.status === "loading"}
+                          disabled={request.status === "loading"}
                           onClick={() => void startQuiz(quiz.id)}
                         >
-                          {selection.status === "loading" && selection.quizId === quiz.id ? "Loading…" : "Start quiz"}
+                          Start quiz
                         </button>
                       </li>
                     ))}

@@ -345,6 +345,21 @@ button:disabled {
   margin-top: 8px;
 }
 
+.load-status {
+  max-width: 680px;
+  margin-block: 24px;
+  padding-block: 16px;
+  border-block: 1px solid var(--divider);
+}
+
+.load-status p {
+  margin: 0 0 12px;
+}
+
+.retake-action {
+  margin-top: 24px;
+}
+
 @media (max-width: 600px) {
   :root { --gutter: 20px; }
 
