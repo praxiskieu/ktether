@@ -1,10 +1,11 @@
 import { readFile } from "node:fs/promises";
 import { createInterface } from "node:readline";
 import { parseArgs, type ParseArgsOptionsConfig } from "node:util";
-import { formatValidationErrors, validationFailure, type ValidationFailure } from "@quiz/core";
+import { formatValidationErrors, parseValidationJson, validationFailure, type ValidationFailure } from "@quiz/core";
 import { validatePackageJson } from "@quiz/core/package-validation";
 import { validateAuthoringEvidence } from "./authoring-validation.js";
 import { loadProjectConfig } from "./project-config.js";
+import { publishApprovedPackage } from "./publish-package.js";
 import { formatReviewCandidate, prepareReviewCandidate } from "./review-candidate.js";
 import { persistReviewDecision, readReviewSnapshot } from "./review-decision.js";
 import { collectSourceManifest } from "./source-manifest.js";
@@ -24,6 +25,7 @@ const validationUsage = "Usage: npm run validate -- --stage <draft|reviewed> --i
 const collectUsage = "Usage: npm run collect -- [--config <file>]";
 const stageUsage = "Usage: npm run stage -- [--config <file>]";
 const reviewUsage = "Usage: npm run review -- --input <file> --question <id> --decision <approved|rejected> [--reviewer <name>] [--config <file>] [--apply]";
+const exportUsage = "Usage: npm run export -- --input <file> [--out <directory>] [--config <file>]";
 const commands = new Map<string, Command>([
   ["collect", {
     usage: collectUsage,
@@ -51,6 +53,12 @@ const commands = new Map<string, Command>([
       reviewer: { type: "string" }, config: { type: "string" }, apply: { type: "boolean" },
     },
     run: review,
+  }],
+  ["export", {
+    usage: exportUsage,
+    summary: "Validate and atomically publish an approved quiz package.",
+    options: { input: { type: "string" }, out: { type: "string" }, config: { type: "string" } },
+    run: exportQuiz,
   }],
 ]);
 
@@ -221,6 +229,35 @@ async function review({ input, question, decision, reviewer, config, apply }: Op
     }
     process.stdout.write("[review] Decision saved.\n");
   }
+  return 0;
+}
+
+async function exportQuiz({ input, out, config }: OptionValues): Promise<ExitCode> {
+  if (typeof input !== "string" || !input.trim()
+    || (out !== undefined && (typeof out !== "string" || !out.trim()))
+    || (config !== undefined && (typeof config !== "string" || !config.trim()))) {
+    return argumentFailure(exportUsage);
+  }
+
+  let text: string;
+  try {
+    text = new TextDecoder("utf-8", { fatal: true }).decode(await readFile(input));
+  } catch {
+    reportFailure(validationFailure("export", [{ code: "input_unreadable" }]));
+    return 1;
+  }
+  const inputDocument = parseValidationJson(text, "reviewed");
+  if (!inputDocument.ok) {
+    reportFailure(inputDocument);
+    return 1;
+  }
+
+  const result = await publishApprovedPackage(inputDocument.value, { configPath: config, out });
+  if (!result.ok) {
+    reportFailure(result);
+    return 1;
+  }
+  process.stdout.write(`[export] Published ${result.value.package.questions.length} approved question(s).\n`);
   return 0;
 }
 

@@ -59,7 +59,8 @@ test("the root quiz script forwards --help and lists only the implemented comman
   expect(result.stdout).toContain("  collect  ");
   expect(result.stdout).toContain("  stage  ");
   expect(result.stdout).toContain("  review  ");
-  expect(result.stdout).not.toMatch(/^  (export|demo|check-sources|backup|restore)\b/m);
+  expect(result.stdout).toContain("  export  ");
+  expect(result.stdout).not.toMatch(/^  (demo|check-sources|backup|restore)\b/m);
 });
 
 test("shows validation-specific help without requiring an input", async () => {
@@ -92,7 +93,8 @@ test("accepts named options with equals signs and resolves input from the caller
 
 test.each([
   [marker],
-  ["export", "--input", "draft.json"],
+  ["export", "--out", "published"],
+  ["export", "--input", "draft.json", "--out", ""],
   ["validate", "--stage", "unsupported", "--input", "draft.json"],
   ["validate", "--stage", "draft", "--input", "draft.json", `--${marker}`],
   ["validate", "--stage", "draft"],
@@ -308,6 +310,22 @@ test("reviewed validation reads only evidence used by approved questions and the
     const result = await runCli("validate", "--stage", "reviewed", "--input", input,
       "--config", join(fixture, "quiz.config.json"));
     expect(result).toEqual({ code: 0, stdout: "[reviewed] Validation passed.\n", stderr: "" });
+  } finally {
+    await rm(fixture, { recursive: true, force: true });
+  }
+});
+
+test("the root export script publishes the approved quiz without printing its contents", async () => {
+  const fixture = await createRetryRunbookFixtures();
+  try {
+    const { input, text } = await syntheticReviewed(fixture);
+    const out = join(fixture, "published");
+    const result = await run("npm", ["run", "--silent", "export", "--", "--input", input,
+      "--config", join(fixture, "quiz.config.json"), "--out", out]);
+    expect(result).toEqual({ code: 0, stdout: "[export] Published 2 approved question(s).\n", stderr: "" });
+    const written = JSON.parse(await readFile(join(out, "retry-quiz.json"), "utf8"));
+    expect(written.quiz.questionIds).toEqual(["q-1", "q-2"]);
+    expect(await readFile(input, "utf8")).toBe(text);
   } finally {
     await rm(fixture, { recursive: true, force: true });
   }

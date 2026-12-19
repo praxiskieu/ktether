@@ -23,6 +23,7 @@
     "collect": "node packages/cli/dist/cli.js collect",
     "stage": "node packages/cli/dist/cli.js stage",
     "review": "node packages/cli/dist/cli.js review",
+    "export": "node packages/cli/dist/cli.js export",
     "check": "npm run lint && npm run build && npm run typecheck && npm test"
   },
   "devDependencies": {

@@ -205,6 +205,8 @@ These checks prove structure and traceability, not factual correctness. The engi
 
 Supply the prior published package when updating a quiz. If the quiz content, approved question membership or order, or referenced evidence changes, the new package needs a different `quiz.contentVersion`. Changes limited to reviewer metadata, generation provenance, Git HEAD with identical evidence, or source record ordering can reuse the existing version.
 
+`publishApprovedPackage(input, { configPath, out })` is the CLI publication entry point. It reads the previous `<quiz-id>.json` under a per-quiz lock and passes it to the projection. The exporter writes to a private temporary directory on the same filesystem and validates the serialized bytes with the package-only validator before the final rename. Temporary files use a `.tmp` extension. A validation or write error leaves any previous package in place.
+
 ## Version and compatibility rules
 
 | Change | Required handling |

@@ -55,7 +55,9 @@ export type ValidationIssue =
   | { code: "config_unreadable" | "input_unreadable" | "invalid_arguments" | "source_workspace_unreadable" | "source_manifest_write_failed"
     | "source_manifest_unreadable" | "source_manifest_invalid" | "stage_source_changed" | "stage_write_failed"
     | "review_terminal_required" | "review_input_outside_drafts" | "review_input_changed"
-    | "review_write_conflict" | "review_write_failed" }
+    | "review_write_conflict" | "review_write_failed" | "export_unsafe_filename"
+    | "export_output_outside_published" | "export_destination_unsafe" | "export_destination_changed"
+    | "export_write_conflict" | "export_write_failed" }
   | SourcePathIssue
   | EvidenceLocationIssue
   | SchemaIssue
@@ -83,6 +85,12 @@ const messages: Record<ValidationIssue["code"], string> = {
   export_no_approved_questions: "Review and approve at least one question before exporting.",
   export_previous_quiz_mismatch: "Compare the export with the previous package for this quiz.",
   export_content_version_required: "Assign a new quiz content version before exporting changed content.",
+  export_unsafe_filename: "Use a quiz ID with a safe filename format.",
+  export_output_outside_published: "Use the published output directory in the project configuration.",
+  export_destination_unsafe: "Choose a published destination that is a regular local file or is absent.",
+  export_destination_changed: "The published destination changed during export. Run export again.",
+  export_write_conflict: "Another export holds the lock for this quiz. Retry after it finishes.",
+  export_write_failed: "The package could not be published. Check write access to the published directory.",
   source_outside_root: "Select a relative path within the configured source root.",
   source_symlink: "Use the original path for the source root or selection.",
   source_not_regular: "Use a directory for a source root and a regular file or directory for a selection.",

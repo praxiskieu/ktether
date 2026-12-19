@@ -12,3 +12,5 @@ export { createEvidenceLocationResolver } from "./evidence-location.js";
 export type { EvidenceLineRange, EvidenceLocationResult } from "./evidence-location.js";
 export { validateAuthoringEvidence } from "./authoring-validation.js";
 export { prepareApprovedExport } from "./export-projection.js";
+export { publishApprovedPackage } from "./publish-package.js";
+export type { PublishedExport } from "./publish-package.js";

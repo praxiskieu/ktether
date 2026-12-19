@@ -35,6 +35,7 @@ npm run validate -- --stage draft --input ./drafts/quiz.json --config ./quiz.con
 npm run validate -- --stage reviewed --input ./drafts/quiz.json --config ./quiz.config.json
 npm run --silent review -- --input ./drafts/quiz.json --question q-1 --reviewer "Reviewer" --decision approved --config ./quiz.config.json
 npm run --silent review -- --input ./drafts/quiz.json --question q-1 --reviewer "Reviewer" --decision approved --config ./quiz.config.json --apply
+npm run export -- --input ./drafts/quiz.json --out ./published --config ./quiz.config.json
 ```
 
 Collection reads the configured selection and writes `source-manifest.json` under `paths.inputs`. Omit `--config` to use `quiz.config.json` in the current directory. The command prints file, byte, and skipped-entry counts. A failed collection or write preserves the previous manifest.
@@ -44,6 +45,8 @@ Staging uses the same configuration and reads the existing manifest. It checks t
 Validation reads the requested UTF-8 JSON file and checks the package before opening sources. For cited evidence it uses the configuration and its existing source manifest. Omit `--config` to use `quiz.config.json` in the current directory. Draft validation checks all cited locations and prints unresolved question IDs as warnings. An evidence gap alone still returns exit code 0. Reviewed validation verifies approval digests and checks current bytes and locations for approved questions and their linked engineering process. A missing, changed, or invalid cited source returns exit code 1. A reviewed document with zero approvals can pass validation. Export requires approved content.
 
 The `review` command previews one question in an interactive terminal. Choose `--decision approved` or `--decision rejected`. The preview includes the intended decision, candidate digest, learning context, source versions, and exact cited lines after verifying current evidence. To record the decision, add `--apply` and type the requested confirmation token. Approval requires `--reviewer`. The command rechecks the evidence and uses an atomic replacement of the working file under the configured drafts directory. Rejection clears the approval metadata. Cancelling leaves the file untouched and returns exit code 0.
+
+Export publishes `<quiz-id>.json` under the configured `paths.published` directory. Omit `--out` to use that directory directly. If supplied, `--out` must identify the same directory. A quiz ID starts with an ASCII letter or digit and contains up to 120 letters, digits, periods, underscores, or hyphens. Export validates the previous package, checks the new content version and current evidence, then validates the serialized temporary package before replacing the published file. A failed export preserves the previous file.
 
 | Exit code | Meaning |
 | --- | --- |
@@ -56,7 +59,6 @@ The remaining target commands are planned.
 ```bash
 npm run test:e2e
 npm run demo
-npm run export -- --input ./drafts/quiz.json --out ./published
 npm run check-sources -- --input ./published/quiz-1.json
 npm start -- --published ./published --port 4317
 npm run backup -- --config ./quiz.config.json --destination /approved-backup/quiz

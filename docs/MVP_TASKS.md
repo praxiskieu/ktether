@@ -344,14 +344,14 @@ Continue with **MVP-019** after provider-independent authoring instructions. The
 <a id="mvp-026"></a>
 ### MVP-026 — Publish packages atomically
 
-- [ ] **Status:** To do.
+- [x] **Status:** Complete.
 - **Owner:** Developer
 - **Description:** Write one validated JSON file per quiz without replacing a valid package on failure.
 - **DoD:** Full package passes package-only validation before rename; output names are safe and stay inside the output directory; simulated validation/write failure preserves previous bytes; no partial temporary file is served.
 - **Example:** An interrupted write leaves published/quiz-1.json at its previous contentVersion.
 - **Dependencies:** [MVP-025](#mvp-025)
 - **References:** [API and data contracts](API_AND_DATA_CONTRACTS.md), [Architecture](../ARCHITECTURE.md), [Test plan](TEST_PLAN.md)
-- **Completion evidence:** Pending.
+- **Completion evidence:** `npm run check` passed all 226 tests. The root export command produced a valid synthetic package. Tests exercised atomic replacement, preservation of previous bytes on validation failure, a truncated temporary file and a failed rename, output containment and symlink rejection, and competing exports of different content at the same version.
 
 <a id="mvp-027"></a>
 ### MVP-027 — Report questions affected by source changes
