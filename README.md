@@ -18,7 +18,7 @@ The TypeScript workspace scaffold, developer checks, and version 1 draft, review
 - [Deployment design runbook](docs/DEPLOYMENT_RUNBOOK.md)
 - [Test plan](docs/TEST_PLAN.md)
 
-Start implementation with one synthetic source set and both question types. Confirm the same-machine pilot workflow before adding deployment or account features.
+The [synthetic retry-runbook example](examples/retry-runbook/README.md) provides both question types, recorded evidence, and invalid contract fixtures.
 
 The selected implementation uses TypeScript, Node.js 26 LTS, npm workspaces, a local Fastify server, and React. Ubuntu 24.04 and macOS 14+ are initial release targets, subject to the documented acceptance checks. The delivery plan defines commands that still need implementation; they are not a working quickstart yet.
 
@@ -28,7 +28,7 @@ The open-source ambition is 10,000 GitHub stars. The first delivery goal is a cr
 
 ## Run the developer checks
 
-Use Node.js 26.15.1 and npm 11.21.3, as pinned in [package.json](package.json). From the repository root, install the locked dependencies and run the checks.
+Use Node.js 26.15.1 and npm 11.21.3, as pinned in [package.json](package.json). Git is required for the synthetic fixture tests. From the repository root, install the locked dependencies and run the checks.
 
 ```bash
 npm ci
@@ -44,9 +44,9 @@ The build compiles core first, then CLI, server, and web. Each workspace emits t
 From a Codex session opened at the repository root, use the [quiz-mvp-dev skill](.agents/skills/quiz-mvp-dev/SKILL.md) directly or ask Codex to delegate a scoped task to the [quiz_mvp_dev agent](.codex/agents/quiz_mvp_dev.toml).
 
 ```text
-Use $quiz-mvp-dev to implement MVP-006 and verify its definition of done.
+Use $quiz-mvp-dev to implement MVP-007 and verify its definition of done.
 ```
 
 ```text
-Delegate MVP-006 to quiz_mvp_dev and report its changes and check results.
+Delegate MVP-007 to quiz_mvp_dev and report its changes and check results.
 ```

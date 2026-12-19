@@ -1,0 +1,4 @@
+{
+  "retryLimit": 3,
+  "retryDelaySeconds": 30
+}

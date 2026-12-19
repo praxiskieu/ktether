@@ -35,7 +35,7 @@ MVP-061–MVP-064 are small UI tasks added after the reference was approved. Exi
 | M5 — Pilot | MVP-048–MVP-052 | Three teams complete the measured pilot; blocking failures are fixed and retried. |
 | M6 — Release and adoption | MVP-053–MVP-060 | Public v0.1 has license, contribution/reporting paths, release evidence, and a feedback loop. |
 
-Continue with **MVP-006** after the published schema. The first integrated demonstration is **MVP-041**, after authoring and learner dependencies pass.
+Continue with **MVP-007** after the synthetic contract fixtures. The first integrated demonstration is **MVP-041**, after authoring and learner dependencies pass.
 
 ## M1 — Content core
 
@@ -102,14 +102,14 @@ Continue with **MVP-006** after the published schema. The first integrated demon
 <a id="mvp-006"></a>
 ### MVP-006 — Add synthetic contract fixtures
 
-- [ ] **Status:** To do.
+- [x] **Status:** Complete.
 - **Owner:** Developer
 - **Description:** Create a small retry runbook and source/config fixture plus both question types and invalid variants.
 - **DoD:** Fixtures include a Git text file, standalone Markdown, conflicting evidence, draft and rejected records; file hashes are computed from fixture bytes; no company content or real credentials appear.
 - **Example:** q-1 is single_answer and q-2 is multiple_answer with two correct choices.
 - **Dependencies:** [MVP-005](#mvp-005)
 - **References:** [Test plan](TEST_PLAN.md), [Content model](CONTENT_MODEL.md), [Security policy](../SECURITY.md)
-- **Completion evidence:** Pending.
+- **Completion evidence:** The [retry-runbook fixture builder](../examples/retry-runbook/README.md) creates an isolated workspace with a staged Git policy, a standalone Markdown runbook, recorded file-byte fingerprints, two quiz topics, and four invalid variants. On Linux x64, the clean install, workspace builds and type checks, and all 54 Vitest tests passed. Tests checked the selected source bytes, draft and review states, both answer types, and the expected schema results for the invalid variants.
 
 <a id="mvp-007"></a>
 ### MVP-007 — Validate IDs and content relationships

@@ -14,7 +14,7 @@ This plan checks the one-machine quiz MVP in `MVP_SCOPE.md`, `CONTENT_MODEL.md`,
 
 ## Test material
 
-Use a small **synthetic** Git repository and Markdown folder for repeatable checks. Include a documented process, at least one code or configuration file, two quiz topics, a single-answer question, a multiple-answer question, an unreviewed question, and a rejected question. Include a second source that conflicts with the first so a reviewer can test how the agent handles uncertainty. Use dummy markers instead of real credentials.
+Use the [synthetic retry-runbook fixtures](../examples/retry-runbook/README.md) for repeatable contract checks. They include a Git policy, a standalone Markdown runbook, two quiz topics, both question types, conflicting evidence, and unreviewed and rejected questions. Use dummy markers instead of real credentials in boundary tests.
 
 For the final pilot, also use one real engineering source set approved for the team's chosen AI model. The engineering reviewer checks **every** question intended for the learner, not just a sample. Keep real source text out of shared test reports.
 
