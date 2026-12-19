@@ -84,6 +84,16 @@ Follow the [v1 authoring instructions](instructions/authoring-v1.md) to write a 
 
 Draft validation checks cited evidence and reports unresolved questions. Reviewed validation checks recorded approvals and rereads the evidence for approved questions and their linked process. The draft fixture uses its prebuilt manifest, so validate it before running a fresh collection. See the [CLI command contract](docs/MVP_DELIVERY_PLAN.md#command-contract).
 
+## Back up a workspace
+
+After building, run the backup command with an existing destination outside the project and its source roots.
+
+```bash
+npm run backup -- --config ./quiz.config.json --destination /approved-backup/quiz
+```
+
+The command prints the snapshot ID. Each snapshot includes a SHA-256 manifest, the selected quiz working files, and copies of selected standalone Markdown. See the [deployment runbook](docs/DEPLOYMENT_RUNBOOK.md#backup) for the snapshot layout.
+
 ## Develop with Codex
 
 From a Codex session opened at the repository root, use the [quiz-mvp-dev skill](.agents/skills/quiz-mvp-dev/SKILL.md) directly or ask Codex to delegate a scoped task to the [quiz_mvp_dev agent](.codex/agents/quiz_mvp_dev.toml).

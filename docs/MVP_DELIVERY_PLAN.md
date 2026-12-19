@@ -63,10 +63,15 @@ Run `npx playwright install chromium` and `npm run test:e2e` to build the worksp
 
 After installing dependencies, run `npm run demo` to build the app, prepare an isolated synthetic workspace, and publish the three reviewed quizzes through the production exporter after validating them against the copied sources. The demo prints the loopback URL and removes its temporary workspace on shutdown. It runs offline and uses fixture review records labelled synthetic. Use `--port` to override port 4317.
 
-The remaining target commands are planned.
+After building, create a backup snapshot with an operator-supplied destination.
 
 ```bash
 npm run backup -- --config ./quiz.config.json --destination /approved-backup/quiz
+```
+
+The restore command is planned.
+
+```bash
 npm run restore -- --snapshot /approved-backup/quiz/snapshot-id --destination ./restored-quiz
 ```
 
@@ -91,6 +96,8 @@ Export filters draft and rejected records and validates the resulting package. S
 ## Backup and restore contract
 
 The operator must supply an approved backup destination; the application does not infer a safe external service. Store snapshots under that destination by UTC time and project ID, write to a temporary directory, then atomically finalize with a manifest of paths and SHA-256 hashes. Include configuration, source manifests, versioned instructions, drafts/reviews, published packages, and explicitly selected standalone Markdown originals. Exclude credentials, agent histories, logs, and full Git repositories. Record the Git commits needed to restore repository evidence separately.
+
+The finalized snapshot contains `snapshot-manifest.json`, `workspace/` for project files, and `recovery/root-N/` for selected standalone Markdown and MDX. `root-N` follows the one-based source root order in the saved configuration. Manifest version `"1"` records `snapshotId`, `projectId`, UTC `createdAt`, and a `files` list with snapshot-relative paths, prefixed SHA-256 hashes, and the source root ID for recovery files. `gitSources` records root IDs, root paths, root-relative file paths, and commits from the saved manifest and quiz documents. A null commit denotes an unborn repository.
 
 Restore verifies hashes before writing and requires a new or empty destination. It never overwrites an existing workspace or original source file. Standalone source copies go into a recovery subdirectory for explicit operator placement. The server can use restored packages without original sources; new authoring needs restored roots and fresh evidence validation. If paths are remapped, recompute the review candidate and obtain explicit review again. Run backup after each successful content export and before an application upgrade; retain the latest five successful snapshots unless organization policy requires otherwise. The operator remains responsible for backing up the selected external destination.
 

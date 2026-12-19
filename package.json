@@ -28,6 +28,7 @@
     "review": "node packages/cli/dist/cli.js review",
     "export": "node packages/cli/dist/cli.js export",
     "check-sources": "node packages/cli/dist/cli.js check-sources",
+    "backup": "node packages/cli/dist/cli.js backup",
     "check": "npm run lint && npm run build && npm run typecheck && npm test"
   },
   "devDependencies": {

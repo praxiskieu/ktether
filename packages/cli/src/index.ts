@@ -15,3 +15,4 @@ export { prepareApprovedExport } from "./export-projection.js";
 export { publishApprovedPackage } from "./publish-package.js";
 export type { PublishedExport } from "./publish-package.js";
 export { checkPublishedSources } from "./source-changes.js";
+export { createBackupSnapshot, type BackupSnapshot } from "./backup.js";

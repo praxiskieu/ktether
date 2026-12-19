@@ -600,14 +600,14 @@ Continue with **MVP-019** after provider-independent authoring instructions. The
 <a id="mvp-043"></a>
 ### MVP-043 — Create hashed backup snapshots
 
-- [ ] **Status:** To do.
+- [x] **Status:** Complete.
 - **Owner:** Developer
 - **Description:** Back up only the selected working content to the operator-approved destination.
 - **DoD:** Destination is required and outside project/source roots; manifest hashes and UTC/project snapshot ID are recorded; atomic finalization is used; required standalone Markdown is included; credentials, histories, logs, and full Git repos are excluded.
 - **Example:** A snapshot contains reviewed JSON and selected standalone retry.md but no .env.
 - **Dependencies:** [MVP-012](#mvp-012), [MVP-013](#mvp-013), [MVP-026](#mvp-026)
 - **References:** [Delivery plan](MVP_DELIVERY_PLAN.md), [Deployment runbook](DEPLOYMENT_RUNBOOK.md), [Security policy](../SECURITY.md)
-- **Completion evidence:** Pending.
+- **Completion evidence:** `npm run check` passed all 251 tests. The root backup command produced a finalized snapshot with independently verified hashes, a UTC/project snapshot ID, selected standalone Markdown, and recorded Git commits. Synthetic cases verified that Git files, credentials, and logs are excluded, unsafe destinations are rejected, and a failed backup removes its temporary directory and preserves the previous snapshot.
 
 <a id="mvp-044"></a>
 ### MVP-044 — Restore snapshots into an empty workspace

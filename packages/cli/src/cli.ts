@@ -4,6 +4,7 @@ import { parseArgs, type ParseArgsOptionsConfig } from "node:util";
 import { formatValidationErrors, parseValidationJson, validationFailure, type ValidationFailure } from "@quiz/core";
 import { validatePackageJson } from "@quiz/core/package-validation";
 import { validateAuthoringEvidence } from "./authoring-validation.js";
+import { createBackupSnapshot } from "./backup.js";
 import { loadProjectConfig } from "./project-config.js";
 import { publishApprovedPackage } from "./publish-package.js";
 import { formatReviewCandidate, prepareReviewCandidate } from "./review-candidate.js";
@@ -28,6 +29,7 @@ const stageUsage = "Usage: npm run stage -- [--config <file>]";
 const reviewUsage = "Usage: npm run review -- --input <file> --question <id> --decision <approved|rejected> [--reviewer <name>] [--config <file>] [--apply]";
 const exportUsage = "Usage: npm run export -- --input <file> [--out <directory>] [--config <file>]";
 const checkSourcesUsage = "Usage: npm run check-sources -- --input <published-file> [--config <file>]";
+const backupUsage = "Usage: npm run backup -- --destination <directory> [--config <file>]";
 const commands = new Map<string, Command>([
   ["collect", {
     usage: collectUsage,
@@ -67,6 +69,12 @@ const commands = new Map<string, Command>([
     summary: "Report questions affected by changed or unavailable published evidence.",
     options: { input: { type: "string" }, config: { type: "string" } },
     run: checkSources,
+  }],
+  ["backup", {
+    usage: backupUsage,
+    summary: "Create a hashed snapshot in the approved backup directory.",
+    options: { config: { type: "string" }, destination: { type: "string" } },
+    run: backup,
   }],
 ]);
 
@@ -294,6 +302,20 @@ async function checkSources({ input, config }: OptionValues): Promise<ExitCode> 
     return 1;
   }
   process.stdout.write("[check-sources] All cited source bytes match their recorded versions.\n");
+  return 0;
+}
+
+async function backup({ config, destination }: OptionValues): Promise<ExitCode> {
+  if (typeof destination !== "string" || !destination.trim()
+    || (config !== undefined && (typeof config !== "string" || !config.trim()))) {
+    return argumentFailure(backupUsage);
+  }
+  const result = await createBackupSnapshot(destination, config);
+  if (!result.ok) {
+    reportFailure(result);
+    return 1;
+  }
+  process.stdout.write(`[backup] Created snapshot ${result.value.snapshotId} with ${result.value.fileCount} files.\n`);
   return 0;
 }
 

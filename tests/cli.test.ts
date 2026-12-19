@@ -61,7 +61,8 @@ test("the root quiz script forwards --help and lists only the implemented comman
   expect(result.stdout).toContain("  review  ");
   expect(result.stdout).toContain("  export  ");
   expect(result.stdout).toContain("  check-sources  ");
-  expect(result.stdout).not.toMatch(/^  (demo|backup|restore)\b/m);
+  expect(result.stdout).toContain("  backup  ");
+  expect(result.stdout).not.toMatch(/^  (demo|restore)\b/m);
 });
 
 test("shows validation-specific help without requiring an input", async () => {

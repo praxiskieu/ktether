@@ -1,5 +1,6 @@
 export type ValidationStage =
-  | "cli" | "config" | "collect" | "stage" | "draft" | "review" | "reviewed" | "export" | "published" | "check-sources";
+  | "cli" | "config" | "collect" | "stage" | "draft" | "review" | "reviewed" | "export" | "published" | "check-sources"
+  | "backup";
 
 export type ValidationRecord =
   | "project" | "sourceSet" | "sourceRoot" | "sourceFile" | "topic" | "generationRun"
@@ -68,7 +69,8 @@ export type ValidationIssue =
     | "review_terminal_required" | "review_input_outside_drafts" | "review_input_changed"
     | "review_write_conflict" | "review_write_failed" | "export_unsafe_filename"
     | "export_output_outside_published" | "export_destination_unsafe" | "export_destination_changed"
-    | "export_write_conflict" | "export_write_failed" }
+    | "export_write_conflict" | "export_write_failed" | "backup_destination_invalid"
+    | "backup_input_unreadable" | "backup_write_failed" }
   | SourcePathIssue
   | SourceChangeIssue
   | EvidenceLocationIssue
@@ -84,6 +86,9 @@ export interface ValidationFailure {
 
 const messages: Record<ValidationIssue["code"], string> = {
   invalid_json: "Fix the JSON syntax and try again.",
+  backup_destination_invalid: "Choose an existing local directory outside the project and every source root.",
+  backup_input_unreadable: "Check access to the configured files and stop writes to the workspace before retrying.",
+  backup_write_failed: "Check destination access and available space before retrying.",
   published_directory_unreadable: "Check that --published points to a readable directory and is not a symbolic link.",
   published_file_unreadable: "Use a readable, regular UTF-8 JSON file in the published directory.",
   published_file_invalid: "Replace this file with a valid approved export.",

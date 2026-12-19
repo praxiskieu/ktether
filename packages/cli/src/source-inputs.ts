@@ -95,8 +95,13 @@ function checkText(bytes: Buffer): void {
 export async function collectSourceInputs(
   config: ProjectConfig,
   {
-    filesOnly = false, expectedRootPaths, checkFingerprint = false,
-  }: { filesOnly?: boolean; expectedRootPaths?: ReadonlyMap<string, string>; checkFingerprint?: boolean } = {},
+    filesOnly = false, expectedRootPaths, checkFingerprint = false, includeFile,
+  }: {
+    filesOnly?: boolean;
+    expectedRootPaths?: ReadonlyMap<string, string>;
+    checkFingerprint?: boolean;
+    includeFile?: (rootId: string, path: string) => Promise<boolean>;
+  } = {},
 ): Promise<ValidationResult<CollectedSourceInputs>> {
   let workspaces: Set<string>;
   try {
@@ -125,6 +130,7 @@ export async function collectSourceInputs(
       if (await ignoredByGit(absolute)) throw new SourcePathError("source_excluded");
     },
     async acceptFile(rootId, path, openFile) {
+      if (includeFile && !(await includeFile(rootId, path))) return;
       const handle = await openFile();
       let bytes: Buffer;
       try {

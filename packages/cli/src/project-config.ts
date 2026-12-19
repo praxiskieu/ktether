@@ -183,6 +183,11 @@ export async function loadProjectConfig(path = "quiz.config.json"): Promise<Vali
     return validationFailure("config", [{ code: "config_unreadable" }]);
   }
 
+  return parseProjectConfig(text, configPath);
+}
+
+/** Validates the same configuration bytes used by a workspace snapshot. */
+export function parseProjectConfig(text: string, configPath: string): ValidationResult<ProjectConfig> {
   const parsed = parseValidationJson(text, "config");
   if (!parsed.ok) return parsed;
   if (!validateConfig(parsed.value)) {

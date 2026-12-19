@@ -62,19 +62,26 @@ If the new package is invalid, do not replace the previous valid package. If the
 
 **Backup destination:** a required operator-supplied approved directory on a separate device or managed backup volume, outside the project and original source roots. The destination is an environment value, not an unresolved architecture choice. Keep the backup separate from the working project directory so a local project folder failure does not also remove the backup. Check the organization's rules before placing internal quiz content on any shared or external drive.
 
-Stop the local server or take a consistent copy after the exporter finishes. Back up the items below together and record the application version and the backup date:
+Let collection, review, and export finish before creating a backup. Build the workspace and run the command with an existing approved backup directory.
+
+```bash
+npm run build
+npm run backup -- --config ./quiz.config.json --destination /approved-backup/quiz
+```
+
+The command reports the finalized snapshot ID. `snapshot-manifest.json` records its UTC creation time, project ID, file hashes, and recorded Git commits. `workspace/` preserves project-relative paths. Selected standalone Markdown goes under `recovery/root-N/` for operator placement.
 
 | Back up | Why |
 | --- | --- |
 | Source selection configuration and source manifest | Keeps source IDs, paths, and recorded versions |
-| Versioned agent instructions | Allows the team to understand how drafts were made |
-| Draft and reviewed JSON | Keeps engineering review decisions and work that has not been exported |
-| Approved JSON packages | Lets the local quiz load the last approved content |
+| Versioned agent instructions | Saves `instructions/authoring-vN.md` for existing drafts |
+| Draft and reviewed JSON | Keeps named working files and other quiz-shaped JSON under the configured drafts directory |
+| Approved JSON packages | Saves validated exports under the configured published directory |
 | Local Markdown files maintained only on this machine | They cannot be recovered from a Git remote |
 
 The application source can be reinstalled from its trusted release or repository if that copy is available. A Git repository can be obtained again through the normal Git process if its remote is still available; retain the commit recorded in the quiz references. Do not include AI keys, Git tokens, SSH private keys, credential stores, full agent prompts containing private data, or raw logs in the backup by default. Follow the organization's backup and device rules for private content.
 
-After copying the backup, check that the expected files exist and that the JSON packages parse. Test a restore on the same machine or an approved test location before depending on the backup. Back up after each successful export and before an app upgrade. Retain five successful snapshots unless organization policy requires otherwise. See the snapshot/hash/restore contract in `MVP_DELIVERY_PLAN.md`.
+Check that the snapshot contains the files you expect. The backup command retains prior snapshots. Back up after successful exports and before upgrades. See the [backup and restore contract](MVP_DELIVERY_PLAN.md#backup-and-restore-contract).
 
 ## Restore
 
