@@ -478,14 +478,14 @@ Continue with **MVP-019** after provider-independent authoring instructions. The
 <a id="mvp-037"></a>
 ### MVP-037 — Add navigation and explicit submission
 
-- [ ] **Status:** To do.
+- [x] **Status:** Complete.
 - **Owner:** Developer
 - **Description:** Add Previous/Next navigation, question progress, and the approved submission confirmation dialog.
 - **DoD:** Previous is disabled on the first question; Next leads forward and the last question shows Submit quiz; current question and answered count are visible; every submission opens confirmation; blanks are counted and explicitly described as incorrect; Keep answering or Escape preserves choices and returns focus; confirming freezes one result and repeat submission cannot change it.
 - **Example:** Submitting with one blank shows “1 unanswered question will count as incorrect”; Keep answering returns to the same selections.
 - **Dependencies:** [MVP-036](#mvp-036)
 - **References:** [UI design guide](../assets/ui-reference/README.md), [Interactive prototype](../assets/ui-reference/prototype.html), [Test plan](TEST_PLAN.md)
-- **Completion evidence:** Pending.
+- **Completion evidence:** `npm run check` passed all 247 tests. Chromium against the production server verified question position and answered counts, disabled Previous, the final Submit quiz action, and confirmation for zero, one, and several unanswered questions. Keep answering and Escape preserved selections and restored focus, confirmation produced one locked submission even with repeat activation, and the dialog fit within 390 px. The browser sent no answers to the server.
 
 <a id="mvp-038"></a>
 ### MVP-038 — Show scores and evidence after submission

@@ -1,24 +1,54 @@
-import type { PublishedQuizPackage } from "@quiz/core";
+import { isCorrectAnswer, type PublishedQuizPackage } from "@quiz/core";
 import { useEffect, useId, useRef, useState } from "react";
 
 interface QuizAttemptProps {
   quiz: PublishedQuizPackage;
 }
 
+interface SubmittedAnswer {
+  readonly questionId: string;
+  readonly selectedChoiceIds: readonly string[];
+  readonly correct: boolean;
+}
+
 export function QuizAttempt({ quiz }: QuizAttemptProps) {
   const [position, setPosition] = useState(0);
   const [selections, setSelections] = useState<ReadonlyMap<string, readonly string[]>>(() => new Map());
+  const [result, setResult] = useState<readonly SubmittedAnswer[] | null>(null);
   const questionPanel = useRef<HTMLElement>(null);
+  const submissionDialog = useRef<HTMLDialogElement>(null);
+  const keepAnswering = useRef<HTMLButtonElement>(null);
+  const submitButton = useRef<HTMLButtonElement>(null);
+  const resultHeading = useRef<HTMLHeadingElement>(null);
   const hasNavigated = useRef(false);
   const groupId = useId();
   const progressId = `${groupId}-progress`;
   const hintId = `${groupId}-hint`;
+  const confirmationTitleId = `${groupId}-confirmation-title`;
+  const confirmationTextId = `${groupId}-confirmation-text`;
   const { questionIds, title } = quiz.quiz;
+  const total = questionIds.length;
+  const answered = selections.size;
+  const unanswered = total - answered;
   const question = quiz.questions.find(({ id }) => id === questionIds[position]);
 
   useEffect(() => {
     if (hasNavigated.current) questionPanel.current?.focus();
   }, [position]);
+
+  useEffect(() => {
+    if (result) resultHeading.current?.focus();
+  }, [result]);
+
+  if (result) {
+    return (
+      <>
+        <h1 ref={resultHeading} tabIndex={-1}>Quiz submitted</h1>
+        <p>{title}</p>
+        <p>{result.filter(({ selectedChoiceIds }) => selectedChoiceIds.length > 0).length} of {total} answered.</p>
+      </>
+    );
+  }
 
   if (!question) return <p role="alert">Could not open this question.</p>;
 
@@ -46,11 +76,37 @@ export function QuizAttempt({ quiz }: QuizAttemptProps) {
     });
   }
 
+  function reviewSubmission() {
+    const dialog = submissionDialog.current;
+    if (!dialog || dialog.open) return;
+    dialog.returnValue = "";
+    dialog.showModal();
+    keepAnswering.current?.focus();
+  }
+
+  function confirmSubmission() {
+    const dialog = submissionDialog.current;
+    if (!dialog?.open) return;
+    dialog.close("submitted");
+    setResult((previous) => previous ?? Object.freeze(quiz.questions.map((answer) => {
+      const selectedChoiceIds = Object.freeze([...(selections.get(answer.id) ?? [])]);
+      return Object.freeze({
+        questionId: answer.id,
+        selectedChoiceIds,
+        correct: isCorrectAnswer(answer, selectedChoiceIds),
+      });
+    })));
+  }
+
   return (
     <>
       <h1>{title}</h1>
       <section className="question-panel" aria-labelledby={progressId} ref={questionPanel} tabIndex={-1}>
-        <p className="question-progress" id={progressId}>Question {position + 1} of {questionIds.length}</p>
+        <progress className="attempt-progress" aria-label="Question progress" value={position + 1} max={total} />
+        <div className="question-progress">
+          <span id={progressId}>Question {position + 1} of {total}</span>
+          <span aria-live="polite">{answered} of {total} answered</span>
+        </div>
         <p className="question-type">{singleAnswer ? "Single answer" : "Multiple answer"}</p>
         <fieldset key={questionId} className="answer-fieldset" aria-describedby={hintId}>
           <legend className="question-prompt">{question.prompt}</legend>
@@ -71,14 +127,36 @@ export function QuizAttempt({ quiz }: QuizAttemptProps) {
           ))}
         </fieldset>
       </section>
-      {questionIds.length > 1 && (
-        <nav className="question-navigation" aria-label="Question navigation">
-          <button className="secondary" disabled={position === 0} onClick={() => navigate(-1)}>Previous</button>
-          {position < questionIds.length - 1 && (
-            <button className="primary" onClick={() => navigate(1)}>Next</button>
-          )}
-        </nav>
-      )}
+      <nav className="question-navigation" aria-label="Question navigation">
+        <button className="secondary" disabled={position === 0} onClick={() => navigate(-1)}>Previous</button>
+        {position < total - 1 ? (
+          <button className="primary" onClick={() => navigate(1)}>Next</button>
+        ) : (
+          <button ref={submitButton} className="primary" onClick={reviewSubmission}>Submit quiz</button>
+        )}
+      </nav>
+      <dialog
+        ref={submissionDialog}
+        className="submission-dialog"
+        aria-labelledby={confirmationTitleId}
+        aria-describedby={confirmationTextId}
+        onClose={(event) => {
+          if (event.currentTarget.returnValue !== "submitted") submitButton.current?.focus();
+        }}
+      >
+        <h2 id={confirmationTitleId}>Submit your quiz?</h2>
+        <p id={confirmationTextId}>
+          {unanswered === 0
+            ? "You have answered every question."
+            : `${unanswered} unanswered ${unanswered === 1 ? "question" : "questions"} will count as incorrect.`}
+        </p>
+        <div className="submission-actions">
+          <button ref={keepAnswering} className="secondary" onClick={() => submissionDialog.current?.close()}>
+            Keep answering
+          </button>
+          <button className="primary" onClick={confirmSubmission}>Submit quiz</button>
+        </div>
+      </dialog>
     </>
   );
 }
