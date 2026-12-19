@@ -1,8 +1,8 @@
 # Quiz
 
-Design for a local engineering quiz MVP: selected Git and Markdown sources → AI-assisted draft → engineering review → validated JSON package → browser quiz.
+Local engineering quizzes from selected Git and Markdown sources, with optional AI drafting, engineering review, and browser practice.
 
-The TypeScript workspace scaffold, developer checks, and version 1 draft, reviewed, and published schemas are available. The quiz application is planned.
+The local application includes source collection, draft validation, review, export, browser practice, backup, and restore.
 
 - [MVP scope](docs/MVP_SCOPE.md)
 - [MVP task backlog](docs/MVP_TASKS.md)
@@ -15,16 +15,27 @@ The TypeScript workspace scaffold, developer checks, and version 1 draft, review
 - [Agent instructions](AGENTS.md)
 - [Security policy and AI use](SECURITY.md)
 - [Security and data handling](docs/SECURITY_AND_DATA_HANDLING.md)
-- [Deployment design runbook](docs/DEPLOYMENT_RUNBOOK.md)
+- [Installation and deployment runbook](docs/DEPLOYMENT_RUNBOOK.md)
 - [Test plan](docs/TEST_PLAN.md)
 
 The [synthetic quiz library](examples/synthetic-topics/README.md) covers retry procedure, deployment rollback, and incident handoff. The [retry-runbook example](examples/retry-runbook/README.md) also provides invalid contract fixtures.
 
-The selected implementation uses TypeScript, Node.js 26 LTS, npm workspaces, a local Fastify server, and React. Ubuntu 24.04 and macOS 14+ are initial release targets, subject to the documented acceptance checks. The delivery plan defines commands that still need implementation; they are not a working quickstart yet.
+The application uses TypeScript, Node.js 26 LTS, npm workspaces, a local Fastify server, and React. Ubuntu 24.04 and macOS 14+ are release targets. The [runbook records the environments exercised](docs/DEPLOYMENT_RUNBOOK.md#verification-status).
 
 The open-source ambition is 10,000 GitHub stars. The first delivery goal is a credential-free demo followed by a three-team pilot. Portable learner bundles follow the local MVP to support wider adoption.
 
 - [UI reference gallery and prototype](assets/ui-reference/index.html)
+
+## Install and try the demo
+
+Install Git and Node.js 26.15.1 with its bundled npm 11.21.3. Run these commands from the root of a clean checkout.
+
+```bash
+npm ci
+npm run demo
+```
+
+Open the printed loopback URL. The demo publishes three synthetic quizzes and needs no model credentials. Press Ctrl+C to stop the server and remove its temporary workspace. To practise the full operator workflow, follow the [installation walkthrough through restore](docs/DEPLOYMENT_RUNBOOK.md#exercise-installation-through-restore).
 
 ## Run the developer checks
 
@@ -37,7 +48,7 @@ npm run check
 
 `npm run check` runs lint, the workspace build, type checking, and Vitest. After the workspace builds exist, run the stages individually with `npm run lint`, `npm run build`, `npm run typecheck`, and `npm test`. Type checking covers all four workspaces and the test suite. Vitest separately verifies that the intentionally invalid TypeScript fixture fails. Use `npm run build --workspace @quiz/core` to compile core by itself.
 
-To run the production browser acceptance tests, install Chromium and run the suite from the repository root.
+To run the production browser acceptance tests, install Chromium and run the suite from the repository root. On Ubuntu, add `--with-deps` to install system dependencies as well.
 
 ```bash
 npx playwright install chromium
@@ -47,8 +58,6 @@ npm run test:e2e
 The suite builds the app and starts isolated loopback servers with synthetic packages. Desktop and narrow screenshots are written to `test-results/`.
 
 ## Start the local server
-
-To try the offline demo, run `npm ci` once, then run `npm run demo` with Git available. The demo builds the app, validates and publishes all three synthetic quizzes, and prints its loopback URL. Open that URL to practise both question types. No model credentials are required. Press Ctrl+C to stop the server and remove its temporary workspace. If port 4317 is busy, run `npm run demo -- --port 4318`.
 
 From the repository root, build the workspaces and start the production server.
 
@@ -68,21 +77,17 @@ Open `http://127.0.0.1:4317/api/v1/quizzes` to view the JSON catalogue. It retur
 
 ## Collect and stage sources, then validate quiz JSON
 
-After building the workspaces, use the root scripts to see available commands or validate a draft.
+After building the workspaces, list the available commands.
 
 ```bash
 npm run --silent quiz -- --help
-fixture_dir=$(node examples/retry-runbook/create-fixtures.mjs)
-npm run --silent validate -- --stage draft --input "$fixture_dir/drafts/retry.draft.json" --config "$fixture_dir/quiz.config.json"
-npm run --silent collect -- --config "$fixture_dir/quiz.config.json"
-npm run --silent stage -- --config "$fixture_dir/quiz.config.json"
 ```
 
 Collection writes `source-manifest.json` under the configured inputs directory. Staging checks the current selection against that manifest, copies the matching bytes into a run-specific input directory, and creates a separate directory for drafts. See the [generation workflow](docs/CONTENT_GENERATION_WORKFLOW.md#3-create-a-draft) for the run layout.
 
 Follow the [v1 authoring instructions](instructions/authoring-v1.md) to write a draft by hand or with an external agent. Try the [manual walkthrough](examples/retry-runbook/README.md#edit-and-validate-a-draft-by-hand) with synthetic evidence.
 
-Draft validation checks cited evidence and reports unresolved questions. Reviewed validation checks recorded approvals and rereads the evidence for approved questions and their linked process. The draft fixture uses its prebuilt manifest, so validate it before running a fresh collection. See the [CLI command contract](docs/MVP_DELIVERY_PLAN.md#command-contract).
+Draft validation checks cited evidence and reports unresolved questions. Reviewed validation checks recorded approvals and rereads the evidence for approved questions and their linked process. The [installation walkthrough](docs/DEPLOYMENT_RUNBOOK.md#collect-and-validate-a-draft) shows how to validate a synthetic draft against a freshly collected manifest.
 
 ## Back up a workspace
 

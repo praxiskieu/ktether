@@ -107,7 +107,7 @@ MVP-039 was verified in Chromium 161 at 390 px and at native 200% zoom from a 78
 
 ## After-start and recovery checks
 
-Perform these checks after the first local setup, after an application update, and after restoring a backup. The deployment runbook still needs real commands once the app exists.
+Perform these checks after the first local setup, after an application update, and after restoring a backup. Use the [installation walkthrough](DEPLOYMENT_RUNBOOK.md#exercise-installation-through-restore) for the synthetic commands.
 
 1. Start the server on the configured loopback address and open the browser app. Confirm the quiz list and one full attempt work.
 2. Confirm the expected `schemaVersion`, quiz `contentVersion`, title, and approved question count from the read-only API.

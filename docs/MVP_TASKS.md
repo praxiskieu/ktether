@@ -648,14 +648,14 @@ Continue with **MVP-019** after provider-independent authoring instructions. The
 <a id="mvp-047"></a>
 ### MVP-047 — Write and exercise the installation guide
 
-- [ ] **Status:** To do.
+- [ ] **Status:** Guide written and exercised on Debian. Native release-target walkthroughs pending.
 - **Owner:** Developer
 - **Description:** Replace planned commands with verified steps for the supported releases.
 - **DoD:** Clean-checkout install, collect, draft validation, review, export, change check, start/stop, backup, and restore are exercised on each supported OS; real versions and limitations are recorded; README and runbook agree.
 - **Example:** A second person follows the guide through restore without maintainer intervention.
 - **Dependencies:** [MVP-041](#mvp-041), [MVP-045](#mvp-045), [MVP-046](#mvp-046)
 - **References:** [Delivery plan](MVP_DELIVERY_PLAN.md), [Deployment runbook](DEPLOYMENT_RUNBOOK.md), [Test plan](TEST_PLAN.md)
-- **Completion evidence:** Pending.
+- **Completion evidence:** README and the [deployment runbook](DEPLOYMENT_RUNBOOK.md#install-from-a-clean-checkout) now share the pinned installation and synthetic walkthrough. A clean Debian 12 x86-64 checkout at `ab43c8b` exercised install, collect, stage, draft validation, review preview and cancellation, reviewed validation and export using labelled synthetic approval fixtures, source-change reporting, server start/stop, backup, and restore. Chromium 161.0.8219.4 completed the restored quiz with the original sources offline. `npm run check` passed all 274 tests. A human review confirmation and independent operator walkthrough on each release target remain pending, along with native CI evidence from MVP-046.
 
 ## M5 — Pilot
 
