@@ -35,7 +35,7 @@ MVP-061–MVP-064 are small UI tasks added after the reference was approved. Exi
 | M5 — Pilot | MVP-048–MVP-052 | Three teams complete the measured pilot; blocking failures are fixed and retried. |
 | M6 — Release and adoption | MVP-053–MVP-060 | Public v0.1 has license, contribution/reporting paths, release evidence, and a feedback loop. |
 
-Continue with **MVP-003** after the workspace scaffold and developer checks. The first integrated demonstration is **MVP-041**, after authoring and learner dependencies pass.
+Continue with **MVP-004** after the draft schema. The first integrated demonstration is **MVP-041**, after authoring and learner dependencies pass.
 
 ## M1 — Content core
 
@@ -66,14 +66,14 @@ Continue with **MVP-003** after the workspace scaffold and developer checks. The
 <a id="mvp-003"></a>
 ### MVP-003 — Define the draft JSON Schema
 
-- [ ] **Status:** To do.
+- [x] **Status:** Complete.
 - **Owner:** Developer
 - **Description:** Create the version 1 draft schema and shared content types, resolving unresolved-evidence representation explicitly.
 - **DoD:** Schema 2020-12 accepts both draft question types; unknown compatible optional fields are permitted; missing required structure fails; unresolved evidence stays draft and cannot masquerade as approved.
 - **Example:** A draft question can record an evidence gap without inventing a correct answer.
 - **Dependencies:** [MVP-001](#mvp-001)
 - **References:** [Content model](CONTENT_MODEL.md), [Generation workflow](CONTENT_GENERATION_WORKFLOW.md), [API and data contracts](API_AND_DATA_CONTRACTS.md)
-- **Completion evidence:** Pending.
+- **Completion evidence:** On Linux x64, a clean `npm ci`, workspace type checks and builds, and the Vitest suite passed. Ajv compiled the exported JSON Schema 2020-12 in strict mode. Synthetic cases covered both question types, forward-compatible optional fields, required fields, unresolved evidence, and rejection of approval metadata. Node resolved the schema through the core package export.
 
 <a id="mvp-004"></a>
 ### MVP-004 — Define the reviewed JSON Schema

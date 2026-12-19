@@ -24,6 +24,8 @@ flowchart LR
 
 The API returns correct answer IDs as part of the approved package. The browser waits until submission to display them. A user can still inspect the package, so the MVP is for practice and understanding, not a secure or proctored exam.
 
+The [draft contract](CONTENT_MODEL.md#draft-schema-version-1) applies to authoring files. Its `evidenceGap` field records unresolved questions for engineering review.
+
 ## Approved package format
 
 The exporter writes **one UTF-8 JSON file per quiz**. The file contains the fields below; their detailed meaning is defined in `CONTENT_MODEL.md`.

@@ -52,7 +52,7 @@ The instructions given to the agent must require it to:
 - Use only the selected source set for factual answers.
 - Give each question stable IDs, answer choice IDs, correct choice IDs, an explanation, and source references.
 - Include a source location and recorded source version for each factual answer.
-- Mark a question as a draft when evidence is missing, unclear, or in conflict. Never fill a gap with an invented answer.
+- When evidence is missing, unclear, or in conflict, describe the gap in `evidenceGap`, use empty `correctChoiceIds` and a null `explanation`, and cite any candidate references. Keep `review.status` set to `draft`. Follow the [draft schema](CONTENT_MODEL.md#draft-schema-version-1).
 - Keep the output in the documented JSON shape. Never put credentials or unrelated source text in the quiz package.
 
 Suggested request to the agent:

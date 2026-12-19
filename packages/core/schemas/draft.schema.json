@@ -1,0 +1,222 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Quiz draft version 1",
+  "type": "object",
+  "required": [
+    "schemaVersion", "sourceSet", "sourceFiles", "topic", "engineeringProcesses",
+    "contentWorkflow", "generationRun", "quiz", "questions"
+  ],
+  "properties": {
+    "schemaVersion": { "const": "1" },
+    "sourceSet": { "$ref": "#/$defs/sourceSet" },
+    "sourceFiles": { "type": "array", "items": { "$ref": "#/$defs/sourceFile" } },
+    "topic": { "$ref": "#/$defs/topic" },
+    "engineeringProcesses": { "type": "array", "items": { "$ref": "#/$defs/engineeringProcess" } },
+    "contentWorkflow": { "$ref": "#/$defs/contentWorkflow" },
+    "generationRun": { "$ref": "#/$defs/generationRun" },
+    "quiz": { "$ref": "#/$defs/quiz" },
+    "questions": { "type": "array", "items": { "$ref": "#/$defs/draftQuestion" } }
+  },
+  "$defs": {
+    "nonBlankString": { "type": "string", "pattern": "\\S" },
+    "positiveInteger": { "type": "integer", "minimum": 1 },
+    "sourceVersion": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "ids": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/nonBlankString" },
+      "uniqueItems": true
+    },
+    "sourceRoot": {
+      "type": "object",
+      "required": ["id", "path"],
+      "properties": {
+        "id": { "$ref": "#/$defs/nonBlankString" },
+        "path": { "$ref": "#/$defs/nonBlankString" }
+      }
+    },
+    "collectionConfig": {
+      "type": "object",
+      "required": ["additionalExtensions", "maxFileBytes", "maxFiles", "maxTotalBytes"],
+      "properties": {
+        "additionalExtensions": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/nonBlankString" }
+        },
+        "maxFileBytes": { "const": 1048576 },
+        "maxFiles": { "const": 200 },
+        "maxTotalBytes": { "const": 20971520 }
+      }
+    },
+    "sourceSet": {
+      "type": "object",
+      "required": ["id", "selectedPaths", "roots", "collectionConfig"],
+      "properties": {
+        "id": { "$ref": "#/$defs/nonBlankString" },
+        "selectedPaths": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/nonBlankString" }
+        },
+        "roots": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/sourceRoot" } },
+        "collectionConfig": { "$ref": "#/$defs/collectionConfig" }
+      }
+    },
+    "sourceFile": {
+      "type": "object",
+      "required": ["id", "sourceSetId", "rootId", "path", "kind", "version"],
+      "properties": {
+        "id": { "$ref": "#/$defs/nonBlankString" },
+        "sourceSetId": { "$ref": "#/$defs/nonBlankString" },
+        "rootId": { "$ref": "#/$defs/nonBlankString" },
+        "path": { "$ref": "#/$defs/nonBlankString" },
+        "kind": { "enum": ["git", "markdown"] },
+        "version": { "$ref": "#/$defs/sourceVersion" },
+        "gitCommit": {
+          "anyOf": [
+            { "type": "null" },
+            { "type": "string", "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$" }
+          ]
+        }
+      },
+      "if": { "properties": { "kind": { "const": "git" } } },
+      "then": {
+        "required": ["gitCommit"],
+        "properties": { "gitCommit": true }
+      }
+    },
+    "sourceReference": {
+      "type": "object",
+      "required": ["sourceFileId", "sourceVersion"],
+      "properties": {
+        "sourceFileId": { "$ref": "#/$defs/nonBlankString" },
+        "sourceVersion": { "$ref": "#/$defs/sourceVersion" },
+        "heading": { "$ref": "#/$defs/nonBlankString" },
+        "lineStart": { "$ref": "#/$defs/positiveInteger" },
+        "lineEnd": { "$ref": "#/$defs/positiveInteger" }
+      },
+      "dependentRequired": {
+        "lineStart": ["lineEnd"],
+        "lineEnd": ["lineStart"]
+      },
+      "anyOf": [
+        { "required": ["heading"], "properties": { "heading": true } },
+        { "required": ["lineStart", "lineEnd"], "properties": { "lineStart": true, "lineEnd": true } }
+      ]
+    },
+    "sourceReferences": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/sourceReference" }
+    },
+    "topic": {
+      "type": "object",
+      "required": ["id", "product", "title", "audience", "learningGoal"],
+      "properties": {
+        "id": { "$ref": "#/$defs/nonBlankString" },
+        "product": { "$ref": "#/$defs/nonBlankString" },
+        "title": { "$ref": "#/$defs/nonBlankString" },
+        "audience": { "$ref": "#/$defs/nonBlankString" },
+        "learningGoal": { "$ref": "#/$defs/nonBlankString" }
+      }
+    },
+    "engineeringProcess": {
+      "type": "object",
+      "required": ["id", "topicId", "name", "sourceRefs"],
+      "properties": {
+        "id": { "$ref": "#/$defs/nonBlankString" },
+        "topicId": { "$ref": "#/$defs/nonBlankString" },
+        "name": { "$ref": "#/$defs/nonBlankString" },
+        "sourceRefs": { "type": "array", "$ref": "#/$defs/sourceReferences", "minItems": 1 }
+      }
+    },
+    "contentWorkflow": {
+      "type": "object",
+      "required": ["id", "version", "steps"],
+      "properties": {
+        "id": { "$ref": "#/$defs/nonBlankString" },
+        "version": { "$ref": "#/$defs/nonBlankString" },
+        "steps": { "const": ["collect", "draft", "review", "validate", "publish-locally"] }
+      }
+    },
+    "generationRun": {
+      "type": "object",
+      "required": [
+        "id", "contentWorkflowId", "topicId", "sourceSetId", "requestedQuestionCount",
+        "instructionsVersion", "generatedAt"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/nonBlankString" },
+        "contentWorkflowId": { "$ref": "#/$defs/nonBlankString" },
+        "topicId": { "$ref": "#/$defs/nonBlankString" },
+        "sourceSetId": { "$ref": "#/$defs/nonBlankString" },
+        "requestedQuestionCount": { "$ref": "#/$defs/positiveInteger" },
+        "instructionsVersion": { "$ref": "#/$defs/nonBlankString" },
+        "generatedAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "quiz": {
+      "type": "object",
+      "required": ["id", "topicId", "title", "questionIds", "contentVersion"],
+      "properties": {
+        "id": { "$ref": "#/$defs/nonBlankString" },
+        "topicId": { "$ref": "#/$defs/nonBlankString" },
+        "engineeringProcessId": { "$ref": "#/$defs/nonBlankString" },
+        "title": { "$ref": "#/$defs/nonBlankString" },
+        "questionIds": { "$ref": "#/$defs/ids" },
+        "contentVersion": { "$ref": "#/$defs/nonBlankString" }
+      }
+    },
+    "choice": {
+      "type": "object",
+      "required": ["id", "text"],
+      "properties": {
+        "id": { "$ref": "#/$defs/nonBlankString" },
+        "text": { "$ref": "#/$defs/nonBlankString" }
+      }
+    },
+    "draftReview": {
+      "type": "object",
+      "required": ["status"],
+      "properties": {
+        "status": { "const": "draft" },
+        "reviewerName": false,
+        "reviewedAt": false,
+        "contentDigest": false
+      }
+    },
+    "draftQuestion": {
+      "type": "object",
+      "required": [
+        "id", "quizId", "prompt", "type", "choices", "correctChoiceIds",
+        "explanation", "sourceRefs", "review"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/nonBlankString" },
+        "quizId": { "$ref": "#/$defs/nonBlankString" },
+        "prompt": { "$ref": "#/$defs/nonBlankString" },
+        "type": { "enum": ["single_answer", "multiple_answer"] },
+        "choices": { "type": "array", "minItems": 2, "items": { "$ref": "#/$defs/choice" } },
+        "correctChoiceIds": { "$ref": "#/$defs/ids" },
+        "explanation": { "type": ["string", "null"] },
+        "sourceRefs": { "$ref": "#/$defs/sourceReferences" },
+        "review": { "$ref": "#/$defs/draftReview" },
+        "evidenceGap": { "$ref": "#/$defs/nonBlankString" }
+      },
+      "if": { "required": ["evidenceGap"], "properties": { "evidenceGap": true } },
+      "then": {
+        "properties": {
+          "correctChoiceIds": { "const": [] },
+          "explanation": { "const": null }
+        }
+      },
+      "else": {
+        "properties": {
+          "explanation": { "$ref": "#/$defs/nonBlankString" },
+          "sourceRefs": { "type": "array", "minItems": 1 }
+        },
+        "if": { "properties": { "type": { "const": "single_answer" } } },
+        "then": { "properties": { "correctChoiceIds": { "type": "array", "minItems": 1, "maxItems": 1 } } },
+        "else": { "properties": { "correctChoiceIds": { "type": "array", "minItems": 2 } } }
+      }
+    }
+  }
+}

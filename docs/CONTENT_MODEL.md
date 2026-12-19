@@ -49,6 +49,16 @@ A source reference names the source file and a readable location, such as a head
 - Every factual answer has an explanation and at least one valid source reference. A missing or conflicting source is recorded for review, not presented as a verified answer.
 - Each question has its own review status: `draft`, `approved`, or `rejected`. Only `approved` questions with a reviewer name can enter the local learner quiz. The local file records the review but cannot verify the person's identity.
 
+### Draft schema version 1
+
+The [draft schema](../packages/core/schemas/draft.schema.json) uses JSON Schema 2020-12. Import it from `@quiz/core/schemas/draft.schema.json` and import the shared `DraftQuizDocument` type from `@quiz/core`. With Ajv, use the 2020-12 validator and register the `date-time` format for `generationRun.generatedAt`. Compatible optional fields may appear on draft records.
+
+Every question has `review.status: "draft"`. The draft schema rejects `reviewerName`, `reviewedAt`, and `contentDigest` in a draft's review record.
+
+When evidence is missing, unclear, or conflicting, set `evidenceGap` to a nonblank description of what needs review. Keep the question type and choices, set `correctChoiceIds` to `[]` and `explanation` to `null`, and use `sourceRefs` for any candidate references. An empty reference list is valid for an evidence gap. To prepare the question for human review, resolve the gap, remove `evidenceGap`, and supply the supported answer IDs, explanation, and at least one reference.
+
+The schema checks record structure and field constraints. Later validation checks ID relationships, actual source paths and locations, and evidence freshness.
+
 ### Content version
 
 `schemaVersion` identifies the JSON format. `contentVersion` identifies one quiz revision. They serve different purposes: changing an answer or explanation changes the content version; changing the file format changes the schema version. A question keeps its stable ID when it is edited so its evidence and review can be tracked. Editing a previously approved question clears its approval and requires engineering review again.
