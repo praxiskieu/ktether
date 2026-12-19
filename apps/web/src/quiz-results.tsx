@@ -1,5 +1,5 @@
 import type { ApprovedQuestion, PublishedQuizPackage, SourceFile, SourceRoot } from "@quiz/core";
-import { useEffect, useRef } from "react";
+import { useEffect, useId, useRef } from "react";
 
 export interface SubmittedAnswer {
   readonly questionId: string;
@@ -80,6 +80,7 @@ function ResultDetail({ question, answer, sources, roots }: ResultDetailProps) {
 
 export function QuizResults({ quiz, answers }: QuizResultsProps) {
   const heading = useRef<HTMLHeadingElement>(null);
+  const scoreId = useId();
   useEffect(() => { heading.current?.focus(); }, []);
 
   const { title, contentVersion, questionIds } = quiz.quiz;
@@ -91,9 +92,9 @@ export function QuizResults({ quiz, answers }: QuizResultsProps) {
 
   return (
     <div className="quiz-results">
-      <h1 ref={heading} tabIndex={-1}>Quiz results</h1>
+      <h1 ref={heading} tabIndex={-1} aria-describedby={scoreId}>Quiz results</h1>
       <p className="result-context">{title} · {quiz.topic.product} · {quiz.topic.audience} · Version {contentVersion}</p>
-      <p className="result-score"><strong>{correct} of {questionIds.length}</strong> questions correct</p>
+      <p className="result-score" id={scoreId}><strong>{correct} of {questionIds.length}</strong> questions correct</p>
       <p>Practice result · This attempt is not saved</p>
       <h2>Review your answers</h2>
       {questionIds.map((id) => {

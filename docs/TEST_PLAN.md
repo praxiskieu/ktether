@@ -88,6 +88,17 @@ Check the intended operating-system user's access to local working files. A shar
 
 Correct answer IDs are present in the browser's approved JSON. The test checks that the UI waits until submission to **display** them; it does not treat them as secret from a person inspecting the browser.
 
+### Keyboard, zoom, and safe-text checks
+
+Use the production server and a synthetic published quiz with both question types, literal HTML in a choice, a literal script tag in a prompt or explanation, and a long recorded source path.
+
+1. Use Tab and Enter from the catalogue to activate **Skip to content** and **Start quiz**. Complete a single-answer question with Space and the arrow keys, and a multiple-answer question with Tab and Space. Check labelled groups, visible focus, and 44 px action targets, including the full radio and checkbox rows.
+2. On the last question, open **Submit quiz**. Verify Tab and Shift+Tab cycle between the dialog controls. Press Escape and confirm focus returns to **Submit quiz** and selections are retained. Reopen and confirm using the keyboard.
+3. Check that focus moves to **Quiz results** and the accessibility tree associates the heading with the score. Expand a result using the keyboard and check that correctness has a text label. Check that the synthetic markup appears literally, creates no HTML elements, and executes no script.
+4. Repeat at a 390 px viewport and at 200% browser zoom. Check that the catalogue, question, dialog, and long evidence path fit without horizontal page scrolling.
+
+MVP-039 was verified in Chromium 161 at 390 px and at native 200% zoom from a 780 px viewport. The browser accessibility tree exposed the focused results heading and score description.
+
 ## After-start and recovery checks
 
 Perform these checks after the first local setup, after an application update, and after restoring a backup. The deployment runbook still needs real commands once the app exists.

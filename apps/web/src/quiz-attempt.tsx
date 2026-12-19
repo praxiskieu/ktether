@@ -13,6 +13,7 @@ export function QuizAttempt({ quiz }: QuizAttemptProps) {
   const questionPanel = useRef<HTMLElement>(null);
   const submissionDialog = useRef<HTMLDialogElement>(null);
   const keepAnswering = useRef<HTMLButtonElement>(null);
+  const confirmButton = useRef<HTMLButtonElement>(null);
   const submitButton = useRef<HTMLButtonElement>(null);
   const hasNavigated = useRef(false);
   const groupId = useId();
@@ -122,6 +123,16 @@ export function QuizAttempt({ quiz }: QuizAttemptProps) {
         className="submission-dialog"
         aria-labelledby={confirmationTitleId}
         aria-describedby={confirmationTextId}
+        onKeyDown={(event) => {
+          if (event.key !== "Tab" || event.altKey || event.ctrlKey || event.metaKey) return;
+          if (event.shiftKey && event.target === keepAnswering.current) {
+            event.preventDefault();
+            confirmButton.current?.focus();
+          } else if (!event.shiftKey && event.target === confirmButton.current) {
+            event.preventDefault();
+            keepAnswering.current?.focus();
+          }
+        }}
         onClose={(event) => {
           if (event.currentTarget.returnValue !== "submitted") submitButton.current?.focus();
         }}
@@ -136,7 +147,7 @@ export function QuizAttempt({ quiz }: QuizAttemptProps) {
           <button ref={keepAnswering} className="secondary" onClick={() => submissionDialog.current?.close()}>
             Keep answering
           </button>
-          <button className="primary" onClick={confirmSubmission}>Submit quiz</button>
+          <button ref={confirmButton} className="primary" onClick={confirmSubmission}>Submit quiz</button>
         </div>
       </dialog>
     </>

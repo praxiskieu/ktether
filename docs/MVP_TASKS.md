@@ -502,14 +502,14 @@ Continue with **MVP-019** after provider-independent authoring instructions. The
 <a id="mvp-039"></a>
 ### MVP-039 — Verify keyboard and safe-text rendering
 
-- [ ] **Status:** To do.
+- [x] **Status:** Complete.
 - **Owner:** Developer
 - **Description:** Verify keyboard, screen-reader cues, narrow-layout usability, and safe rendering for the approved learner flow.
 - **DoD:** Both types complete with keyboard alone; headings, fieldset/legend, labelled inputs, skip link, visible focus, and at least 44 px targets are present; dialogs keep focus and restore it on cancellation; results are announced; text remains usable at 200% zoom and 390 px width without horizontal page scrolling; HTML/script fixtures stay inert; correctness does not depend on colour.
 - **Example:** A prompt containing a script tag displays literally without executing.
 - **Dependencies:** [MVP-038](#mvp-038)
 - **References:** [UI design guide](../assets/ui-reference/README.md), [Mobile screen](../assets/ui-reference/04-mobile-question.svg), [Security policy](../SECURITY.md), [Test plan](TEST_PLAN.md)
-- **Completion evidence:** Pending.
+- **Completion evidence:** `npm run check` passed all 247 tests. Chromium 161 completed both question types using the keyboard alone at 390 px and at native 200% browser zoom. Checks covered the skip link, labelled groups, visible focus, 44 px targets, dialog focus cycling and restoration, and the score description on the focused results heading in the browser accessibility tree. Synthetic HTML and script text rendered literally, long evidence paths wrapped, and correctness was conveyed in text. See the [keyboard, zoom, and safe-text checks](TEST_PLAN.md#keyboard-zoom-and-safe-text-checks).
 
 <a id="mvp-040"></a>
 ### MVP-040 — Add the complete browser acceptance flow
