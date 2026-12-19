@@ -1,0 +1,105 @@
+import { readFile } from "node:fs/promises";
+import { parseArgs, type ParseArgsOptionsConfig } from "node:util";
+import { formatValidationErrors, validationFailure, type ValidationFailure } from "@quiz/core";
+import { validatePackageJson } from "@quiz/core/package-validation";
+
+type ExitCode = 0 | 1 | 2;
+type OptionValues = Record<string, string | boolean | undefined>;
+
+interface Command {
+  usage: string;
+  summary: string;
+  options: ParseArgsOptionsConfig;
+  run: (values: OptionValues) => Promise<ExitCode>;
+}
+
+const validationUsage = "Usage: npm run validate -- --stage <draft|reviewed> --input <file>";
+const commands = new Map<string, Command>([
+  ["validate", {
+    usage: validationUsage,
+    summary: "Validate a draft or reviewed quiz using recorded package data.",
+    options: { stage: { type: "string" }, input: { type: "string" } },
+    run: validate,
+  }],
+]);
+
+function generalHelp(): string {
+  const lines = [...commands].map(([name, command]) => `  ${name}  ${command.summary}`);
+  return ["Usage: npm run quiz -- <command> [options]", "", "Commands", ...lines,
+    "", "Use --help after a command for its options."].join("\n");
+}
+
+function reportFailure(failure: ValidationFailure): void {
+  process.stderr.write(`${formatValidationErrors(failure)}\n`);
+}
+
+function argumentFailure(usage: string): 2 {
+  reportFailure(validationFailure("cli", [{ code: "invalid_arguments" }]));
+  process.stderr.write(`${usage}\n`);
+  return 2;
+}
+
+async function validate({ stage, input }: OptionValues): Promise<ExitCode> {
+  if ((stage !== "draft" && stage !== "reviewed") || typeof input !== "string" || !input.trim()) {
+    return argumentFailure(validationUsage);
+  }
+
+  let text: string;
+  try {
+    text = new TextDecoder("utf-8", { fatal: true }).decode(await readFile(input));
+  } catch {
+    reportFailure(validationFailure(stage, [{ code: "input_unreadable" }]));
+    return 1;
+  }
+
+  const result = validatePackageJson(text, stage);
+  if (!result.ok) {
+    reportFailure(result);
+    return 1;
+  }
+
+  process.stdout.write(`[${stage}] Validation passed.\n`);
+  return 0;
+}
+
+export async function runCli(args: readonly string[]): Promise<ExitCode> {
+  const [name, ...rest] = args;
+  if (name === undefined || (rest.length === 0 && ["--help", "-h", "help"].includes(name))) {
+    process.stdout.write(`${generalHelp()}\n`);
+    return 0;
+  }
+
+  const command = commands.get(name);
+  if (!command) return argumentFailure(generalHelp());
+
+  let values: OptionValues;
+  try {
+    const parsed = parseArgs({
+      args: rest,
+      options: { ...command.options, help: { type: "boolean", short: "h" } },
+      strict: true,
+      allowPositionals: false,
+      tokens: true,
+    });
+    const seen = new Set<string>();
+    for (const token of parsed.tokens) {
+      if (token.kind !== "option") continue;
+      if (seen.has(token.name)) return argumentFailure(command.usage);
+      seen.add(token.name);
+    }
+    values = parsed.values;
+  } catch {
+    return argumentFailure(command.usage);
+  }
+
+  if (values.help) {
+    process.stdout.write(`${command.usage}\n\n${command.summary}\n`);
+    return 0;
+  }
+
+  return command.run(values);
+}
+
+if (import.meta.main) {
+  process.exitCode = await runCli(process.argv.slice(2));
+}

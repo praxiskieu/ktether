@@ -35,16 +35,28 @@ npm ci
 npm run check
 ```
 
-`npm run check` runs lint, the workspace build, type checking, and Vitest. After the workspace builds exist, run the stages individually with `npm run lint`, `npm run build`, `npm run typecheck`, and `npm test`. Type checking covers all four workspaces and the test suite. Vitest separately verifies that the intentionally invalid TypeScript fixture fails. Use `npm run build --workspace @quiz/core` to compile core by itself. Browser E2E, demo, authoring, and server commands remain planned.
+`npm run check` runs lint, the workspace build, type checking, and Vitest. After the workspace builds exist, run the stages individually with `npm run lint`, `npm run build`, `npm run typecheck`, and `npm test`. Type checking covers all four workspaces and the test suite. Vitest separately verifies that the intentionally invalid TypeScript fixture fails. Use `npm run build --workspace @quiz/core` to compile core by itself. Browser E2E, demo, and server commands remain planned.
+
+## Validate a quiz file
+
+After building the workspaces, use the root scripts to see available commands or validate a draft.
+
+```bash
+npm run --silent quiz -- --help
+fixture_dir=$(node examples/retry-runbook/create-fixtures.mjs)
+npm run --silent validate -- --stage draft --input "$fixture_dir/drafts/retry.draft.json"
+```
+
+The validator accepts `draft` and `reviewed` stages. Reviewed validation checks recorded evidence versions and existing approvals using the JSON document. See the [CLI command contract](docs/MVP_DELIVERY_PLAN.md#command-contract) for exit codes and planned authoring commands.
 
 ## Develop with Codex
 
 From a Codex session opened at the repository root, use the [quiz-mvp-dev skill](.agents/skills/quiz-mvp-dev/SKILL.md) directly or ask Codex to delegate a scoped task to the [quiz_mvp_dev agent](.codex/agents/quiz_mvp_dev.toml).
 
 ```text
-Use $quiz-mvp-dev to implement MVP-013 and verify its definition of done.
+Use $quiz-mvp-dev to implement MVP-014 and verify its definition of done.
 ```
 
 ```text
-Delegate MVP-013 to quiz_mvp_dev and report its changes and check results.
+Delegate MVP-014 to quiz_mvp_dev and report its changes and check results.
 ```

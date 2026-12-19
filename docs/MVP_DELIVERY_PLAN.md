@@ -25,17 +25,29 @@ Node.js 26 is listed as LTS in the [official release table](https://nodejs.org/e
 
 ## Command contract
 
-These are the target acceptance commands. The [developer checks](../README.md#run-the-developer-checks) support `npm ci` and `npm run check`. The shared check runs lint, build, type checking, and Vitest. The remaining commands are planned. Root npm scripts dispatch to workspaces, and flags after `--` pass to the command. Publish the application quickstart after the clean-checkout acceptance run passes.
+The [developer checks](../README.md#run-the-developer-checks) support `npm ci` and `npm run check`. After building the workspaces, these root CLI scripts forward arguments following `--` to the dispatcher.
 
 ```bash
-npm ci
-npm run check
+npm run quiz -- --help
+npm run validate -- --stage draft --input ./drafts/quiz.json
+npm run validate -- --stage reviewed --input ./drafts/quiz.json
+```
+
+Validation reads the requested UTF-8 JSON file. Draft validation checks the schema and content relationships while allowing unresolved evidence. Reviewed validation also verifies stored approval digests against the recorded evidence. Source-aware validation is tracked in MVP-022.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | Command succeeded or displayed help. |
+| `1` | The operation or validation failed. |
+| `2` | The command or its arguments were invalid. |
+
+The remaining target commands are planned.
+
+```bash
 npm run test:e2e
 npm run demo
 npm run collect -- --config ./quiz.config.json
-npm run validate -- --stage draft --input ./drafts/quiz.json
 npm run review -- --input ./drafts/quiz.json --question q-1 --reviewer "Reviewer" --decision approved
-npm run validate -- --stage reviewed --input ./drafts/quiz.json
 npm run export -- --input ./drafts/quiz.json --out ./published
 npm run check-sources -- --input ./published/quiz-1.json
 npm start -- --published ./published --port 4317
@@ -61,7 +73,7 @@ npm run restore -- --snapshot /approved-backup/quiz/snapshot-id --destination ./
 
 The collector uses loaded `sourceRoots` for manifest `sourceSet.roots` after checking and canonicalizing each root. Each loaded selection retains its `rootId` and normalized relative `path`, and exposes an `absolutePath` for manifest `sourceSet.selectedPaths`. Resolved collection settings become `sourceSet.collectionConfig`. The collector assigns each file record its root ID and root-relative path, then records fingerprints and Git metadata from the actual filesystem. Topic and requested count supply the generation inputs. See the [content model](CONTENT_MODEL.md) and [synthetic example](../examples/retry-runbook/README.md).
 
-`--stage draft` reports structural failures while permitting unresolved evidence to remain a draft. `--stage reviewed` applies source-aware checks to approved questions. Export filters draft/rejected records and validates the complete resulting package. Server loading applies package-only checks. Commands return 0 on success, 1 on validation or operation failure, and 2 on invalid arguments; `check-sources` returns 1 when evidence changed or disappeared and prints affected IDs. No-content export is a failure. Ctrl+C gracefully stops the foreground server; there is no background daemon in v0.1.
+Export filters draft/rejected records and validates the complete resulting package. Server loading applies package-only checks. The planned `check-sources` command returns 1 when evidence changed or disappeared and prints affected IDs. No-content export is a failure. Ctrl+C gracefully stops the foreground server; there is no background daemon in v0.1.
 
 ## Backup and restore contract
 

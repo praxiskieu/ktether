@@ -35,7 +35,7 @@ MVP-061–MVP-064 are small UI tasks added after the reference was approved. Exi
 | M5 — Pilot | MVP-048–MVP-052 | Three teams complete the measured pilot; blocking failures are fixed and retried. |
 | M6 — Release and adoption | MVP-053–MVP-060 | Public v0.1 has license, contribution/reporting paths, release evidence, and a feedback loop. |
 
-Continue with **MVP-013** after project configuration loading. The first integrated demonstration is **MVP-041**, after authoring and learner dependencies pass.
+Continue with **MVP-014** after CLI dispatch. The first integrated demonstration is **MVP-041**, after authoring and learner dependencies pass.
 
 ## M1 — Content core
 
@@ -188,14 +188,14 @@ Continue with **MVP-013** after project configuration loading. The first integra
 <a id="mvp-013"></a>
 ### MVP-013 — Implement CLI dispatch and exit codes
 
-- [ ] **Status:** To do.
+- [x] **Status:** Complete.
 - **Owner:** Developer
 - **Description:** Add root npm script forwarding and shared argument handling as commands become available.
 - **DoD:** Unknown commands or flags return 2; operation/validation failures return 1; success returns 0; help lists implemented commands only; command errors use the safe formatter.
 - **Example:** npm run validate -- --stage unsupported returns 2.
 - **Dependencies:** [MVP-001](#mvp-001), [MVP-011](#mvp-011)
 - **References:** [Delivery plan](MVP_DELIVERY_PLAN.md)
-- **Completion evidence:** Pending.
+- **Completion evidence:** A clean install and `npm run check` passed on Linux x64 with all 139 Vitest tests. Subprocess tests covered help, npm argument forwarding, exit codes 0/1/2, reviewed approval failures, and safe diagnostics for bad arguments, unreadable input, and malformed JSON.
 
 <a id="mvp-014"></a>
 ### MVP-014 — Enforce source path containment

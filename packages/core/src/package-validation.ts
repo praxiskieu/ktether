@@ -21,7 +21,7 @@ export type PackageValidationIssue = ValidationIssue;
 
 export type PackageValidationResult<T> = ValidationResult<T>;
 
-type PackageStage = Exclude<ValidationStage, "config">;
+type PackageStage = Exclude<ValidationStage, "cli" | "config">;
 
 const ajv = new Ajv2020({ strict: true, allErrors: true, ownProperties: true });
 formats.default(ajv, ["date-time"]);

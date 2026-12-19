@@ -1,4 +1,4 @@
-export type ValidationStage = "config" | "draft" | "reviewed" | "published";
+export type ValidationStage = "cli" | "config" | "draft" | "reviewed" | "published";
 
 export type ValidationRecord =
   | "project" | "sourceSet" | "sourceRoot" | "sourceFile" | "topic" | "generationRun"
@@ -29,7 +29,7 @@ interface ApprovalIntegrityIssue {
 
 export type ValidationIssue =
   | { code: "invalid_json"; line?: number; column?: number }
-  | { code: "config_unreadable" }
+  | { code: "config_unreadable" | "input_unreadable" | "invalid_arguments" }
   | SchemaIssue
   | ContentRelationshipIssue
   | ApprovalIntegrityIssue;
@@ -43,6 +43,8 @@ export interface ValidationFailure {
 const messages: Record<ValidationIssue["code"], string> = {
   invalid_json: "Fix the JSON syntax and try again.",
   config_unreadable: "Check that the configuration is a readable UTF-8 file.",
+  input_unreadable: "Check that --input points to a readable UTF-8 JSON file.",
+  invalid_arguments: "Use the command and options shown in the usage text.",
   schema_invalid: "Check the field against the quiz schema.",
   duplicate_id: "Use a unique ID within this record or list.",
   unknown_id: "Update the reference to an ID that exists in the package.",

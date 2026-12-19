@@ -1,0 +1,119 @@
+import { spawn } from "node:child_process";
+import { mkdtemp, open, readFile, realpath, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { afterAll, beforeAll, expect, test } from "vitest";
+import { draftQuiz } from "./fixtures/draft-quiz.js";
+import { reviewedQuiz } from "./fixtures/reviewed-quiz.js";
+
+const cli = fileURLToPath(new URL("../packages/cli/dist/cli.js", import.meta.url));
+const marker = "DUMMY-SECRET-CLI";
+let directory: string;
+
+beforeAll(async () => {
+  directory = await mkdtemp(join(await realpath(tmpdir()), "quiz-cli-test-"));
+  await writeFile(join(directory, "draft.json"), JSON.stringify(draftQuiz));
+  await writeFile(join(directory, "reviewed.json"), JSON.stringify(reviewedQuiz));
+  await writeFile(join(directory, "malformed.json"), `{"prompt": ${marker}}`);
+  await writeFile(join(directory, "bad-utf8.json"), Uint8Array.of(0x80));
+});
+
+afterAll(async () => {
+  if (directory) await rm(directory, { recursive: true, force: true });
+});
+
+async function run(program: string, args: string[], cwd?: string) {
+  const capture = await mkdtemp(join(directory, "capture-"));
+  const stdoutPath = join(capture, "stdout");
+  const stderrPath = join(capture, "stderr");
+  const stdout = await open(stdoutPath, "w");
+  const stderr = await open(stderrPath, "w");
+
+  try {
+    const code = await new Promise<number | null>((resolve, reject) => {
+      const child = spawn(program, args, { cwd, stdio: ["ignore", stdout.fd, stderr.fd] });
+      child.once("error", reject);
+      child.once("close", resolve);
+    });
+    return { code, stdout: await readFile(stdoutPath, "utf8"), stderr: await readFile(stderrPath, "utf8") };
+  } finally {
+    await Promise.all([stdout.close(), stderr.close()]);
+  }
+}
+
+function runCli(...args: string[]) {
+  return run(process.execPath, [cli, ...args], directory);
+}
+
+test("the root quiz script forwards --help and lists only the implemented command", async () => {
+  const result = await run("npm", ["run", "--silent", "quiz", "--", "--help"]);
+  expect(result).toMatchObject({ code: 0, stderr: "" });
+  expect(result.stdout).toContain("  validate  ");
+  expect(result.stdout).not.toMatch(/^  (collect|review|export|demo|check-sources|backup|restore)\b/m);
+});
+
+test("shows validation-specific help without requiring an input", async () => {
+  const result = await runCli("validate", "-h");
+  expect(result).toMatchObject({ code: 0, stderr: "" });
+  expect(result.stdout).toContain("--stage <draft|reviewed> --input <file>");
+});
+
+test("forwards validation options through the root npm script", async () => {
+  const result = await run("npm", ["run", "--silent", "validate", "--", "--stage", "draft", "--input",
+    join(directory, "draft.json")]);
+  expect(result).toEqual({ code: 0, stdout: "[draft] Validation passed.\n", stderr: "" });
+});
+
+test("preserves exit 2 through the root validate script for an unsupported stage", async () => {
+  const result = await run("npm", ["run", "--silent", "validate", "--", "--stage", "unsupported"]);
+  expect(result).toMatchObject({ code: 2, stdout: "" });
+  expect(result.stderr).toContain("[cli] invalid_arguments");
+});
+
+test("returns exit 0 for a reviewed document containing only draft questions", async () => {
+  const result = await runCli("validate", "--stage", "reviewed", "--input", "draft.json");
+  expect(result).toEqual({ code: 0, stdout: "[reviewed] Validation passed.\n", stderr: "" });
+});
+
+test("accepts named options with equals signs and resolves input from the caller directory", async () => {
+  const result = await runCli("validate", "--stage=draft", "--input=draft.json");
+  expect(result).toEqual({ code: 0, stdout: "[draft] Validation passed.\n", stderr: "" });
+});
+
+test.each([
+  [marker],
+  ["collect", "--config", "quiz.config.json"],
+  ["validate", "--stage", "unsupported", "--input", "draft.json"],
+  ["validate", "--stage", "draft", "--input", "draft.json", `--${marker}`],
+  ["validate", "--stage", "draft"],
+  ["validate", "--stage", "draft", "--input"],
+  ["validate", "--stage", "draft", "--input", ""],
+  ["validate", "--stage", "draft", "--stage", "reviewed", "--input", "draft.json"],
+  ["validate", "--stage", "draft", "--input", "draft.json", "extra"],
+])("returns exit 2 for invalid arguments: %j", async (...args) => {
+  const result = await runCli(...args);
+  expect(result).toMatchObject({ code: 2, stdout: "" });
+  expect(result.stderr).toContain("[cli] invalid_arguments");
+  expect(result.stderr).not.toContain(marker);
+});
+
+test.each(["missing.json", "bad-utf8.json"])("returns exit 1 for unreadable input %s", async (input) => {
+  const result = await runCli("validate", "--stage", "draft", "--input", input);
+  expect(result).toMatchObject({ code: 1, stdout: "" });
+  expect(result.stderr).toContain("[draft] input_unreadable");
+  expect(result.stderr).not.toContain(directory);
+});
+
+test("returns exit 1 for malformed JSON without echoing its text", async () => {
+  const result = await runCli("validate", "--stage", "draft", "--input", "malformed.json");
+  expect(result).toMatchObject({ code: 1, stdout: "" });
+  expect(result.stderr).toContain("[draft] invalid_json");
+  expect(result.stderr).not.toContain(marker);
+});
+
+test("returns exit 1 when a reviewed question has a mismatched approval digest", async () => {
+  const result = await runCli("validate", "--stage", "reviewed", "--input", "reviewed.json");
+  expect(result).toMatchObject({ code: 1, stdout: "" });
+  expect(result.stderr).toContain("[reviewed] approval_content_changed (question q-1");
+});
