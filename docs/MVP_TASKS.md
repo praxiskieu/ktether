@@ -490,14 +490,14 @@ Continue with **MVP-019** after provider-independent authoring instructions. The
 <a id="mvp-038"></a>
 ### MVP-038 — Show scores and evidence after submission
 
-- [ ] **Status:** To do.
+- [x] **Status:** Complete.
 - **Owner:** Developer
 - **Description:** Build the simple Quiz results page using shared core scoring and expandable answer explanations.
 - **DoD:** Show correct-count/total, recorded quiz context, and “Practice result · This attempt is not saved”; each question has a text Correct/Incorrect label; incorrect details start open and correct details can expand; selected/correct choices, explanation, and actual recorded path/location/version are available; evidence freshness is explicitly unchecked; no file-read link, answer upload, or persistent history is added; the result uses the attempt’s loaded package.
 - **Example:** Selected [a] against correct [a,c] shows Incorrect, both answer sets, the explanation, and the recorded source location; no source body is fetched.
 - **Dependencies:** [MVP-010](#mvp-010), [MVP-037](#mvp-037), [MVP-033](#mvp-033)
 - **References:** [UI design guide](../assets/ui-reference/README.md), [Results screen](../assets/ui-reference/03-results.svg), [API contract](API_AND_DATA_CONTRACTS.md), [Test plan](TEST_PLAN.md)
-- **Completion evidence:** Pending.
+- **Completion evidence:** `npm run check` passed all 247 tests. Chromium against the production server verified a correct score and incorrect outcomes for partial and blank answers, the default disclosure states and keyboard expansion, and the selected answers, correct answers, explanations, and recorded evidence. The result used the loaded version after the published package was replaced and the original sources were removed. The 390 px view stayed within the viewport, and the browser made no source requests, answer uploads, or history writes.
 
 <a id="mvp-039"></a>
 ### MVP-039 — Verify keyboard and safe-text rendering

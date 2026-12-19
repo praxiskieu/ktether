@@ -1,14 +1,9 @@
 import { isCorrectAnswer, type PublishedQuizPackage } from "@quiz/core";
 import { useEffect, useId, useRef, useState } from "react";
+import { QuizResults, type SubmittedAnswer } from "./quiz-results.js";
 
 interface QuizAttemptProps {
   quiz: PublishedQuizPackage;
-}
-
-interface SubmittedAnswer {
-  readonly questionId: string;
-  readonly selectedChoiceIds: readonly string[];
-  readonly correct: boolean;
 }
 
 export function QuizAttempt({ quiz }: QuizAttemptProps) {
@@ -19,7 +14,6 @@ export function QuizAttempt({ quiz }: QuizAttemptProps) {
   const submissionDialog = useRef<HTMLDialogElement>(null);
   const keepAnswering = useRef<HTMLButtonElement>(null);
   const submitButton = useRef<HTMLButtonElement>(null);
-  const resultHeading = useRef<HTMLHeadingElement>(null);
   const hasNavigated = useRef(false);
   const groupId = useId();
   const progressId = `${groupId}-progress`;
@@ -36,19 +30,7 @@ export function QuizAttempt({ quiz }: QuizAttemptProps) {
     if (hasNavigated.current) questionPanel.current?.focus();
   }, [position]);
 
-  useEffect(() => {
-    if (result) resultHeading.current?.focus();
-  }, [result]);
-
-  if (result) {
-    return (
-      <>
-        <h1 ref={resultHeading} tabIndex={-1}>Quiz submitted</h1>
-        <p>{title}</p>
-        <p>{result.filter(({ selectedChoiceIds }) => selectedChoiceIds.length > 0).length} of {total} answered.</p>
-      </>
-    );
-  }
+  if (result) return <QuizResults quiz={quiz} answers={result} />;
 
   if (!question) return <p role="alert">Could not open this question.</p>;
 

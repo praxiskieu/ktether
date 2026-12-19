@@ -40,9 +40,10 @@ The source repository is already available locally through the team's normal Git
 7. Run `npm run build` and then `npm start -- --published ./published --port 4317`. Open `http://127.0.0.1:4317` in a browser. Press Ctrl+C to stop the server.
 8. On **Practice quizzes**, confirm the expected title, context, learning goal, and approved question count. Select **Start quiz** and verify the first question matches the order in the approved package. Confirm that single-answer options replace each other and multiple-answer checkboxes toggle independently. If the quiz has several questions, navigate away and back to confirm that the selections are preserved.
 9. Leave one question unanswered and select **Submit quiz** on the last question. Confirm the warning, then choose **Keep answering** or press Escape to check that selections and focus are preserved. Open the dialog again and confirm that submission locks the attempt.
-10. For JSON verification, open `http://127.0.0.1:4317/api/v1/quizzes` to check the catalogue, then append the quiz ID to check its approved package. Use the configured port if it differs from 4317.
+10. Check the score on **Quiz results**. Expand a correct question and verify that an incorrect question starts expanded. Compare the shown choices, explanation, source path, location, and recorded version with the approved package.
+11. For JSON verification, open `http://127.0.0.1:4317/api/v1/quizzes` to check the catalogue, then append the quiz ID to check its approved package. Use the configured port if it differs from 4317.
 
-Check the server terminal for published-package diagnostics. Submission runs in the browser and stores the result in memory. The detailed score and evidence view is planned. There is no account, remote deployment, server-side attempt store, or database in the MVP.
+Check the server terminal for published-package diagnostics. Submission runs in the browser and stores the result in memory. Evidence shows the version recorded during review, with freshness unchecked. There is no account, remote deployment, server-side attempt store, or database in the MVP.
 
 ## Loading an updated content package
 
