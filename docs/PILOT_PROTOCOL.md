@@ -4,7 +4,7 @@ Use this protocol after the [installation walkthrough](DEPLOYMENT_RUNBOOK.md#exe
 
 ## Before the trial
 
-- Confirm three engineering teams. Each team names a creator, a different engineering reviewer, and two learners. A creator may also be one of the learners. Schedule both sessions on the creator's workstation. If three teams cannot accept the same-machine handoff, record the reason and reassess the portable learner bundle before a broader launch. [Pilot handoff decision](MVP_REVIEW_DECISIONS.md#resolved-implementation-and-pilot-decisions)
+- Confirm three engineering teams. Each team names a creator, a different engineering reviewer, and two learners. A creator may also be one of the learners. Schedule both sessions on the creator's workstation. Use the [team confirmation handoff](PILOT_TEAM_CONFIRMATION.md) to record acceptances and handle any recruitment shortfall.
 - Confirm permitted local sources, the team's drafting method, an approved backup destination, and permission for both learners to see the approved quiz and its references. For AI-assisted drafting, confirm that the selected sources are permitted for the tool and model and that the restricted setup has been verified on the intended environment. Manual drafting is available. [Security policy](../SECURITY.md)
 - Use team and learner codes in the results. Keep scheduling, permission records, and identities in the team's existing private records. Keep private paths, source bodies, quiz and answer text, credentials, and raw prompts or logs out of the measurement file. Record observable behavior and diagnostic codes. Any public report uses reviewed, anonymized aggregates. [Data handling](SECURITY_AND_DATA_HANDLING.md#keeping-and-removing-local-data)
 

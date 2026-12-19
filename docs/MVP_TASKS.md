@@ -674,14 +674,14 @@ Continue with **MVP-019** after provider-independent authoring instructions. The
 <a id="mvp-049"></a>
 ### MVP-049 — Confirm three pilot teams and reviewers
 
-- [ ] **Status:** To do.
+- [ ] **Status:** Confirmation handoff prepared. Readiness and team commitments pending.
 - **Owner:** Pilot coordinator
 - **Description:** Arrange the agreed same-machine trial and permitted source sets.
 - **DoD:** Three teams explicitly accept the handoff; each has a creator, different reviewer, and two learners; source/model permission and backup destination are recorded privately; failure to recruit triggers the documented scope reassessment.
 - **Example:** Team A schedules two learners on the creator’s local workstation.
 - **Dependencies:** [MVP-048](#mvp-048)
 - **References:** [Review decisions](MVP_REVIEW_DECISIONS.md), [Security policy](../SECURITY.md)
-- **Completion evidence:** Pending.
+- **Completion evidence:** The [team confirmation handoff](PILOT_TEAM_CONFIRMATION.md) provides a draft invitation, acceptance and role checks, and a decision for a recruitment shortfall. The [blank private results template](PILOT_RESULTS_TEMPLATE.md#team-confirmation-and-scheduling) records both session slots, approval statuses, and private evidence references for each team. Local links and the three blank team rows were verified, and `npm run check` passed all 274 tests. The private commitment record has not been verified. The synthetic acceptance flow remains a prerequisite for the live pilot.
 
 <a id="mvp-050"></a>
 ### MVP-050 — Prepare each team’s ten-question quiz

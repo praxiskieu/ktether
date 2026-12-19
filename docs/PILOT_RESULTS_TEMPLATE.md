@@ -19,6 +19,20 @@ Copy this blank template into an approved private local location before recordin
 
 Use permission and destination statuses here. Keep the underlying records in the team's approved location.
 
+## Team confirmation and scheduling
+
+Use the [team confirmation handoff](PILOT_TEAM_CONFIRMATION.md#verify-each-teams-commitment) before marking a team confirmed. Keep names, contact details, source paths, and the backup location in the underlying private records. Use private record references and team or learner codes here.
+
+| Team | Explicit acceptance date or response status | Reviewer commitment recorded | Learner session 1 and time zone | Learner session 2 and time zone | Private record reference | Coordinator outcome or blocker |
+| --- | --- | --- | --- | --- | --- | --- |
+| A | | | | | | |
+| B | | | | | | |
+| C | | | | | | |
+
+| Response date agreed before outreach | Confirmed team count | Shortfall and reasons | Scope reassessment decision and owner |
+| --- | --- | --- | --- |
+| | | | |
+
 ## Authoring and review
 
 | Team | Install min | Install outcome | Generation min | Generation outcome | Review min | Accepted at export | Rejected | Still draft | Both types exported | Authoring and review complete | Review min per accepted question |
