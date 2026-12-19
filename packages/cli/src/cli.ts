@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import { parseArgs, type ParseArgsOptionsConfig } from "node:util";
 import { formatValidationErrors, validationFailure, type ValidationFailure } from "@quiz/core";
 import { validatePackageJson } from "@quiz/core/package-validation";
+import { validateAuthoringEvidence } from "./authoring-validation.js";
 import { loadProjectConfig } from "./project-config.js";
 import { collectSourceManifest } from "./source-manifest.js";
 import { stageSourceInputs } from "./source-staging.js";
@@ -16,7 +17,7 @@ interface Command {
   run: (values: OptionValues) => Promise<ExitCode>;
 }
 
-const validationUsage = "Usage: npm run validate -- --stage <draft|reviewed> --input <file>";
+const validationUsage = "Usage: npm run validate -- --stage <draft|reviewed> --input <file> [--config <file>]";
 const collectUsage = "Usage: npm run collect -- [--config <file>]";
 const stageUsage = "Usage: npm run stage -- [--config <file>]";
 const commands = new Map<string, Command>([
@@ -34,8 +35,8 @@ const commands = new Map<string, Command>([
   }],
   ["validate", {
     usage: validationUsage,
-    summary: "Validate a draft or reviewed quiz using recorded package data.",
-    options: { stage: { type: "string" }, input: { type: "string" } },
+    summary: "Validate a draft or reviewed quiz against its recorded and current evidence.",
+    options: { stage: { type: "string" }, input: { type: "string" }, config: { type: "string" } },
     run: validate,
   }],
 ]);
@@ -98,8 +99,9 @@ async function stage({ config }: OptionValues): Promise<ExitCode> {
   return 0;
 }
 
-async function validate({ stage, input }: OptionValues): Promise<ExitCode> {
-  if ((stage !== "draft" && stage !== "reviewed") || typeof input !== "string" || !input.trim()) {
+async function validate({ stage, input, config }: OptionValues): Promise<ExitCode> {
+  if ((stage !== "draft" && stage !== "reviewed") || typeof input !== "string" || !input.trim()
+    || (config !== undefined && (typeof config !== "string" || !config.trim()))) {
     return argumentFailure(validationUsage);
   }
 
@@ -114,6 +116,21 @@ async function validate({ stage, input }: OptionValues): Promise<ExitCode> {
   const result = validatePackageJson(text, stage);
   if (!result.ok) {
     reportFailure(result);
+    return 1;
+  }
+
+  if (stage === "draft") {
+    const unresolved = result.value.questions.filter(({ evidenceGap }) => evidenceGap !== undefined);
+    if (unresolved.length > 0) {
+      const issues = unresolved.map(({ id }) => ({
+        code: "evidence_unresolved", record: "question", id, field: "evidenceGap",
+      } as const));
+      reportFailure(validationFailure("draft", issues));
+    }
+  }
+  const evidence = await validateAuthoringEvidence(result.value, stage, config);
+  if (!evidence.ok) {
+    reportFailure(evidence);
     return 1;
   }
 

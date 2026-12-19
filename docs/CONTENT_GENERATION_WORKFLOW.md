@@ -66,10 +66,10 @@ Use the [v1 authoring instructions](../instructions/authoring-v1.md) and the [dr
 From the repository root, validate your draft using its actual path.
 
 ```bash
-npm run --silent validate -- --stage draft --input ./drafts/run-id/quiz.draft.json
+npm run --silent validate -- --stage draft --input ./drafts/run-id/quiz.draft.json --config ./quiz.config.json
 ```
 
-Replace the example path with the path to your draft. The command checks JSON structure, ID relationships, choice rules, and recorded source versions. Check that references point to usable locations in the staged files and that the cited evidence supports the answers before asking for engineering review. Keep uncertain questions unresolved.
+Replace the example path with the path to your draft. Use the same configuration and manifest used for collection. The command checks JSON structure, ID relationships, choice rules, current source fingerprints, and cited locations. Evidence gaps are reported by question ID so they can stay unresolved while you fix other validation issues. Check that the cited evidence supports the answers before asking for engineering review.
 
 ### 5. Get engineering approval
 

@@ -1,7 +1,11 @@
 import { createHash } from "node:crypto";
-import { lstat, mkdtemp, realpath, rename, rm, writeFile } from "node:fs/promises";
+import { constants } from "node:fs";
+import { lstat, mkdtemp, open, realpath, rename, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { validationFailure, type SourceFile, type SourceSet, type ValidationResult } from "@quiz/core";
+import { Ajv2020 } from "ajv/dist/2020.js";
+import formats from "ajv-formats";
+import draftSchema from "@quiz/core/schemas/draft.schema.json" with { type: "json" };
+import { parseValidationJson, validationFailure, type SourceFile, type SourceSet, type ValidationResult, type ValidationStage } from "@quiz/core";
 import { resolveWorkspaceDirectory } from "./project-workspace.js";
 import type { ProjectConfig } from "./project-config.js";
 import { createSourceOriginLookup, hasErrorCode } from "./source-git.js";
@@ -23,6 +27,53 @@ export const sourceManifestName = "source-manifest.json";
 
 export function fingerprintSourceBytes(bytes: Buffer): string {
   return `sha256:${createHash("sha256").update(bytes).digest("hex")}`;
+}
+
+const ajv = new Ajv2020({ strict: true, ownProperties: true });
+formats.default(ajv, ["date-time"]);
+ajv.addSchema(draftSchema);
+const draftDefs = `${draftSchema.$id}#/$defs`;
+const validateManifest = ajv.compile<SourceManifest>({
+  type: "object",
+  required: ["sourceSet", "sourceFiles"],
+  properties: {
+    sourceSet: { $ref: `${draftDefs}/sourceSet` },
+    sourceFiles: { type: "array", items: { $ref: `${draftDefs}/sourceFile` } },
+  },
+});
+
+export async function readSourceManifest(config: ProjectConfig, stage: ValidationStage): Promise<ValidationResult<SourceManifest>> {
+  let text: string;
+  try {
+    const inputs = await resolveWorkspaceDirectory(config, "inputs", false);
+    const { O_RDONLY, O_NOFOLLOW, O_NONBLOCK } = constants;
+    if (!O_NOFOLLOW || !O_NONBLOCK) throw new Error("Unsupported manifest open.");
+    const handle = await open(join(inputs, sourceManifestName), O_RDONLY | O_NOFOLLOW | O_NONBLOCK);
+    try {
+      if (!(await handle.stat()).isFile()) throw new Error("Manifest must be a regular file.");
+      text = new TextDecoder("utf-8", { fatal: true }).decode(await handle.readFile());
+    } finally {
+      await handle.close();
+    }
+  } catch {
+    return validationFailure(stage, [{ code: "source_manifest_unreadable" }]);
+  }
+
+  const parsed = parseValidationJson(text, stage);
+  if (!parsed.ok) return parsed;
+  if (!validateManifest(parsed.value)) {
+    return validationFailure(stage, [{ code: "source_manifest_invalid" }]);
+  }
+  const { sourceSet, sourceFiles } = parsed.value;
+  const rootIds = new Set(sourceSet.roots.map(({ id }) => id));
+  const ids = new Set(sourceFiles.map(({ id }) => id));
+  const paths = new Set(sourceFiles.map(({ rootId, path }) => JSON.stringify([rootId, path])));
+  if (rootIds.size !== sourceSet.roots.length || ids.size !== sourceFiles.length
+    || paths.size !== sourceFiles.length
+    || sourceFiles.some(({ sourceSetId, rootId }) => sourceSetId !== sourceSet.id || !rootIds.has(rootId))) {
+    return validationFailure(stage, [{ code: "source_manifest_invalid" }]);
+  }
+  return { ok: true, value: parsed.value };
 }
 
 async function writeManifest(config: ProjectConfig, manifest: SourceManifest): Promise<string> {

@@ -102,6 +102,8 @@ async function openCheckedFile(root: RootState, absolute: string, selected: BigI
 }
 
 interface SourceSelectionPolicy {
+  filesOnly?: boolean;
+  expectedRootPaths?: ReadonlyMap<string, string>;
   checkPath(absolute: string, directory: boolean): Promise<void>;
   acceptFile(rootId: string, path: string, openFile: () => Promise<FileHandle>): Promise<void>;
 }
@@ -122,6 +124,7 @@ async function walk(
   let stats: BigIntStats;
   try {
     stats = await inspect(root, absolute);
+    if (policy?.filesOnly && !stats.isFile()) throw new SourcePathError("source_not_regular");
     await policy?.checkPath(absolute, stats.isDirectory());
     if (previous === null) return;
     if (stats.isFile()) {
@@ -178,6 +181,9 @@ export async function walkSourceSelection(
     }
     try {
       const state = await resolveRoot(configured);
+      if (policy?.expectedRootPaths && policy.expectedRootPaths.get(configured.id) !== state.root.path) {
+        throw new SourcePathError("source_path_changed");
+      }
       roots.set(state.root.id, state);
       result.roots.push({ ...state.root });
     } catch (error) {

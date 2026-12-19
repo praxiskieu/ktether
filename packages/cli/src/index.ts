@@ -10,3 +10,4 @@ export { stageSourceInputs } from "./source-staging.js";
 export type { StagedSourceReference, StagedSourceRun } from "./source-staging.js";
 export { createEvidenceLocationResolver } from "./evidence-location.js";
 export type { EvidenceLineRange, EvidenceLocationResult } from "./evidence-location.js";
+export { validateAuthoringEvidence } from "./authoring-validation.js";

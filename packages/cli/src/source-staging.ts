@@ -1,16 +1,12 @@
 import { randomUUID } from "node:crypto";
-import { constants } from "node:fs";
-import { mkdir, mkdtemp, open, rename, rm, rmdir, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, rename, rm, rmdir, writeFile } from "node:fs/promises";
 import { extname, join } from "node:path";
 import { isDeepStrictEqual } from "node:util";
-import { Ajv2020 } from "ajv/dist/2020.js";
-import formats from "ajv-formats";
-import { parseValidationJson, validationFailure, type ValidationResult } from "@quiz/core";
-import draftSchema from "@quiz/core/schemas/draft.schema.json" with { type: "json" };
+import { validationFailure, type ValidationResult } from "@quiz/core";
 import type { ProjectConfig } from "./project-config.js";
 import { ensureLocalDirectory, resolveWorkspaceDirectory } from "./project-workspace.js";
 import { collectSourceInputs, type CollectedSourceInputs } from "./source-inputs.js";
-import { fingerprintSourceBytes, sourceManifestName, type SourceManifest } from "./source-manifest.js";
+import { fingerprintSourceBytes, readSourceManifest, type SourceManifest } from "./source-manifest.js";
 
 export interface StagedSourceReference {
   sourceFileId: string;
@@ -30,50 +26,6 @@ interface VerifiedSource {
   reference: StagedSourceReference;
   originalPath: string;
   bytes: Buffer;
-}
-
-const ajv = new Ajv2020({ strict: true, ownProperties: true });
-formats.default(ajv, ["date-time"]);
-ajv.addSchema(draftSchema);
-const draftDefs = `${draftSchema.$id}#/$defs`;
-const validateManifest = ajv.compile<SourceManifest>({
-  type: "object",
-  required: ["sourceSet", "sourceFiles"],
-  properties: {
-    sourceSet: { $ref: `${draftDefs}/sourceSet` },
-    sourceFiles: { type: "array", items: { $ref: `${draftDefs}/sourceFile` } },
-  },
-});
-
-async function readManifest(inputs: string): Promise<ValidationResult<SourceManifest>> {
-  let text: string;
-  try {
-    const { O_RDONLY, O_NOFOLLOW, O_NONBLOCK } = constants;
-    if (!O_NOFOLLOW || !O_NONBLOCK) throw new Error("Unsupported manifest open.");
-    const handle = await open(join(inputs, sourceManifestName), O_RDONLY | O_NOFOLLOW | O_NONBLOCK);
-    try {
-      if (!(await handle.stat()).isFile()) throw new Error("Manifest must be a regular file.");
-      text = new TextDecoder("utf-8", { fatal: true }).decode(await handle.readFile());
-    } finally {
-      await handle.close();
-    }
-  } catch {
-    return validationFailure("stage", [{ code: "source_manifest_unreadable" }]);
-  }
-
-  const parsed = parseValidationJson(text, "stage");
-  if (!parsed.ok) return parsed;
-  if (!validateManifest(parsed.value)) {
-    return validationFailure("stage", [{ code: "source_manifest_invalid" }]);
-  }
-  const { sourceSet, sourceFiles } = parsed.value;
-  const ids = new Set(sourceFiles.map(({ id }) => id));
-  const paths = new Set(sourceFiles.map(({ rootId, path }) => JSON.stringify([rootId, path])));
-  if (ids.size !== sourceFiles.length || paths.size !== sourceFiles.length
-    || sourceFiles.some(({ sourceSetId }) => sourceSetId !== sourceSet.id)) {
-    return validationFailure("stage", [{ code: "source_manifest_invalid" }]);
-  }
-  return { ok: true, value: parsed.value };
 }
 
 function verifySources(
@@ -146,14 +98,7 @@ async function writeRun(config: ProjectConfig, inputs: string, verified: Verifie
 
 /** Stages verified buffers from the existing manifest for a single draft run. */
 export async function stageSourceInputs(config: ProjectConfig): Promise<ValidationResult<StagedSourceRun>> {
-  let inputs: string;
-  try {
-    inputs = await resolveWorkspaceDirectory(config, "inputs", false);
-  } catch {
-    return validationFailure("stage", [{ code: "source_manifest_unreadable" }]);
-  }
-
-  const manifest = await readManifest(inputs);
+  const manifest = await readSourceManifest(config, "stage");
   if (!manifest.ok) return manifest;
 
   const collected = await collectSourceInputs(config);
@@ -163,6 +108,7 @@ export async function stageSourceInputs(config: ProjectConfig): Promise<Validati
   if (!verified) return validationFailure("stage", [{ code: "stage_source_changed" }]);
 
   try {
+    const inputs = await resolveWorkspaceDirectory(config, "inputs", false);
     return { ok: true, value: await writeRun(config, inputs, verified) };
   } catch {
     return validationFailure("stage", [{ code: "stage_write_failed" }]);

@@ -77,7 +77,10 @@ async function readBoundedText(handle: FileHandle, buffer: Buffer): Promise<Buff
 }
 
 /** Collects exact, bounded text bytes from the validated selections. */
-export async function collectSourceInputs(config: ProjectConfig): Promise<ValidationResult<CollectedSourceInputs>> {
+export async function collectSourceInputs(
+  config: ProjectConfig,
+  { filesOnly = false, expectedRootPaths }: { filesOnly?: boolean; expectedRootPaths?: ReadonlyMap<string, string> } = {},
+): Promise<ValidationResult<CollectedSourceInputs>> {
   let workspaces: Set<string>;
   try {
     workspaces = await workspacePaths(config);
@@ -93,6 +96,8 @@ export async function collectSourceInputs(config: ProjectConfig): Promise<Valida
   let totalBytes = 0;
 
   const selection = await walkSourceSelection(config, {
+    filesOnly,
+    expectedRootPaths,
     async checkPath(absolute, directory) {
       if (isExcluded(absolute, workspaces)) throw new SourcePathError("source_excluded");
       const name = basename(absolute).toLowerCase();

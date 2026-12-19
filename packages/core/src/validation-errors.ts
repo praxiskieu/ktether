@@ -40,12 +40,15 @@ export interface EvidenceLocationIssue {
   code: "evidence_source_mismatch" | "evidence_source_changed" | "evidence_encoding_invalid"
     | "evidence_heading_unsupported" | "evidence_heading_missing" | "evidence_heading_ambiguous"
     | "evidence_line_range_invalid" | "evidence_location_conflict";
-  record: "sourceFile";
+  record: "sourceFile" | "question" | "engineeringProcess";
   id: string;
+  field?: "sourceRefs";
+  relatedId?: string;
 }
 
 export type ValidationIssue =
   | { code: "invalid_json"; line?: number; column?: number }
+  | { code: "evidence_unresolved"; record: "question"; id: string; field: "evidenceGap" }
   | { code: "config_unreadable" | "input_unreadable" | "invalid_arguments" | "source_workspace_unreadable" | "source_manifest_write_failed"
     | "source_manifest_unreadable" | "source_manifest_invalid" | "stage_source_changed" | "stage_write_failed" }
   | SourcePathIssue
@@ -85,6 +88,7 @@ const messages: Record<ValidationIssue["code"], string> = {
   source_total_limit: "Reduce the selection to 20 MiB or fewer.",
   source_workspace_unreadable: "Check access to the project and its quiz output directories.",
   evidence_source_mismatch: "Use the referenced source file and its recorded version.",
+  evidence_unresolved: "Resolve the evidence gap before approving this question.",
   evidence_source_changed: "Check the source bytes against the recorded fingerprint.",
   evidence_encoding_invalid: "Use a UTF-8 text source.",
   evidence_heading_unsupported: "Use a line range for this source format.",
@@ -148,7 +152,9 @@ export function formatValidationErrors({ stage, issues }: ValidationFailure): st
     if ("record" in issue && issue.record && issue.id !== undefined) {
       details.push(`${issue.record} ${safeIdentifier(issue.id)}`);
     }
-    if ("field" in issue && /^[A-Za-z][A-Za-z0-9.]{0,79}$/.test(issue.field)) details.push(issue.field);
+    if ("field" in issue && typeof issue.field === "string" && /^[A-Za-z][A-Za-z0-9.]{0,79}$/.test(issue.field)) {
+      details.push(issue.field);
+    }
     if (issue.code === "invalid_json" && issue.line !== undefined && issue.column !== undefined) {
       details.push(`line ${issue.line}, column ${issue.column}`);
     }

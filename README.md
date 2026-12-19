@@ -44,16 +44,16 @@ After building the workspaces, use the root scripts to see available commands or
 ```bash
 npm run --silent quiz -- --help
 fixture_dir=$(node examples/retry-runbook/create-fixtures.mjs)
+npm run --silent validate -- --stage draft --input "$fixture_dir/drafts/retry.draft.json" --config "$fixture_dir/quiz.config.json"
 npm run --silent collect -- --config "$fixture_dir/quiz.config.json"
 npm run --silent stage -- --config "$fixture_dir/quiz.config.json"
-npm run --silent validate -- --stage draft --input "$fixture_dir/drafts/retry.draft.json"
 ```
 
 Collection writes `source-manifest.json` under the configured inputs directory. Staging checks the current selection against that manifest, copies the matching bytes into a run-specific input directory, and creates a separate directory for drafts. See the [generation workflow](docs/CONTENT_GENERATION_WORKFLOW.md#3-create-a-draft) for the run layout.
 
 Follow the [v1 authoring instructions](instructions/authoring-v1.md) to write a draft by hand or with an external agent. Try the [manual walkthrough](examples/retry-runbook/README.md#edit-and-validate-a-draft-by-hand) with synthetic evidence.
 
-The validator accepts `draft` and `reviewed` stages. Reviewed validation checks recorded evidence versions and existing approvals using the JSON document. See the [CLI command contract](docs/MVP_DELIVERY_PLAN.md#command-contract) for exit codes and planned authoring commands.
+Draft validation checks cited evidence and reports unresolved questions. Reviewed validation checks recorded approvals and rereads the evidence for approved questions and their linked process. The draft fixture uses its prebuilt manifest, so validate it before running a fresh collection. See the [CLI command contract](docs/MVP_DELIVERY_PLAN.md#command-contract).
 
 ## Develop with Codex
 

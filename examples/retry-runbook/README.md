@@ -19,7 +19,7 @@ The command prints the path to a new temporary workspace. It copies only the two
 | `invalid/unsupported-version.json`, `invalid/draft-in-published.json` | Packages that fail the published schema. |
 | `invalid/dangling-choice.json`, `invalid/unknown-source.json` | Schema-valid packages with broken references for semantic validation tests. |
 
-The synthetic approval records use placeholder review digests for schema tests. The published sample is for structural validation until the reviewed-content digest and verification tasks are implemented.
+The synthetic approval records use placeholder review digests for schema tests. Reviewed validation rejects those placeholders.
 
 ## Edit and validate a draft by hand
 
@@ -34,7 +34,7 @@ cp "$fixture_dir/drafts/retry.draft.json" "$manual_draft"
 Open `$manual_draft` in a text editor and follow the [v1 authoring instructions](../../instructions/authoring-v1.md). Compare `q-3` with the `Retry limit` heading in the synthetic runbook and line 2 of the Git policy. Rewrite its `evidenceGap` to ask which source governs the retry limit. Keep both references, `correctChoiceIds: []`, `explanation: null`, and `review.status: "draft"`. Confirm `generationRun.instructionsVersion` is `"1"`. Keep the existing single-answer and multiple-answer questions.
 
 ```bash
-npm run --silent validate -- --stage draft --input "$manual_draft"
+npm run --silent validate -- --stage draft --input "$manual_draft" --config "$fixture_dir/quiz.config.json"
 ```
 
-Expect `[draft] Validation passed.` The draft still records the retry-limit conflict for human review.
+Expect `evidence_unresolved` warnings for the two questions with evidence gaps and `[draft] Validation passed.` Keep the supplied manifest for this walkthrough so its source IDs match the draft.

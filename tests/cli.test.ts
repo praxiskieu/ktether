@@ -1,20 +1,23 @@
 import { spawn } from "node:child_process";
-import { mkdtemp, open, readFile, realpath, rm, writeFile } from "node:fs/promises";
+import { appendFile, mkdtemp, open, readFile, realpath, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, expect, test } from "vitest";
 import { createRetryRunbookFixtures } from "../examples/retry-runbook/create-fixtures.mjs";
-import type { DraftQuizDocument } from "../packages/core/src/index.js";
+import type { DraftQuizDocument, ReviewedQuizDocument } from "../packages/core/src/index.js";
+import { computeReviewedContentDigest } from "../packages/core/src/review-digest.js";
 import { draftQuiz } from "./fixtures/draft-quiz.js";
 import { reviewedQuiz } from "./fixtures/reviewed-quiz.js";
 
 const cli = fileURLToPath(new URL("../packages/cli/dist/cli.js", import.meta.url));
 const marker = "DUMMY-SECRET-CLI";
 let directory: string;
+let retryFixture: string;
 
 beforeAll(async () => {
   directory = await mkdtemp(join(await realpath(tmpdir()), "quiz-cli-test-"));
+  retryFixture = await createRetryRunbookFixtures();
   await writeFile(join(directory, "draft.json"), JSON.stringify(draftQuiz));
   await writeFile(join(directory, "reviewed.json"), JSON.stringify(reviewedQuiz));
   await writeFile(join(directory, "malformed.json"), `{"prompt": ${marker}}`);
@@ -23,6 +26,7 @@ beforeAll(async () => {
 
 afterAll(async () => {
   if (directory) await rm(directory, { recursive: true, force: true });
+  if (retryFixture) await rm(retryFixture, { recursive: true, force: true });
 });
 
 async function run(program: string, args: string[], cwd?: string) {
@@ -65,7 +69,7 @@ test("shows validation-specific help without requiring an input", async () => {
 
 test("forwards validation options through the root npm script", async () => {
   const result = await run("npm", ["run", "--silent", "validate", "--", "--stage", "draft", "--input",
-    join(directory, "draft.json")]);
+    join(retryFixture, "drafts", "handoff.draft.json"), "--config", join(retryFixture, "quiz.config.json")]);
   expect(result).toEqual({ code: 0, stdout: "[draft] Validation passed.\n", stderr: "" });
 });
 
@@ -81,7 +85,7 @@ test("returns exit 0 for a reviewed document containing only draft questions", a
 });
 
 test("accepts named options with equals signs and resolves input from the caller directory", async () => {
-  const result = await runCli("validate", "--stage=draft", "--input=draft.json");
+  const result = await run(process.execPath, [cli, "validate", "--stage=draft", "--input=drafts/handoff.draft.json"], retryFixture);
   expect(result).toEqual({ code: 0, stdout: "[draft] Validation passed.\n", stderr: "" });
 });
 
@@ -95,6 +99,7 @@ test.each([
   ["validate", "--stage", "draft", "--input", ""],
   ["validate", "--stage", "draft", "--stage", "reviewed", "--input", "draft.json"],
   ["validate", "--stage", "draft", "--input", "draft.json", "extra"],
+  ["validate", "--stage", "draft", "--input", "draft.json", "--config", ""],
 ])("returns exit 2 for invalid arguments: %j", async (...args) => {
   const result = await runCli(...args);
   expect(result).toMatchObject({ code: 2, stdout: "" });
@@ -162,11 +167,124 @@ test("validates a manually edited retry draft with the v1 instructions and unres
     expect(conflict).toMatchObject({
       correctChoiceIds: [], explanation: null, review: { status: "draft" },
     });
-    conflict.evidenceGap = "Which source governs the retry limit, the runbook or the Git policy?";
+    conflict.evidenceGap = marker;
     await writeFile(input, JSON.stringify(draft));
 
-    const result = await runCli("validate", "--stage", "draft", "--input", input);
-    expect(result).toEqual({ code: 0, stdout: "[draft] Validation passed.\n", stderr: "" });
+    const result = await runCli("validate", "--stage", "draft", "--input", input,
+      "--config", join(fixture, "quiz.config.json"));
+    expect(result).toMatchObject({ code: 0, stdout: "[draft] Validation passed.\n" });
+    expect(result.stderr).toContain("[draft] evidence_unresolved (question q-3, evidenceGap)");
+    expect(result.stderr).toContain("[draft] evidence_unresolved (question q-4, evidenceGap)");
+    expect(result.stderr).not.toContain(marker);
+  } finally {
+    await rm(fixture, { recursive: true, force: true });
+  }
+});
+
+async function syntheticReviewed(fixture: string, prepare?: (document: ReviewedQuizDocument) => void) {
+  const input = join(fixture, "drafts", "retry.reviewed.json");
+  const document: ReviewedQuizDocument = JSON.parse(await readFile(input, "utf8"));
+  prepare?.(document);
+  // Replace placeholder digests only in this synthetic test fixture.
+  for (const question of document.questions) {
+    if (question.review.status === "approved") {
+      question.review.contentDigest = computeReviewedContentDigest(document, question.id);
+    }
+  }
+  const text = JSON.stringify(document);
+  await writeFile(input, text);
+  return { input, text };
+}
+
+test("validates fresh approved sources and leaves drafts, approvals, and the manifest unchanged", async () => {
+  const fixture = await createRetryRunbookFixtures();
+  try {
+    const { input, text } = await syntheticReviewed(fixture, (document) => {
+      document.questions.find(({ id }) => id === "q-3")!.sourceRefs[0]!.lineEnd = 999;
+    });
+    const manifest = join(fixture, "inputs", "source-manifest.json");
+    const before = await readFile(manifest);
+    const result = await runCli("validate", "--stage", "reviewed", "--input", input,
+      "--config", join(fixture, "quiz.config.json"));
+    expect(result).toEqual({ code: 0, stdout: "[reviewed] Validation passed.\n", stderr: "" });
+    expect(await readFile(input, "utf8")).toBe(text);
+    expect(await readFile(manifest)).toEqual(before);
+  } finally {
+    await rm(fixture, { recursive: true, force: true });
+  }
+});
+
+test("rejects changed evidence used only by the process linked to an approved question", async () => {
+  const fixture = await createRetryRunbookFixtures();
+  try {
+    const { input, text } = await syntheticReviewed(fixture, (document) => {
+      document.questions.find(({ id }) => id === "q-2")!.review = { status: "draft" };
+    });
+    await appendFile(join(fixture, "sources", "markdown", "retry-runbook.md"), `\n${marker}\n`);
+
+    const result = await runCli("validate", "--stage", "reviewed", "--input", input,
+      "--config", join(fixture, "quiz.config.json"));
+    expect(result).toMatchObject({ code: 1, stdout: "" });
+    expect(result.stderr).toContain("[reviewed] evidence_source_changed (engineeringProcess retry-process, sourceRefs, related ID retry-runbook)");
+    expect(result.stderr).not.toContain(marker);
+    expect(await readFile(input, "utf8")).toBe(text);
+  } finally {
+    await rm(fixture, { recursive: true, force: true });
+  }
+});
+
+test.each(["missing", "symlink"] as const)("rejects a %s approved source without exposing paths", async (scenario) => {
+  const fixture = await createRetryRunbookFixtures();
+  try {
+    const { input } = await syntheticReviewed(fixture);
+    const source = join(fixture, "sources", "git", "retry-policy.json");
+    await rm(source);
+    if (scenario === "symlink") await symlink(input, source);
+
+    const result = await runCli("validate", "--stage", "reviewed", "--input", input,
+      "--config", join(fixture, "quiz.config.json"));
+    expect(result).toMatchObject({ code: 1, stdout: "" });
+    expect(result.stderr).toContain(scenario === "missing" ? "[reviewed] source_unreadable" : "[reviewed] source_symlink");
+    expect(result.stderr).not.toContain(fixture);
+  } finally {
+    await rm(fixture, { recursive: true, force: true });
+  }
+});
+
+test("checks draft locations and rejects a package claiming a different source root", async () => {
+  const input = join(retryFixture, "drafts", "handoff.draft.json");
+  const draft: DraftQuizDocument = JSON.parse(await readFile(input, "utf8"));
+  const edited = join(directory, "edited-handoff.json");
+  draft.questions[0]!.sourceRefs[0]!.heading = marker;
+  await writeFile(edited, JSON.stringify(draft));
+  const args = ["validate", "--stage", "draft", "--input", edited,
+    "--config", join(retryFixture, "quiz.config.json")];
+
+  const location = await runCli(...args);
+  expect(location).toMatchObject({ code: 1, stdout: "" });
+  expect(location.stderr).toContain("[draft] evidence_heading_missing (question handoff-q-1, sourceRefs, related ID retry-runbook)");
+  expect(location.stderr).not.toContain(marker);
+
+  draft.sourceSet.roots.find(({ id }) => id === "runbook-folder")!.path = directory;
+  await writeFile(edited, JSON.stringify(draft));
+  const scope = await runCli(...args);
+  expect(scope).toMatchObject({ code: 1, stdout: "" });
+  expect(scope.stderr).toContain("[draft] evidence_source_mismatch (sourceFile retry-runbook)");
+  expect(scope.stderr).not.toContain(directory);
+});
+
+test("reviewed validation reads only evidence used by approved questions and their linked process", async () => {
+  const fixture = await createRetryRunbookFixtures();
+  try {
+    const { input } = await syntheticReviewed(fixture, (document) => {
+      delete document.quiz.engineeringProcessId;
+      document.questions.find(({ id }) => id === "q-2")!.review = { status: "draft" };
+    });
+    await rm(join(fixture, "sources", "markdown"), { recursive: true });
+
+    const result = await runCli("validate", "--stage", "reviewed", "--input", input,
+      "--config", join(fixture, "quiz.config.json"));
+    expect(result).toEqual({ code: 0, stdout: "[reviewed] Validation passed.\n", stderr: "" });
   } finally {
     await rm(fixture, { recursive: true, force: true });
   }

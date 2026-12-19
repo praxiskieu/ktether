@@ -296,14 +296,14 @@ Continue with **MVP-019** after provider-independent authoring instructions. The
 <a id="mvp-022"></a>
 ### MVP-022 — Implement source-aware validation stages
 
-- [ ] **Status:** To do.
+- [x] **Status:** Complete.
 - **Owner:** Developer
 - **Description:** Wire validate draft and validate reviewed to the existing shared checks.
 - **DoD:** Draft mode reports unresolved evidence without approval; reviewed mode applies integrity, fresh fingerprints, and locations to approved questions, including process evidence; missing/changed evidence blocks export readiness.
 - **Example:** A source changed after collection fails reviewed validation even when recorded JSON versions agree.
 - **Dependencies:** [MVP-009](#mvp-009), [MVP-013](#mvp-013), [MVP-021](#mvp-021)
 - **References:** [Delivery plan](MVP_DELIVERY_PLAN.md), [API and data contracts](API_AND_DATA_CONTRACTS.md), [Test plan](TEST_PLAN.md)
-- **Completion evidence:** Pending.
+- **Completion evidence:** `npm run check` passed with all 195 tests. CLI tests exercised draft warnings, live evidence checks on approved questions and their linked process, rejected changed and missing files, rejected symlinks and scope mismatches, and verified that validation preserves the input document and manifest. The synthetic quickstart also passed.
 
 <a id="mvp-023"></a>
 ### MVP-023 — Display a review candidate
