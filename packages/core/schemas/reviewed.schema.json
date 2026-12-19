@@ -8,10 +8,19 @@
     "questions": {
       "type": "array",
       "items": {
-        "oneOf": [
-          { "$ref": "#/$defs/approvedQuestion" },
-          { "$ref": "#/$defs/unapprovedQuestion" }
-        ]
+        "type": "object",
+        "if": {
+          "required": ["review"],
+          "properties": {
+            "review": {
+              "type": "object",
+              "required": ["status"],
+              "properties": { "status": { "const": "approved" } }
+            }
+          }
+        },
+        "then": { "$ref": "#/$defs/approvedQuestion" },
+        "else": { "$ref": "#/$defs/unapprovedQuestion" }
       }
     }
   },

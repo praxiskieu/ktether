@@ -44,7 +44,7 @@ The exporter writes **one UTF-8 JSON file per quiz**. Use the [published JSON Sc
 
 A question has `id`, `quizId`, `prompt`, `type`, `choices`, `correctChoiceIds`, `explanation`, `sourceRefs`, and `review`. Each choice has an ID and text. Each source reference has a `sourceFileId`, a readable location such as `heading` or line range, and `sourceVersion`. The exact reviewed decision is preserved as `review.status: "approved"` and a nonempty `review.reviewerName`, UTC `review.reviewedAt`, and matching `review.contentDigest`. The digest algorithm and source selection rules are defined in [MVP review decisions](MVP_REVIEW_DECISIONS.md).
 
-The schema validates the package's structure from JSON alone. The shared [relationship validator](CONTENT_MODEL.md#validation-rules) checks IDs and recorded reference versions from the package. Digest checks are a separate validation step.
+The [package-only gate](#package-only-server-validation) combines schema, relationship, and digest validation over the recorded content.
 
 Source paths are local paths interpreted on the same machine; the browser may display them to help the learner open the original document outside the quiz. The server does not provide a route that reads an arbitrary path from the browser. The package contains source metadata, not raw repository content.
 
@@ -216,5 +216,8 @@ These checks prove structure and traceability, not factual correctness. The engi
 The server binds to `127.0.0.1` or another loopback address. It serves only the approved package and app assets, not the source repository or draft directory. There is no login in the MVP. Correct answers are visible to anyone who can inspect the local JSON or API, so results are for self-check, not a trusted assessment. Confluence, shared deployment, remote APIs, user records, and server-side scoring belong to later phases.
 
 ## Package-only server validation
+
+The Node.js entry point `@quiz/core/package-validation` exports `validatePublishedPackage(input)` and `validateReviewedPackage(input)`. Given parsed JSON, the gate checks the relevant schema and content relationships, then compares the stored digest for each approved question. It returns either `{ ok: true, value }` with the validated package or `{ ok: false, issues }`. Missing, malformed, or mismatched approval digests produce `approval_content_changed` with the affected question ID. Reviewed packages may include draft and rejected questions without active approval records.
+
 
 The server validates package structure, relationships, recorded reference versions, scoring rules, and approval digests without opening source paths. Source existence, locations, and freshness are checked only during authoring/export. A valid published package can load when its original sources are unavailable. The UI labels evidence as the recorded version, with current freshness unchecked. Existing packages are retained after a source change; the operator may withdraw one by removing its published file. A subsequent reload updates the quiz index. See `MVP_REVIEW_DECISIONS.md` for details.

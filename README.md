@@ -42,9 +42,9 @@ npm run check
 From a Codex session opened at the repository root, use the [quiz-mvp-dev skill](.agents/skills/quiz-mvp-dev/SKILL.md) directly or ask Codex to delegate a scoped task to the [quiz_mvp_dev agent](.codex/agents/quiz_mvp_dev.toml).
 
 ```text
-Use $quiz-mvp-dev to implement MVP-009 and verify its definition of done.
+Use $quiz-mvp-dev to implement MVP-010 and verify its definition of done.
 ```
 
 ```text
-Delegate MVP-009 to quiz_mvp_dev and report its changes and check results.
+Delegate MVP-010 to quiz_mvp_dev and report its changes and check results.
 ```

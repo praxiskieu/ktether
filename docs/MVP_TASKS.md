@@ -35,7 +35,7 @@ MVP-061–MVP-064 are small UI tasks added after the reference was approved. Exi
 | M5 — Pilot | MVP-048–MVP-052 | Three teams complete the measured pilot; blocking failures are fixed and retried. |
 | M6 — Release and adoption | MVP-053–MVP-060 | Public v0.1 has license, contribution/reporting paths, release evidence, and a feedback loop. |
 
-Continue with **MVP-009** after reviewed-content digests. The first integrated demonstration is **MVP-041**, after authoring and learner dependencies pass.
+Continue with **MVP-010** after approval integrity validation. The first integrated demonstration is **MVP-041**, after authoring and learner dependencies pass.
 
 ## M1 — Content core
 
@@ -138,14 +138,14 @@ Continue with **MVP-009** after reviewed-content digests. The first integrated d
 <a id="mvp-009"></a>
 ### MVP-009 — Validate approval integrity
 
-- [ ] **Status:** To do.
+- [x] **Status:** Complete.
 - **Owner:** Developer
 - **Description:** Combine schema and digest checks into a reusable package-only gate.
 - **DoD:** Missing or changed digest returns approval_content_changed; changed prompt, answer, explanation, reference, topic, and process are rejected; validation never rewrites approval or opens source files.
 - **Example:** Editing an approved answer while preserving review fields fails.
 - **Dependencies:** [MVP-007](#mvp-007), [MVP-008](#mvp-008)
 - **References:** [Review decisions](MVP_REVIEW_DECISIONS.md), [API and data contracts](API_AND_DATA_CONTRACTS.md), [Test plan](TEST_PLAN.md)
-- **Completion evidence:** Pending.
+- **Completion evidence:** A clean install and `npm run check` passed on Linux x64, including all 82 Vitest tests. The package gate accepted recorded approvals with unavailable source paths and returned `approval_content_changed` for missing or malformed digests and edits to reviewed content. Tests confirmed that input records were preserved.
 
 <a id="mvp-010"></a>
 ### MVP-010 — Implement exact-set scoring
