@@ -1,15 +1,18 @@
 import { execFile, spawn } from "node:child_process";
 import { once } from "node:events";
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, rm, symlink, writeFile } from "node:fs/promises";
+import { get, type IncomingMessage } from "node:http";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { text } from "node:stream/consumers";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import type { PublishedQuizPackage } from "@quiz/core";
 import { computeReviewedContentDigest } from "@quiz/core/review-digest";
 import fastify from "fastify";
 import { expect, test } from "vitest";
+import { findBrowserBuild, registerBrowserAssets } from "../apps/server/src/browser-assets.js";
 import { loadPublishedPackageIndex } from "../apps/server/src/published-package-index.js";
 import { quizRoutes } from "../apps/server/src/quiz-routes.js";
 import { draftQuiz } from "./fixtures/draft-quiz.js";
@@ -72,7 +75,9 @@ test("serves the quiz APIs and production page and releases the port on SIGINT",
   });
   const stopped = once(server, "close");
   let diagnostics = "";
+  let output = "";
   server.stderr.setEncoding("utf8").on("data", (chunk: string) => { diagnostics += chunk; });
+  server.stdout.setEncoding("utf8").on("data", (chunk: string) => { output += chunk; });
 
   try {
     const started = once(server.stdout, "data", { signal: AbortSignal.timeout(5000) });
@@ -86,6 +91,33 @@ test("serves the quiz APIs and production page and releases the port on SIGINT",
     expect(page.status).toBe(200);
     expect(page.headers.get("content-type")).toContain("text/html");
     expect(await page.text()).toContain("<h1>Quiz</h1>");
+
+    const authority = `${host}:${port}`;
+    for (const { path, headers } of [
+      { path: "/", headers: ["Host", "unexpected.example"] },
+      { path: "/api/v1/quizzes", headers: ["Host", "127.0.0.1:1", "X-Forwarded-Host", authority] },
+      { path: "/api/v1/quizzes", headers: ["Host", authority, "Host", "unexpected.example"] },
+    ]) {
+      const response = await new Promise<IncomingMessage>((resolve, reject) => {
+        get(`${url}${path}`, { headers }, resolve).once("error", reject);
+      });
+      expect(response.statusCode).toBe(400);
+      expect(JSON.parse(await text(response))).toEqual({ error: "invalid_host" });
+    }
+
+    const origin = "https://different-origin.example";
+    const crossOrigin = await fetch(`${url}/api/v1/quizzes?probe=DUMMY-CREDENTIAL-MARKER`, {
+      headers: { Origin: origin, Authorization: "Bearer DUMMY-CREDENTIAL-MARKER" },
+    });
+    expect(crossOrigin.status).toBe(200);
+    expect(crossOrigin.headers.has("access-control-allow-origin")).toBe(false);
+    await crossOrigin.text();
+    const preflight = await fetch(`${url}/api/v1/quizzes`, {
+      method: "OPTIONS",
+      headers: { Origin: origin, "Access-Control-Request-Method": "GET" },
+    });
+    expect(preflight.headers.has("access-control-allow-origin")).toBe(false);
+    await preflight.text();
 
     const catalogue = await fetch(`${url}/api/v1/quizzes`);
     expect(catalogue.status).toBe(200);
@@ -119,6 +151,17 @@ test("serves the quiz APIs and production page and releases the port on SIGINT",
     expect(unpublishedRoute.status).toBe(404);
     await unpublishedRoute.text();
 
+    for (const path of ["/drafts/quiz.json", "/synthetic-source.json"]) {
+      const response = await fetch(`${url}${path}`);
+      expect(response.status).toBe(404);
+      expect(await response.text()).not.toContain("DUMMY-PRIVATE-SOURCE");
+    }
+    for (const method of ["POST", "PUT", "PATCH", "DELETE"]) {
+      const response = await fetch(`${url}/api/v1/quizzes/${quizId}`, { method });
+      expect(response.status).toBe(404);
+      await response.text();
+    }
+
     await expect(run(process.execPath, [entry, "--port", port], { timeout: 5000 })).rejects.toMatchObject({
       code: 1,
       stderr: `Port ${port} is already in use on ${host}. Stop the other process or choose a different --port.\n`,
@@ -130,6 +173,8 @@ test("serves the quiz APIs and production page and releases the port on SIGINT",
     expect(diagnostics).toContain("published_file_invalid (publishedFile synthetic-package.json)");
     expect(diagnostics).toContain("invalid_json");
     expect(diagnostics).not.toContain("DUMMY-SECRET-BODY");
+    expect(output + diagnostics).not.toContain("DUMMY-CREDENTIAL-MARKER");
+    expect(output + diagnostics).not.toContain(question.prompt);
 
     const rebound = createServer();
     rebound.listen(Number(port), host);
@@ -154,6 +199,41 @@ test("returns an empty JSON list for an empty published directory", async () => 
     expect(response.statusCode).toBe(200);
     expect(response.headers["content-type"]).toMatch(/^application\/json\b/);
     expect(response.json()).toEqual([]);
+  } finally {
+    await server.close();
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test("serves regular build assets and excludes path traversal and symbolic links", async () => {
+  const directory = await mkdtemp(join(tmpdir(), "quiz-browser-assets-"));
+  const build = join(directory, "dist");
+  const privateFile = join(directory, "synthetic-source.txt");
+  const server = fastify();
+  try {
+    await mkdir(join(build, "assets"), { recursive: true });
+    await writeFile(join(build, "index.html"), "<title>Synthetic build</title>");
+    await writeFile(join(build, "assets", "index.css"), "body { color: black }");
+    await writeFile(privateFile, "DUMMY-PRIVATE-SOURCE");
+    await symlink(privateFile, join(build, "assets", "linked.txt"));
+    await symlink(directory, join(build, "linked-directory"), "dir");
+    const root = await findBrowserBuild(build);
+    if (!root) throw new Error("Expected the synthetic browser build to be available.");
+    registerBrowserAssets(server, root);
+
+    const stylesheet = await server.inject("/assets/index.css");
+    expect(stylesheet.statusCode).toBe(200);
+    expect(stylesheet.body).toBe("body { color: black }");
+
+    for (const path of [
+      `/${encodeURIComponent("../synthetic-source.txt")}`,
+      "/assets/linked.txt",
+      "/linked-directory/synthetic-source.txt",
+    ]) {
+      const response = await server.inject(path);
+      expect([403, 404]).toContain(response.statusCode);
+      expect(response.body).not.toContain("DUMMY-PRIVATE-SOURCE");
+    }
   } finally {
     await server.close();
     await rm(directory, { recursive: true, force: true });

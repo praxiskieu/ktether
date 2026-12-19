@@ -51,7 +51,8 @@ Prompt injection can arrive through apparently familiar documents and repositori
 
 - Keep inputs, drafts, and published packages in directories readable only by the intended operating-system user where the OS supports this. Do not place them in a public web directory or a synced folder without checking who can read it.
 - Bind the quiz server to `127.0.0.1` or another loopback address. Serve only application assets and validated approved packages. Do not add an endpoint that accepts a local file path and returns that file.
-- Keep the browser and API on the same local origin. Do not enable cross-origin access for arbitrary sites. Validate the request host against the local address the application uses.
+- Open the browser and API at the `127.0.0.1` address and port printed at startup. The server validates the HTTP Host header against that address, with port omission allowed on port 80. Forwarded host headers do not affect this check. The server sends no CORS permission headers.
+- The static server serves regular files inside the production browser build. Path traversal and symlinked assets cannot return files outside the build.
 - The browser receives correct answers in the approved JSON, even before it displays them. Anyone with access to the machine, browser tools, or package files can inspect them. Treat scores as personal practice results, not proof of identity or certification.
 - Source references may show local paths. They help a learner open the original file outside the quiz; they do not grant the browser read access to the file.
 - Write a new package to a temporary file, validate it, and replace the published file only after the write succeeds. Draft or rejected questions must never be served.
@@ -66,6 +67,8 @@ Browser cross-origin rules control whether another origin can read a response, b
 | Generation | Run ID, instruction version, draft question count, status | Full prompt, source excerpts, model API key |
 | Validation and export | Quiz ID, schema/content version, question IDs, error codes | Full answers, full source text, credentials |
 | Local server | Endpoint and status if logging is needed | Quiz response bodies, source paths, query strings containing data |
+
+The local server emits startup messages and structured package diagnostics. It does not log request or response bodies.
 
 Error messages should tell the creator which question ID or source ID needs attention without printing private content. Use the shared [validation diagnostics](API_AND_DATA_CONTRACTS.md#validation-diagnostics) for CLI and local operator output. Format the structured failure so parser snippets and raw input values stay out of logs. Avoid logging full AI requests and responses. The team must also check the chosen AI tool's own history and logging settings; this application cannot control a third-party tool's retention.
 

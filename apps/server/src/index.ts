@@ -1,16 +1,14 @@
-import { stat } from "node:fs/promises";
-import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
-import fastifyStatic from "@fastify/static";
 import { formatValidationErrors } from "@quiz/core";
 import fastify from "fastify";
+import { findBrowserBuild, registerBrowserAssets } from "./browser-assets.js";
 import { loadPublishedPackageIndex } from "./published-package-index.js";
 import { quizRoutes } from "./quiz-routes.js";
 
 const host = "127.0.0.1";
 const defaultPort = "4317";
-const webDist = fileURLToPath(new URL("../../web/dist/", import.meta.url));
+const webDist = fileURLToPath(new URL("../../web/dist", import.meta.url));
 const usage = "Usage: npm start -- [--published <directory>] [--port <1-65535>]";
 
 async function main() {
@@ -43,15 +41,21 @@ async function main() {
     return 2;
   }
 
-  const entry = await stat(join(webDist, "index.html")).catch(() => undefined);
-  if (!entry?.isFile()) {
+  const browserBuild = await findBrowserBuild(webDist);
+  if (!browserBuild) {
     console.error("Browser build is unavailable. Run npm run build and try again.");
     return 1;
   }
 
   // Published exports support quiz IDs up to 120 characters.
-  const server = fastify({ routerOptions: { maxParamLength: 120 } });
-  server.register(fastifyStatic, { root: webDist, wildcard: false, dotfiles: "ignore" });
+  const server = fastify({ logger: false, routerOptions: { maxParamLength: 120 } });
+  const allowedHost = `${host}:${port}`;
+  server.addHook("onRequest", async (request, reply) => {
+    const hosts = request.raw.headersDistinct.host;
+    if (hosts?.length === 1 && (hosts[0] === allowedHost || (port === 80 && hosts[0] === host))) return;
+    return reply.code(400).send({ error: "invalid_host" });
+  });
+  registerBrowserAssets(server, browserBuild);
   const index = await loadPublishedPackageIndex(values.published);
   server.decorate("publishedPackages", index.packages);
   server.register(quizRoutes);

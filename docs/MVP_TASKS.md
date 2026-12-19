@@ -418,14 +418,14 @@ Continue with **MVP-019** after provider-independent authoring instructions. The
 <a id="mvp-032"></a>
 ### MVP-032 — Restrict browser-server access
 
-- [ ] **Status:** To do.
+- [x] **Status:** Complete.
 - **Owner:** Developer
 - **Description:** Enforce the documented local origin, host, and serving boundaries.
 - **DoD:** Unexpected Host values are rejected; arbitrary origins receive no CORS permission; no source/draft or mutation routes exist; app asset traversal fails; logs contain no response bodies or credential markers.
 - **Example:** Requests for drafts/quiz.json or a source path never return those files.
 - **Dependencies:** [MVP-030](#mvp-030), [MVP-031](#mvp-031)
 - **References:** [Security policy](../SECURITY.md), [Security and data handling](SECURITY_AND_DATA_HANDLING.md), [Test plan](TEST_PLAN.md)
-- **Completion evidence:** Pending.
+- **Completion evidence:** `npm run check` passed all 247 tests. Production HTTP checks rejected unexpected and duplicate Host headers, ignored forwarded host values, sent no CORS permission headers, and returned 404 for source, draft, and mutation requests. Asset tests verified that a built stylesheet loads and that traversal and symbolic links cannot return a synthetic private file. Captured server output contained neither the synthetic credential marker nor the approved question text.
 
 <a id="mvp-033"></a>
 ### MVP-033 — Refresh packages on new requests

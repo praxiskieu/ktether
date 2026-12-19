@@ -187,6 +187,8 @@ The catalogue returns HTTP `200` with a JSON array, including `[]` when the inde
 
 The detail route looks up `quizId` directly in the validated index. It returns the approved package as JSON with HTTP `200`, or HTTP `404` with `{"error":"quiz_not_found"}` for an unknown ID. Detail responses use `Cache-Control: no-store`. If a package is unreadable or fails validation, do not list or serve it; report the package error to the local operator.
 
+Use the loopback address and port printed at startup. The server requires a single `Host` header matching `127.0.0.1:<port>` and returns HTTP `400` with `{"error":"invalid_host"}` for a mismatched or duplicate host header. On port 80, the header can omit the port. The server sends no CORS permission headers.
+
 The MVP has no `POST` endpoint. The browser keeps the current answers in memory for the attempt and uses `isCorrectAnswer(question, selectedChoiceIds)` from `@quiz/core`. A single-answer response must select the one correct ID. A multiple-answer response must select every correct ID exactly once in any order. Blank, partial, duplicate, or extra selections count as incorrect. Show the correct answers, explanations, and source references after submission. The browser does not send attempt results to the server.
 
 ## Validation before export
