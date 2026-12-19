@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { dirname, isAbsolute, normalize, parse, relative, resolve, sep } from "node:path";
+import { dirname, isAbsolute, normalize, relative, resolve } from "node:path";
 import { Ajv2020 } from "ajv/dist/2020.js";
 import formats from "ajv-formats";
 import {
@@ -12,6 +12,7 @@ import {
   type ValidationResult,
 } from "@quiz/core";
 import draftSchema from "@quiz/core/schemas/draft.schema.json" with { type: "json" };
+import { isContained, scopedPath } from "./path-scope.js";
 
 interface SourceSelection {
   rootId: string;
@@ -99,17 +100,6 @@ const validateConfig = ajv.compile<ProjectConfigFile>({
     },
   },
 });
-
-function isContained(parent: string, child: string): boolean {
-  const path = relative(parent, child);
-  return path !== ".." && !path.startsWith(`..${sep}`) && !isAbsolute(path);
-}
-
-function scopedPath(parent: string, path: string): string | undefined {
-  if (parse(path).root !== "") return;
-  const absolute = resolve(parent, path);
-  if (isContained(parent, absolute)) return absolute;
-}
 
 function resolveConfig(input: ProjectConfigFile, configPath: string): ValidationResult<ProjectConfig> {
   const projectDirectory = dirname(configPath);

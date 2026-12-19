@@ -1,4 +1,4 @@
-export type ValidationStage = "cli" | "config" | "draft" | "reviewed" | "published";
+export type ValidationStage = "cli" | "config" | "collect" | "draft" | "reviewed" | "published";
 
 export type ValidationRecord =
   | "project" | "sourceSet" | "sourceRoot" | "sourceFile" | "topic" | "generationRun"
@@ -27,9 +27,17 @@ interface ApprovalIntegrityIssue {
   field: "review.contentDigest";
 }
 
+export interface SourcePathIssue {
+  code: "source_outside_root" | "source_symlink" | "source_not_regular"
+    | "source_path_changed" | "source_unreadable" | "source_open_unsupported";
+  record: "sourceRoot";
+  id: string;
+}
+
 export type ValidationIssue =
   | { code: "invalid_json"; line?: number; column?: number }
   | { code: "config_unreadable" | "input_unreadable" | "invalid_arguments" }
+  | SourcePathIssue
   | SchemaIssue
   | ContentRelationshipIssue
   | ApprovalIntegrityIssue;
@@ -45,6 +53,12 @@ const messages: Record<ValidationIssue["code"], string> = {
   config_unreadable: "Check that the configuration is a readable UTF-8 file.",
   input_unreadable: "Check that --input points to a readable UTF-8 JSON file.",
   invalid_arguments: "Use the command and options shown in the usage text.",
+  source_outside_root: "Select a relative path within the configured source root.",
+  source_symlink: "Use the original path for the source root or selection.",
+  source_not_regular: "Use a directory for a source root and a regular file or directory for a selection.",
+  source_path_changed: "Resolve the source selections again after the filesystem change.",
+  source_unreadable: "Check that the selected source exists and is readable.",
+  source_open_unsupported: "Use a platform that supports no-follow, nonblocking source opens.",
   schema_invalid: "Check the field against the quiz schema.",
   duplicate_id: "Use a unique ID within this record or list.",
   unknown_id: "Update the reference to an ID that exists in the package.",

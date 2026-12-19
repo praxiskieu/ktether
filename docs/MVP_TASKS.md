@@ -35,7 +35,7 @@ MVP-061–MVP-064 are small UI tasks added after the reference was approved. Exi
 | M5 — Pilot | MVP-048–MVP-052 | Three teams complete the measured pilot; blocking failures are fixed and retried. |
 | M6 — Release and adoption | MVP-053–MVP-060 | Public v0.1 has license, contribution/reporting paths, release evidence, and a feedback loop. |
 
-Continue with **MVP-014** after CLI dispatch. The first integrated demonstration is **MVP-041**, after authoring and learner dependencies pass.
+Continue with **MVP-015** after source path containment. The first integrated demonstration is **MVP-041**, after authoring and learner dependencies pass.
 
 ## M1 — Content core
 
@@ -200,14 +200,14 @@ Continue with **MVP-014** after CLI dispatch. The first integrated demonstration
 <a id="mvp-014"></a>
 ### MVP-014 — Enforce source path containment
 
-- [ ] **Status:** To do.
+- [x] **Status:** Complete.
 - **Owner:** Developer
 - **Description:** Resolve selected roots and files without following symlinks.
 - **DoD:** Symlink roots and nonregular explicit inputs fail; symlink descendants are skipped; traversal outside a selected root fails; containment is rechecked when opening; fixtures cover same-name files in different roots.
 - **Example:** A docs/outside symlink cannot read an unselected folder.
 - **Dependencies:** [MVP-012](#mvp-012)
 - **References:** [Review decisions](MVP_REVIEW_DECISIONS.md), [Security and data handling](SECURITY_AND_DATA_HANDLING.md), [Test plan](TEST_PLAN.md)
-- **Completion evidence:** Pending.
+- **Completion evidence:** `npm run check` passed on Linux x64 with all 150 Vitest tests. Synthetic tests covered same-name files in separate roots, overlapping selections, traversal, explicit and discovered symlinks and special files, and rejection of files or path components replaced after selection.
 
 <a id="mvp-015"></a>
 ### MVP-015 — Apply source exclusions and input limits

@@ -90,6 +90,12 @@ Remote Git and Confluence tokens, access rules for multiple people, server authe
 
 ## Enforcing the selected-file boundary
 
-Apply the canonical-root, symlink, exclusions, UTF-8, and size rules in [MVP review decisions](MVP_REVIEW_DECISIONS.md) to collection and agent input. A prompt or directory layout alone does not restrict filesystem access. Document the chosen agent sandbox or equivalent restricted input setup before private-source generation. The server only opens app assets and published packages through its configured serving paths. If OS-level read isolation is claimed, provide and test a sandbox or permission configuration; running under the same OS user alone does not provide that isolation.
+Apply the canonical-root, symlink, exclusions, UTF-8, and size rules in [MVP review decisions](MVP_REVIEW_DECISIONS.md) to collection and agent input.
+
+`resolveSourceSelection` in `@quiz/cli` checks configured roots and walks only selected directories. It rejects explicitly selected symlinks and special files and skips those entries during directory walks. Each resolved regular file has a root ID, a relative path, and an `open()` method. The method checks containment before and after opening, compares the opened file's identity to the selected entry, and returns a read-only handle that the caller closes. Collection filters and byte limits apply before production use of this primitive.
+
+These path and identity checks protect local collection against unexpected filesystem changes. On a filesystem subject to concurrent hostile changes, use OS-level isolation to enforce the selected-input boundary.
+
+A prompt or directory layout alone does not restrict filesystem access. Document the chosen agent sandbox or equivalent restricted input setup before private-source generation. The server only opens app assets and published packages through its configured serving paths. If OS-level read isolation is claimed, provide and test a sandbox or permission configuration; running under the same OS user alone does not provide that isolation.
 
 Review digests detect accidental edits; they do not authenticate people or prevent a local user from forging approval metadata. The server verifies package consistency without opening source references.
