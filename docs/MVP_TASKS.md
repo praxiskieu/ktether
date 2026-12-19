@@ -686,14 +686,14 @@ Continue with **MVP-019** after provider-independent authoring instructions. The
 <a id="mvp-050"></a>
 ### MVP-050 — Prepare each team’s ten-question quiz
 
-- [ ] **Status:** To do.
+- [ ] **Status:** Ten-question rehearsal drafts prepared for all three demo teams. Real pilot review and export pending.
 - **Owner:** Creator and independent reviewer
 - **Description:** Run the real source-to-approved-content workflow with engineering review.
 - **DoD:** Each of three teams exports ten approved questions containing both types; every answer has checked evidence; creator/reviewer separation is recorded; approved/rejected and elapsed review measurements are retained privately.
 - **Example:** A reviewer rejects an unsupported distractor before the quiz reaches learners.
 - **Dependencies:** [MVP-049](#mvp-049)
-- **References:** [Generation workflow](CONTENT_GENERATION_WORKFLOW.md), [Review decisions](MVP_REVIEW_DECISIONS.md), [Test plan](TEST_PLAN.md)
-- **Completion evidence:** Pending.
+- **References:** [Three-team quiz rehearsal](../examples/pilot-teams/README.md), [Generation workflow](CONTENT_GENERATION_WORKFLOW.md), [Review decisions](MVP_REVIEW_DECISIONS.md), [Test plan](TEST_PLAN.md)
+- **Completion evidence:** The rehearsal generator prepares and validates ten sourced draft questions of both types for each demo team. The interactive CLI displayed a review candidate and its cited evidence for each team without recording a decision. `npm run check` passed all 275 tests, including validation of the three drafts and rejection of export without approval. Real team commitments, independent reviews, exports, and private review measurements remain pending.
 
 <a id="mvp-051"></a>
 ### MVP-051 — Execute pilot sessions and source-change checks

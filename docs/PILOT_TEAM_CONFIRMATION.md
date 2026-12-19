@@ -34,6 +34,8 @@ Use the [commitment checks](#verify-each-teams-commitment) as the source for thi
 
 These synthetic examples count only in the demo. Live MVP-049 confirmations require private records of actual commitments.
 
+Use the [three-team quiz rehearsal](../examples/pilot-teams/README.md) to prepare draft questions for the same demo teams.
+
 ## Decide when recruitment closes
 
 Agree on a response date with the coordinator before outreach. At that date, count only teams with explicit acceptance, agreed roles, both sessions scheduled, and the required permissions and backup destination confirmed.
