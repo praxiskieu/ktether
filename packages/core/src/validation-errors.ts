@@ -70,7 +70,7 @@ export type ValidationIssue =
     | "review_write_conflict" | "review_write_failed" | "export_unsafe_filename"
     | "export_output_outside_published" | "export_destination_unsafe" | "export_destination_changed"
     | "export_write_conflict" | "export_write_failed" | "backup_destination_invalid"
-    | "backup_input_unreadable" | "backup_write_failed"
+    | "backup_input_unreadable" | "backup_write_failed" | "backup_retention_invalid" | "backup_write_conflict"
     | "restore_snapshot_invalid" | "restore_destination_invalid" | "restore_write_failed" }
   | SourcePathIssue
   | SourceChangeIssue
@@ -90,6 +90,8 @@ const messages: Record<ValidationIssue["code"], string> = {
   backup_destination_invalid: "Choose an existing local directory outside the project and every source root.",
   backup_input_unreadable: "Check access to the configured files and stop writes to the workspace before retrying.",
   backup_write_failed: "Check destination access and available space before retrying.",
+  backup_write_conflict: "This project has a backup lock in the destination. Retry after the current backup finishes.",
+  backup_retention_invalid: "Choose a positive whole number of snapshots to retain.",
   restore_snapshot_invalid: "Use a complete snapshot with a valid manifest and matching file hashes.",
   restore_destination_invalid: "Choose a new or empty local directory with an existing parent, separate from the snapshot.",
   restore_write_failed: "Check destination access and available space before retrying.",

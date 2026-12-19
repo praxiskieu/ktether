@@ -624,14 +624,14 @@ Continue with **MVP-019** after provider-independent authoring instructions. The
 <a id="mvp-045"></a>
 ### MVP-045 — Apply backup schedule and retention
 
-- [ ] **Status:** To do.
+- [x] **Status:** Complete.
 - **Owner:** Developer
 - **Description:** Add the selected backup reminder/policy without making failed backups look successful.
 - **DoD:** Export and upgrade instructions trigger or explicitly require backup; only five latest successful snapshots are retained by default; failed snapshots never count; organization retention overrides are documented; pruning is confined to this project’s finalized snapshots.
 - **Example:** A sixth successful snapshot expires only the oldest eligible snapshot for the same project.
 - **Dependencies:** [MVP-043](#mvp-043), [MVP-044](#mvp-044)
 - **References:** [Delivery plan](MVP_DELIVERY_PLAN.md), [Deployment runbook](DEPLOYMENT_RUNBOOK.md)
-- **Completion evidence:** Pending.
+- **Completion evidence:** `npm run check` passed all 274 tests. A sixth successful backup pruned only the oldest verified snapshot for the project. Tests preserved snapshots belonging to another project with the same directory label, plus corrupt, incomplete, and linked entries. The root CLI exercised the retention override, the export reminder, the backup lock failure, and the warning when retention could not finish after finalization. The deployment runbook requires a backup before upgrades.
 
 <a id="mvp-046"></a>
 ### MVP-046 — Run the native OS CI matrix

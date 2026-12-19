@@ -30,7 +30,7 @@ const stageUsage = "Usage: npm run stage -- [--config <file>]";
 const reviewUsage = "Usage: npm run review -- --input <file> --question <id> --decision <approved|rejected> [--reviewer <name>] [--config <file>] [--apply]";
 const exportUsage = "Usage: npm run export -- --input <file> [--out <directory>] [--config <file>]";
 const checkSourcesUsage = "Usage: npm run check-sources -- --input <published-file> [--config <file>]";
-const backupUsage = "Usage: npm run backup -- --destination <directory> [--config <file>]";
+const backupUsage = "Usage: npm run backup -- --destination <directory> [--config <file>] [--retain <count>]";
 const restoreUsage = "Usage: npm run restore -- --snapshot <directory> --destination <directory>";
 const commands = new Map<string, Command>([
   ["collect", {
@@ -75,7 +75,7 @@ const commands = new Map<string, Command>([
   ["backup", {
     usage: backupUsage,
     summary: "Create a hashed snapshot in the approved backup directory.",
-    options: { config: { type: "string" }, destination: { type: "string" } },
+    options: { config: { type: "string" }, destination: { type: "string" }, retain: { type: "string" } },
     run: backup,
   }],
   ["restore", {
@@ -282,6 +282,7 @@ async function exportQuiz({ input, out, config }: OptionValues): Promise<ExitCod
     return 1;
   }
   process.stdout.write(`[export] Published ${result.value.package.questions.length} approved question(s).\n`);
+  process.stdout.write("[export] Back up the workspace now with npm run backup.\n");
   return 0;
 }
 
@@ -313,17 +314,24 @@ async function checkSources({ input, config }: OptionValues): Promise<ExitCode> 
   return 0;
 }
 
-async function backup({ config, destination }: OptionValues): Promise<ExitCode> {
+async function backup({ config, destination, retain }: OptionValues): Promise<ExitCode> {
+  const count = typeof retain === "string" && /^[1-9][0-9]*$/.test(retain) ? Number(retain) : undefined;
   if (typeof destination !== "string" || !destination.trim()
-    || (config !== undefined && (typeof config !== "string" || !config.trim()))) {
+    || (config !== undefined && (typeof config !== "string" || !config.trim()))
+    || (retain !== undefined && !Number.isSafeInteger(count))) {
     return argumentFailure(backupUsage);
   }
-  const result = await createBackupSnapshot(destination, config);
+  const result = await createBackupSnapshot(destination, config, count);
   if (!result.ok) {
     reportFailure(result);
     return 1;
   }
   process.stdout.write(`[backup] Created snapshot ${result.value.snapshotId} with ${result.value.fileCount} files.\n`);
+  if (result.value.prunedCount === null) {
+    process.stderr.write("[backup] Snapshot saved. Retention did not finish. Check the backup destination and retry.\n");
+  } else if (result.value.prunedCount > 0) {
+    process.stdout.write(`[backup] Pruned ${result.value.prunedCount} expired snapshot(s).\n`);
+  }
   return 0;
 }
 

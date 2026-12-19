@@ -86,13 +86,13 @@ Draft validation checks cited evidence and reports unresolved questions. Reviewe
 
 ## Back up a workspace
 
-After building, run the backup command with an existing destination outside the project and its source roots.
+After every successful export and before upgrading the application, run the backup command with an existing approved destination outside the project and its source roots.
 
 ```bash
 npm run backup -- --config ./quiz.config.json --destination /approved-backup/quiz
 ```
 
-The command prints the snapshot ID. Each snapshot includes a SHA-256 manifest, the selected quiz working files, and copies of selected standalone Markdown. See the [deployment runbook](docs/DEPLOYMENT_RUNBOOK.md#backup) for the snapshot layout.
+The command prints the snapshot ID and keeps the five newest verified snapshots for this project at that destination. If your organization requires a different count, pass it with `--retain` each time. Each snapshot includes a SHA-256 manifest, the selected quiz working files, and copies of selected standalone Markdown. See the [deployment runbook](docs/DEPLOYMENT_RUNBOOK.md#backup) for the snapshot layout and failure handling.
 
 ## Restore a workspace
 

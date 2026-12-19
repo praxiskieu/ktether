@@ -327,7 +327,11 @@ test("the root export script publishes the approved quiz without printing its co
     const out = join(fixture, "published");
     const result = await run("npm", ["run", "--silent", "export", "--", "--input", input,
       "--config", join(fixture, "quiz.config.json"), "--out", out]);
-    expect(result).toEqual({ code: 0, stdout: "[export] Published 2 approved question(s).\n", stderr: "" });
+    expect(result).toEqual({
+      code: 0,
+      stdout: "[export] Published 2 approved question(s).\n[export] Back up the workspace now with npm run backup.\n",
+      stderr: "",
+    });
     const written = JSON.parse(await readFile(join(out, "retry-quiz.json"), "utf8"));
     expect(written.quiz.questionIds).toEqual(["q-1", "q-2"]);
     expect(await readFile(input, "utf8")).toBe(text);

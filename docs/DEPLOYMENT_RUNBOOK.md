@@ -40,7 +40,7 @@ With dependencies installed and Git available, run `npm run demo` and open the p
 3. Use the team's AI CLI and `CONTENT_GENERATION_WORKFLOW.md` to create a draft JSON file. Do not put an AI key in the draft or project configuration file.
 4. Run the implemented **draft validation** command. Fix invalid JSON, missing references, or unsupported answer choices.
 5. Have an engineering reviewer check each question against the original files. They mark questions `approved` or `rejected` and record their name in the local JSON file. An edited approved question must be reviewed again.
-6. Run the implemented **final validation and export** command. It writes one approved JSON package per quiz into `published/`. If validation fails, keep the last valid package and fix the reported question IDs.
+6. Run the implemented **final validation and export** command. It writes one approved JSON package per quiz into `published/`. If validation fails, keep the last valid package and fix the reported question IDs. After a successful export, [back up the workspace](#backup).
 7. Run `npm run build` and then `npm start -- --published ./published --port 4317`. Open `http://127.0.0.1:4317` in a browser. Press Ctrl+C to stop the server.
 8. On **Practice quizzes**, confirm the expected title, context, learning goal, and approved question count. Select **Start quiz** and verify the first question matches the order in the approved package. Confirm that single-answer options replace each other and multiple-answer checkboxes toggle independently. If the quiz has several questions, navigate away and back to confirm that the selections are preserved.
 9. Leave one question unanswered and select **Submit quiz** on the last question. Confirm the warning, then choose **Keep answering** or press Escape to check that selections and focus are preserved. Open the dialog again and confirm that submission locks the attempt.
@@ -53,10 +53,14 @@ Check the server terminal for published-package diagnostics. Submission runs in 
 
 1. Run the local source change check. Record which approved question IDs cite changed files.
 2. Ask the engineering team to review affected questions. If a question's answer, explanation, or evidence is edited, clear its prior approval. Use a new quiz `contentVersion` for changed quiz content.
-3. Run final validation and export again. The exporter must finish writing a valid temporary file before it replaces a published package.
+3. Run final validation and export again. After a successful export, [back up the workspace](#backup).
 4. Request the catalogue and quiz detail again. Confirm that the API returns the new `contentVersion` and expected question IDs without restarting the server. An open attempt uses the package loaded when that attempt started.
 
 If the new package is invalid, do not replace the previous valid package. If the original source file is missing, restore the file or correct its reference and get engineering review before exporting a new package.
+
+## Upgrading the application
+
+Run the [backup command](#backup) with the currently installed version before changing the application or its dependencies. Confirm that the command reports a finalized snapshot ID and record it with the current application version. After upgrading, run the local operations checks in the [test plan](TEST_PLAN.md).
 
 ## Backup
 
@@ -81,7 +85,13 @@ The command reports the finalized snapshot ID. `snapshot-manifest.json` records 
 
 The application source can be reinstalled from its trusted release or repository if that copy is available. A Git repository can be obtained again through the normal Git process if its remote is still available; retain the commit recorded in the quiz references. Do not include AI keys, Git tokens, SSH private keys, credential stores, full agent prompts containing private data, or raw logs in the backup by default. Follow the organization's backup and device rules for private content.
 
-Check that the snapshot contains the files you expect. The backup command retains prior snapshots. Back up after successful exports and before upgrades. See the [backup and restore contract](MVP_DELIVERY_PLAN.md#backup-and-restore-contract).
+After each successful backup, the command keeps the five newest verified snapshots for this project at the selected destination. It leaves other projects and incomplete or invalid snapshots in place. To apply an organization-required count, supply it on every run.
+
+```bash
+npm run backup -- --config ./quiz.config.json --destination /approved-backup/quiz --retain 10
+```
+
+If backup fails before finalization, earlier snapshots are preserved. If the command prints a snapshot ID and a retention warning, the backup succeeded and retention needs attention. Check destination access and the system clock before retrying. If the command reports a backup lock after an interrupted run, confirm that no backup for the project is running before clearing its stale lock. See the [backup and restore contract](MVP_DELIVERY_PLAN.md#backup-and-restore-contract).
 
 ## Restore
 

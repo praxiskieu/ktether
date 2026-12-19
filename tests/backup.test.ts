@@ -1,8 +1,8 @@
 import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdir, mkdtemp, readFile, readdir, realpath, rm, symlink, writeFile } from "node:fs/promises";
+import { cp, mkdir, mkdtemp, readFile, readdir, realpath, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { promisify } from "node:util";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { createRetryRunbookFixtures } from "../examples/retry-runbook/create-fixtures.mjs";
@@ -124,4 +124,99 @@ test("removes an incomplete snapshot and preserves an earlier one", async () => 
   });
   expect(await readdir(destination)).toEqual([first.value.snapshotId]);
   expect(await readFile(manifestPath)).toEqual(previous);
+});
+
+async function backupFixture(configPath = config) {
+  const result = await createBackupSnapshot(destination, configPath);
+  if (!result.ok) throw new Error("Expected a successful synthetic backup.");
+  return result.value;
+}
+
+test("a sixth successful backup prunes only the oldest eligible snapshot for the exact project", async () => {
+  const otherConfig = join(project, "other.config.json");
+  const configuration = JSON.parse(await readFile(config, "utf8"));
+  await writeFile(otherConfig, JSON.stringify({ ...configuration, projectId: "synthetic+retry-runbook" }));
+  const other = await backupFixture(otherConfig);
+  const completed = [];
+  for (let index = 0; index < 5; index++) completed.push(await backupFixture());
+  const [oldest, ...keep] = completed;
+
+  const corrupt = await copyWithTimestamp(oldest, "2000-01-01T00:00:00.000Z");
+  await writeFile(join(corrupt, "workspace", "quiz.config.json"), "DUMMY-CORRUPT");
+  const incomplete = await copyWithTimestamp(oldest, "2001-01-01T00:00:00.000Z");
+  await rm(join(incomplete, "snapshot-manifest.json"));
+  const link = join(destination, oldest.snapshotId.replace(/^\d{4}/, "2002"));
+  await symlink(oldest.snapshotPath, link);
+  const unfinished = await mkdtemp(join(destination, ".quiz-backup-"));
+  await cp(join(oldest.snapshotPath, "snapshot-manifest.json"), join(unfinished, "snapshot-manifest.json"));
+
+  const before = await readdir(destination);
+  await symlink(destination, join(project, "instructions"));
+  const failed = await createBackupSnapshot(destination, config, 1);
+  expect(failed).toMatchObject({ ok: false, issues: [{ code: "backup_input_unreadable" }] });
+  expect(await readdir(destination)).toEqual(before);
+  await rm(join(project, "instructions"));
+
+  const sixth = await backupFixture();
+  expect(sixth.prunedCount).toBe(1);
+  expect(await readdir(destination)).toEqual([
+    ...before.filter((id) => id !== oldest.snapshotId), sixth.snapshotId,
+  ].sort());
+  for (const { snapshotPath } of [...keep, other, sixth]) {
+    expect(await readFile(join(snapshotPath, "snapshot-manifest.json"), "utf8")).toContain('"schemaVersion": "1"');
+  }
+});
+
+async function copyWithTimestamp(snapshot: { snapshotPath: string; snapshotId: string }, timestamp: string) {
+  const id = timestamp.replace(/[:.]/g, "-") + snapshot.snapshotId.slice("0000-00-00T00-00-00-000Z".length);
+  const path = join(destination, id);
+  await cp(snapshot.snapshotPath, path, { recursive: true });
+  const manifestPath = join(path, "snapshot-manifest.json");
+  const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
+  await writeFile(manifestPath, JSON.stringify({ ...manifest, createdAt: timestamp, snapshotId: id }));
+  return path;
+}
+
+test("honors an explicit retention override through npm and rejects invalid counts", async () => {
+  const first = await backupFixture();
+  const args = ["run", "--silent", "backup", "--", "--config", config, "--destination", destination, "--retain"];
+  for (const count of ["0", "1.5", "9007199254740992"]) {
+    await expect(run("npm", [...args, count])).rejects.toMatchObject({
+      code: 2, stdout: "", stderr: expect.stringContaining("invalid_arguments"),
+    });
+  }
+  expect(await readdir(destination)).toEqual([first.snapshotId]);
+
+  const outcome = await run("npm", [...args, "1"]);
+  expect(outcome.stderr).toBe("");
+  expect(outcome.stdout).toContain("Pruned 1 expired snapshot(s).");
+  const [remaining] = await readdir(destination);
+  expect(await readdir(destination)).toHaveLength(1);
+  expect(remaining).not.toBe(first.snapshotId);
+  expect(outcome.stdout).toContain(remaining);
+});
+
+test("keeps a finalized backup and reports retention separately when its timestamp falls outside the window", async () => {
+  const first = await backupFixture();
+  const future = await copyWithTimestamp(first, "9999-01-01T00:00:00.000Z");
+  await rm(first.snapshotPath, { recursive: true });
+  const outcome = await run("npm", ["run", "--silent", "backup", "--", "--config", config, "--destination", destination,
+    "--retain", "1"]);
+  expect(outcome.stdout).toContain("Created snapshot");
+  expect(outcome.stderr).toContain("Snapshot saved. Retention did not finish.");
+  expect(await readdir(destination)).toHaveLength(2);
+  expect(await readFile(join(future, "snapshot-manifest.json"), "utf8")).toContain("9999-01-01");
+});
+
+test("fails cleanly when this project already holds a backup lock", async () => {
+  const first = await backupFixture();
+  const lockKey = createHash("sha256").update("synthetic-retry-runbook").digest("hex");
+  const lock = join(destination, `.quiz-backup-${lockKey}.lock`);
+  await writeFile(lock, "synthetic lock");
+  const args = ["run", "--silent", "backup", "--", "--config", config, "--destination", destination];
+  await expect(run("npm", args)).rejects.toMatchObject({
+    code: 1, stdout: "", stderr: expect.stringContaining("backup_write_conflict"),
+  });
+  expect(await readdir(destination)).toEqual([basename(lock), first.snapshotId].sort());
+  expect(await readFile(lock, "utf8")).toBe("synthetic lock");
 });

@@ -1,13 +1,15 @@
 import { randomUUID } from "node:crypto";
 import type { BigIntStats } from "node:fs";
-import { lstat, mkdtemp, readdir, realpath, rename, rm, writeFile } from "node:fs/promises";
+import { lstat, mkdtemp, open, readdir, realpath, rename, rm, unlink, writeFile } from "node:fs/promises";
 import { basename, dirname, join, relative, resolve, sep } from "node:path";
 import { parseValidationJson, validationFailure, type ValidationResult } from "@quiz/core";
 import { validatePackageJson } from "@quiz/core/package-validation";
+import { defaultBackupRetention, pruneBackupSnapshots, snapshotDirectoryIsCurrent, snapshotNamePrefix } from "./backup-retention.js";
 import { isContained, scopedPath } from "./path-scope.js";
 import { parseProjectConfig } from "./project-config.js";
 import { ensureLocalDirectory, resolveWorkspaceDirectory } from "./project-workspace.js";
 import { readSnapshotFile, sameEntry, snapshotManifestName, type SnapshotFile } from "./snapshot-files.js";
+import { verifySnapshot } from "./snapshot-validation.js";
 import { createSourceOriginLookup, hasErrorCode } from "./source-git.js";
 import { collectSourceInputs } from "./source-inputs.js";
 import { fingerprintSourceBytes, sourceManifestName } from "./source-manifest.js";
@@ -23,6 +25,7 @@ export interface BackupSnapshot {
   snapshotId: string;
   snapshotPath: string;
   fileCount: number;
+  prunedCount: number | null;
 }
 
 function parseJson(bytes: Buffer): unknown {
@@ -75,10 +78,12 @@ async function listFiles(directory: string, recursive = false): Promise<string[]
 
 /** Publishes a hashed snapshot of an operator's selected quiz workspace. */
 export async function createBackupSnapshot(
-  destination: string, configPath = "quiz.config.json",
+  destination: string, configPath = "quiz.config.json", retain = defaultBackupRetention,
 ): Promise<ValidationResult<BackupSnapshot>> {
-  const fail = (code: "backup_input_unreadable" | "backup_destination_invalid" | "backup_write_failed") =>
+  const fail = (code: "backup_input_unreadable" | "backup_destination_invalid" | "backup_write_failed"
+    | "backup_retention_invalid" | "backup_write_conflict") =>
     validationFailure("backup", [{ code }]);
+  if (!Number.isSafeInteger(retain) || retain < 1) return fail("backup_retention_invalid");
 
   let project: string;
   let configBytes: Buffer;
@@ -123,10 +128,9 @@ export async function createBackupSnapshot(
   });
   if (!sources.ok) return sources;
 
-  const createdAt = new Date().toISOString();
-  const projectLabel = config.projectId.replace(/[^a-zA-Z0-9_-]/g, "-").slice(0, 48);
-  const snapshotId = `${createdAt.replace(/[:.]/g, "-")}-${projectLabel}-${randomUUID()}`;
-  const snapshotPath = join(target, snapshotId);
+  const lockKey = fingerprintSourceBytes(Buffer.from(config.projectId)).slice("sha256:".length);
+  const lockPath = join(target, `.quiz-backup-${lockKey}.lock`);
+  let lock: Awaited<ReturnType<typeof open>> | undefined;
   const gitSources = new Map<string, GitSource>();
   const files: SnapshotFile[] = [];
   let temporary: string | undefined;
@@ -134,8 +138,7 @@ export async function createBackupSnapshot(
   let phase: "backup_input_unreadable" | "backup_write_failed" = "backup_write_failed";
 
   async function targetIsCurrent() {
-    const current = await lstat(target, { bigint: true });
-    return current.isDirectory() && sameEntry(current, targetIdentity) && await realpath(target) === target;
+    return snapshotDirectoryIsCurrent(target, targetIdentity);
   }
 
   async function temporaryIsCurrent() {
@@ -216,18 +219,38 @@ export async function createBackupSnapshot(
 
     phase = "backup_write_failed";
     if (!(await temporaryIsCurrent())) return fail("backup_write_failed");
+    try {
+      lock = await open(lockPath, "wx", 0o600);
+    } catch (error) {
+      if (hasErrorCode(error, "EEXIST")) return fail("backup_write_conflict");
+      throw error;
+    }
+    const createdAt = new Date().toISOString();
+    const snapshotId = snapshotNamePrefix(config.projectId, createdAt) + randomUUID();
+    const snapshotPath = join(target, snapshotId);
     const manifest = { schemaVersion: "1", snapshotId, projectId: config.projectId, createdAt, files,
       gitSources: [...gitSources.values()] };
     await writeFile(join(temporary, snapshotManifestName), JSON.stringify(manifest, null, 2) + "\n", {
       flag: "wx", mode: 0o600, flush: true,
     });
+    await verifySnapshot(temporary);
     if (!(await temporaryIsCurrent())) return fail("backup_write_failed");
     await rename(temporary, snapshotPath);
     temporary = undefined;
-    return { ok: true, value: { snapshotId, snapshotPath, fileCount: files.length } };
+    const prunedCount = await pruneBackupSnapshots(target, targetIdentity, config.projectId, snapshotId, retain)
+      .catch(() => null);
+    return { ok: true, value: { snapshotId, snapshotPath, fileCount: files.length, prunedCount } };
   } catch {
     return fail(phase);
   } finally {
+    if (lock) {
+      const identity = await lock.stat({ bigint: true }).catch(() => undefined);
+      await lock.close().catch(() => undefined);
+      if (identity && await targetIsCurrent().catch(() => false)) {
+        const current = await lstat(lockPath, { bigint: true }).catch(() => undefined);
+        if (current && sameEntry(current, identity)) await unlink(lockPath).catch(() => undefined);
+      }
+    }
     if (temporary && await temporaryIsCurrent().catch(() => false)) {
       await rm(temporary, { recursive: true, force: true }).catch(() => undefined);
     }
