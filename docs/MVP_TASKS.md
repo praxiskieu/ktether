@@ -710,14 +710,14 @@ Continue with **MVP-019** after provider-independent authoring instructions. The
 <a id="mvp-052"></a>
 ### MVP-052 — Record the pilot release decision
 
-- [ ] **Status:** To do.
+- [ ] **Status:** Public release hold recorded. Live evidence and product owner sign-off pending.
 - **Owner:** Product owner
 - **Description:** Compare observations with the selected targets and assign bounded fixes.
 - **DoD:** All three teams complete authoring/review; target is at least 5/6 unassisted completions and evidence lookups plus median review at most three minutes/accepted question; any unsafe publication blocks release; missed targets create small fix tasks and reruns before acceptance.
 - **Example:** Four of six unassisted completions produces a usability fix and repeat sessions, not a pass.
 - **Dependencies:** [MVP-051](#mvp-051)
-- **References:** [Review decisions](MVP_REVIEW_DECISIONS.md), [Delivery plan](MVP_DELIVERY_PLAN.md)
-- **Completion evidence:** Pending.
+- **References:** [Pilot release decision](PILOT_RELEASE_DECISION.md), [Review decisions](MVP_REVIEW_DECISIONS.md), [Delivery plan](MVP_DELIVERY_PLAN.md)
+- **Completion evidence:** The decision record compares the available synthetic checks with each pilot gate and assigns owners and evidence requirements for reassessment. Native installation walkthroughs, three verified team exports, six observed human sessions, and private review and safety measurements remain pending. Decision links and threshold examples were checked, and `npm run check` passed all 275 tests.
 
 ## M6 — Release and adoption
 

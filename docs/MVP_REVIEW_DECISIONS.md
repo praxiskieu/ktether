@@ -73,3 +73,5 @@ Targets are delivery hypotheses, not measured results: all three teams finish au
 These selected targets replace the earlier plan to wait until after the first trial to set numbers. Reassess them using recorded trial results.
 
 Use the [pilot protocol](PILOT_PROTOCOL.md) to run the trial and complete a private copy of the [blank results template](PILOT_RESULTS_TEMPLATE.md).
+
+The [pilot release decision](PILOT_RELEASE_DECISION.md) records the current gate assessment and the evidence needed for reassessment.
