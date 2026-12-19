@@ -279,7 +279,7 @@ Continue with **MVP-019** after provider-independent authoring instructions. The
 - **Example:** A draft is produced from staged Markdown while a read outside the selected inputs is denied.
 - **Dependencies:** [MVP-019](#mvp-019)
 - **References:** [Security policy](../SECURITY.md), [Review decisions](MVP_REVIEW_DECISIONS.md), [Delivery plan](MVP_DELIVERY_PLAN.md)
-- **Completion evidence:** Pending.
+- **Completion evidence:** Added a [macOS runbook](../instructions/macos-local-model.md) and a plain Lima VZ template. Lima 2.1.1 accepted the configuration on Linux. The shared Markdown verifier passed on Linux using the pinned local model. The macOS VZ boot, host boundary checks, and end-to-end guest run remain unverified. MVP-019 is still open and private AI drafting on macOS remains blocked.
 
 <a id="mvp-021"></a>
 ### MVP-021 — Resolve evidence locations
