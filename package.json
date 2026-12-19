@@ -1,0 +1,19 @@
+{
+  "name": "quiz",
+  "version": "0.0.0",
+  "private": true,
+  "packageManager": "npm@11.21.3",
+  "engines": {
+    "node": "26.15.1",
+    "npm": "11.21.3"
+  },
+  "workspaces": [
+    "packages/core",
+    "packages/cli",
+    "apps/server",
+    "apps/web"
+  ],
+  "devDependencies": {
+    "typescript": "7.1.2"
+  }
+}

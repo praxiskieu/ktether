@@ -2,7 +2,7 @@
 
 Design for a local engineering quiz MVP: selected Git and Markdown sources → AI-assisted draft → engineering review → validated JSON package → browser quiz.
 
-The repository currently contains design documents only. Installation commands, application code, JSON Schemas, and executable tests are not yet available.
+The TypeScript workspace scaffold is available for development. The application, JSON Schemas, and test commands are planned.
 
 - [MVP scope](docs/MVP_SCOPE.md)
 - [MVP task backlog](docs/MVP_TASKS.md)
@@ -26,14 +26,25 @@ The open-source ambition is 10,000 GitHub stars. The first delivery goal is a cr
 
 - [UI reference gallery and prototype](assets/ui-reference/index.html)
 
+## Build the workspace scaffold
+
+Use Node.js 26.15.1 and npm 11.21.3, as pinned in [package.json](package.json). From the repository root, install the locked dependencies and compile the four workspace entry points.
+
+```bash
+npm ci
+npm run build --workspaces
+```
+
+Use `npm run build --workspace @quiz/core` to compile the shared package by itself. Each workspace emits to its own `dist/` directory.
+
 ## Develop with Codex
 
 From a Codex session opened at the repository root, use the [quiz-mvp-dev skill](.agents/skills/quiz-mvp-dev/SKILL.md) directly or ask Codex to delegate a scoped task to the [quiz_mvp_dev agent](.codex/agents/quiz_mvp_dev.toml).
 
 ```text
-Use $quiz-mvp-dev to implement MVP-001 and verify its definition of done.
+Use $quiz-mvp-dev to implement MVP-002 and verify its definition of done.
 ```
 
 ```text
-Delegate MVP-001 to quiz_mvp_dev and report its changes and check results.
+Delegate MVP-002 to quiz_mvp_dev and report its changes and check results.
 ```

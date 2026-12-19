@@ -35,21 +35,21 @@ MVP-061–MVP-064 are small UI tasks added after the reference was approved. Exi
 | M5 — Pilot | MVP-048–MVP-052 | Three teams complete the measured pilot; blocking failures are fixed and retried. |
 | M6 — Release and adoption | MVP-053–MVP-060 | Public v0.1 has license, contribution/reporting paths, release evidence, and a feedback loop. |
 
-Start with **MVP-001**. The first integrated demonstration is **MVP-041**, after authoring and learner dependencies pass.
+Continue with **MVP-002** after the workspace scaffold. The first integrated demonstration is **MVP-041**, after authoring and learner dependencies pass.
 
 ## M1 — Content core
 
 <a id="mvp-001"></a>
 ### MVP-001 — Initialize the TypeScript workspaces
 
-- [ ] **Status:** To do.
+- [x] **Status:** Complete.
 - **Owner:** Developer
 - **Description:** Create the four module directories and root npm workspace configuration from the delivery plan.
 - **DoD:** Node.js 26 and npm 11 versions are pinned; lockfile is committed; a clean npm ci succeeds; core, CLI, server, and web build entry points exist.
 - **Example:** packages/core builds independently of apps/web.
 - **Dependencies:** None.
 - **References:** [Delivery plan](MVP_DELIVERY_PLAN.md), [Architecture](../ARCHITECTURE.md)
-- **Completion evidence:** Pending.
+- **Completion evidence:** A clean temporary copy passed `npm ci` on Linux x64 with Node.js 26.15.1 and npm 11.21.3. `npm run build --workspace @quiz/core` produced the shared module and declaration before any web output existed. `npm run build --workspaces` compiled all four entry points, and Node imported each emitted entry point and the `@quiz/core` package export.
 
 <a id="mvp-002"></a>
 ### MVP-002 — Add shared developer check commands

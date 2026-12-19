@@ -25,7 +25,7 @@ Node.js 26 is listed as LTS in the [official release table](https://nodejs.org/e
 
 ## Command contract
 
-These are implementation acceptance commands. They are not executable in the current documentation-only repository. Root npm scripts dispatch to the CLI and apps; flags after `--` are passed to the command. Do not publish them as a working quickstart until the clean-checkout acceptance run passes.
+These are the target acceptance commands. The [workspace scaffold](../README.md#build-the-workspace-scaffold) supports `npm ci` and workspace builds. The remaining root commands are planned. Root npm scripts will dispatch to the CLI and apps; flags after `--` pass to the command. Publish the application quickstart after the clean-checkout acceptance run passes.
 
 ```bash
 npm ci
@@ -81,4 +81,4 @@ Track adoption through voluntary pilot follow-ups and public issues: independent
 
 ## Status
 
-Architecture and pilot decisions are resolved here. M1–M6 remain unimplemented or unverified until their artifacts and acceptance evidence exist. This repository is not yet a runnable quiz platform. The next authorized implementation unit is M1, followed by the synthetic flow through M4 before recruiting pilot users.
+Architecture and pilot decisions are resolved here. M1 has a TypeScript workspace scaffold. See the [task backlog](MVP_TASKS.md) for completion evidence. Complete the synthetic flow through M4 before recruiting pilot users.
