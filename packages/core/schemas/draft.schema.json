@@ -1,26 +1,34 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Quiz draft version 1",
+  "$id": "urn:quiz:schema:v1:draft",
+  "$ref": "#/$defs/authoringDocument",
   "type": "object",
-  "required": [
-    "schemaVersion", "sourceSet", "sourceFiles", "topic", "engineeringProcesses",
-    "contentWorkflow", "generationRun", "quiz", "questions"
-  ],
   "properties": {
-    "schemaVersion": { "const": "1" },
-    "sourceSet": { "$ref": "#/$defs/sourceSet" },
-    "sourceFiles": { "type": "array", "items": { "$ref": "#/$defs/sourceFile" } },
-    "topic": { "$ref": "#/$defs/topic" },
-    "engineeringProcesses": { "type": "array", "items": { "$ref": "#/$defs/engineeringProcess" } },
-    "contentWorkflow": { "$ref": "#/$defs/contentWorkflow" },
-    "generationRun": { "$ref": "#/$defs/generationRun" },
-    "quiz": { "$ref": "#/$defs/quiz" },
     "questions": { "type": "array", "items": { "$ref": "#/$defs/draftQuestion" } }
   },
   "$defs": {
+    "authoringDocument": {
+      "type": "object",
+      "required": [
+        "schemaVersion", "sourceSet", "sourceFiles", "topic", "engineeringProcesses",
+        "contentWorkflow", "generationRun", "quiz", "questions"
+      ],
+      "properties": {
+        "schemaVersion": { "const": "1" },
+        "sourceSet": { "$ref": "#/$defs/sourceSet" },
+        "sourceFiles": { "type": "array", "items": { "$ref": "#/$defs/sourceFile" } },
+        "topic": { "$ref": "#/$defs/topic" },
+        "engineeringProcesses": { "type": "array", "items": { "$ref": "#/$defs/engineeringProcess" } },
+        "contentWorkflow": { "$ref": "#/$defs/contentWorkflow" },
+        "generationRun": { "$ref": "#/$defs/generationRun" },
+        "quiz": { "$ref": "#/$defs/quiz" },
+        "questions": { "type": "array" }
+      }
+    },
     "nonBlankString": { "type": "string", "pattern": "\\S" },
     "positiveInteger": { "type": "integer", "minimum": 1 },
-    "sourceVersion": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "sha256": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
     "ids": {
       "type": "array",
       "items": { "$ref": "#/$defs/nonBlankString" },
@@ -70,7 +78,7 @@
         "rootId": { "$ref": "#/$defs/nonBlankString" },
         "path": { "$ref": "#/$defs/nonBlankString" },
         "kind": { "enum": ["git", "markdown"] },
-        "version": { "$ref": "#/$defs/sourceVersion" },
+        "version": { "$ref": "#/$defs/sha256" },
         "gitCommit": {
           "anyOf": [
             { "type": "null" },
@@ -89,7 +97,7 @@
       "required": ["sourceFileId", "sourceVersion"],
       "properties": {
         "sourceFileId": { "$ref": "#/$defs/nonBlankString" },
-        "sourceVersion": { "$ref": "#/$defs/sourceVersion" },
+        "sourceVersion": { "$ref": "#/$defs/sha256" },
         "heading": { "$ref": "#/$defs/nonBlankString" },
         "lineStart": { "$ref": "#/$defs/positiveInteger" },
         "lineEnd": { "$ref": "#/$defs/positiveInteger" }
@@ -173,17 +181,28 @@
         "text": { "$ref": "#/$defs/nonBlankString" }
       }
     },
-    "draftReview": {
+    "unapprovedReview": {
       "type": "object",
       "required": ["status"],
       "properties": {
-        "status": { "const": "draft" },
+        "status": { "enum": ["draft", "rejected"] },
         "reviewerName": false,
         "reviewedAt": false,
         "contentDigest": false
       }
     },
     "draftQuestion": {
+      "$ref": "#/$defs/question",
+      "type": "object",
+      "properties": {
+        "review": {
+          "$ref": "#/$defs/unapprovedReview",
+          "type": "object",
+          "properties": { "status": { "const": "draft" } }
+        }
+      }
+    },
+    "question": {
       "type": "object",
       "required": [
         "id", "quizId", "prompt", "type", "choices", "correctChoiceIds",
@@ -198,7 +217,7 @@
         "correctChoiceIds": { "$ref": "#/$defs/ids" },
         "explanation": { "type": ["string", "null"] },
         "sourceRefs": { "$ref": "#/$defs/sourceReferences" },
-        "review": { "$ref": "#/$defs/draftReview" },
+        "review": { "type": "object" },
         "evidenceGap": { "$ref": "#/$defs/nonBlankString" }
       },
       "if": { "required": ["evidenceGap"], "properties": { "evidenceGap": true } },

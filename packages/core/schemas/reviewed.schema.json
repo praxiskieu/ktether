@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:quiz:schema:v1:reviewed",
+  "title": "Reviewed quiz version 1",
+  "$ref": "urn:quiz:schema:v1:draft#/$defs/authoringDocument",
+  "type": "object",
+  "properties": {
+    "questions": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          { "$ref": "#/$defs/approvedQuestion" },
+          { "$ref": "#/$defs/unapprovedQuestion" }
+        ]
+      }
+    }
+  },
+  "$defs": {
+    "approvedReview": {
+      "type": "object",
+      "required": ["status", "reviewerName", "reviewedAt", "contentDigest"],
+      "properties": {
+        "status": { "const": "approved" },
+        "reviewerName": { "$ref": "urn:quiz:schema:v1:draft#/$defs/nonBlankString" },
+        "reviewedAt": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}[Tt][0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]+)?(?:[Zz]|\\+00:00)$"
+        },
+        "contentDigest": { "$ref": "urn:quiz:schema:v1:draft#/$defs/sha256" }
+      }
+    },
+    "approvedQuestion": {
+      "$ref": "urn:quiz:schema:v1:draft#/$defs/question",
+      "type": "object",
+      "properties": {
+        "review": { "$ref": "#/$defs/approvedReview" },
+        "evidenceGap": false
+      }
+    },
+    "unapprovedQuestion": {
+      "$ref": "urn:quiz:schema:v1:draft#/$defs/question",
+      "type": "object",
+      "properties": {
+        "review": { "$ref": "urn:quiz:schema:v1:draft#/$defs/unapprovedReview" }
+      }
+    }
+  }
+}

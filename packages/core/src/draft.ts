@@ -85,22 +85,25 @@ export interface Choice {
 
 export type QuestionType = "single_answer" | "multiple_answer";
 
-export interface DraftReview {
-  status: "draft";
+export interface UnapprovedReview {
+  status: "draft" | "rejected";
   reviewerName?: never;
   reviewedAt?: never;
   contentDigest?: never;
 }
 
-interface DraftQuestionFields {
+export interface DraftReview extends UnapprovedReview {
+  status: "draft";
+}
+
+interface QuestionFields {
   id: string;
   quizId: string;
   prompt: string;
   choices: [Choice, Choice, ...Choice[]];
-  review: DraftReview;
 }
 
-type SupportedDraftAnswer = {
+type SupportedAnswer = {
   explanation: string;
   sourceRefs: [SourceReference, ...SourceReference[]];
   evidenceGap?: never;
@@ -109,7 +112,7 @@ type SupportedDraftAnswer = {
   | { type: "multiple_answer"; correctChoiceIds: [string, string, ...string[]] }
 );
 
-interface UnresolvedDraftAnswer {
+interface UnresolvedAnswer {
   type: QuestionType;
   evidenceGap: string;
   correctChoiceIds: [];
@@ -117,7 +120,11 @@ interface UnresolvedDraftAnswer {
   sourceRefs: SourceReference[];
 }
 
-export type DraftQuestion = DraftQuestionFields & (SupportedDraftAnswer | UnresolvedDraftAnswer);
+export type AnsweredQuestion = QuestionFields & SupportedAnswer;
+
+export type Question = AnsweredQuestion | (QuestionFields & UnresolvedAnswer);
+
+export type DraftQuestion = Question & { review: DraftReview };
 
 export interface DraftQuizDocument {
   schemaVersion: "1";

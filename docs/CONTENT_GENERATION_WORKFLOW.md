@@ -67,7 +67,7 @@ Run local validation before asking for engineering review. Check JSON parsing, r
 
 ### 5. Get engineering approval
 
-An engineering reviewer opens the draft JSON and the original Git or Markdown documents. For **each** question, the reviewer checks the answer, explanation, learning goal, and cited source at the recorded version. The reviewer then marks the question `approved` or `rejected` and records their name, UTC review time, and the digest of the exact reviewed content in the JSON. The local review tool prepares the candidate digest before approval; it cannot refresh an existing approval. See `MVP_REVIEW_DECISIONS.md` for the digest definition. The file records the review decision; it does not authenticate the reviewer.
+An engineering reviewer opens the draft JSON and the original Git or Markdown documents. For **each** question, the reviewer checks the answer, explanation, learning goal, and cited source at the recorded version. For approval, the reviewer records their name, UTC review time, and the digest of the exact reviewed content. Rejection clears those approval fields. The local review tool prepares the candidate digest before approval and preserves the recorded digest after approval. See the [reviewed schema](CONTENT_MODEL.md#reviewed-schema-version-1) and [MVP review decisions](MVP_REVIEW_DECISIONS.md).
 
 Rejected questions stay out of the learner package. A question that needs changes remains a draft until it is corrected and reviewed again. If an approved question's answer, explanation, or evidence changes, clear its approval and request engineering review again.
 

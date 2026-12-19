@@ -35,7 +35,7 @@ MVP-061–MVP-064 are small UI tasks added after the reference was approved. Exi
 | M5 — Pilot | MVP-048–MVP-052 | Three teams complete the measured pilot; blocking failures are fixed and retried. |
 | M6 — Release and adoption | MVP-053–MVP-060 | Public v0.1 has license, contribution/reporting paths, release evidence, and a feedback loop. |
 
-Continue with **MVP-004** after the draft schema. The first integrated demonstration is **MVP-041**, after authoring and learner dependencies pass.
+Continue with **MVP-005** after the reviewed schema. The first integrated demonstration is **MVP-041**, after authoring and learner dependencies pass.
 
 ## M1 — Content core
 
@@ -78,14 +78,14 @@ Continue with **MVP-004** after the draft schema. The first integrated demonstra
 <a id="mvp-004"></a>
 ### MVP-004 — Define the reviewed JSON Schema
 
-- [ ] **Status:** To do.
+- [x] **Status:** Complete.
 - **Owner:** Developer
 - **Description:** Extend the draft shape with explicit per-question review records.
 - **DoD:** Approved records require a nonempty reviewer, UTC timestamp, and digest; rejected/draft records cannot retain active approval metadata; fixtures cover all three states.
 - **Example:** An approved question without reviewedAt fails validation.
 - **Dependencies:** [MVP-003](#mvp-003)
 - **References:** [Content model](CONTENT_MODEL.md), [Review decisions](MVP_REVIEW_DECISIONS.md)
-- **Completion evidence:** Pending.
+- **Completion evidence:** On Linux x64, a clean `npm ci`, workspace builds and type checks, and all 35 Vitest tests passed. Strict Ajv validation accepted the mixed-state synthetic fixture and rejected missing or malformed approval fields, retained approval metadata on draft or rejected records, and approval with unresolved evidence.
 
 <a id="mvp-005"></a>
 ### MVP-005 — Define the published JSON Schema

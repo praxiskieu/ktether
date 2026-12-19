@@ -59,6 +59,17 @@ When evidence is missing, unclear, or conflicting, set `evidenceGap` to a nonbla
 
 The schema checks record structure and field constraints. Later validation checks ID relationships, actual source paths and locations, and evidence freshness.
 
+### Reviewed schema version 1
+
+A reviewed file uses the same top-level fields as a draft and can contain `draft`, `rejected`, and `approved` questions. Import the [reviewed schema](../packages/core/schemas/reviewed.schema.json) from `@quiz/core/schemas/reviewed.schema.json` and the `ReviewedQuizDocument` type from `@quiz/core`. Register the draft schema with the same Ajv 2020-12 instance before compiling the reviewed schema. Both use the `date-time` format.
+
+| Review status | Required content |
+| --- | --- |
+| `draft` or `rejected` | Omit `reviewerName`, `reviewedAt`, and `contentDigest`. An unresolved question can retain its `evidenceGap`. |
+| `approved` | Supply a nonblank `reviewerName`, a UTC RFC 3339 `reviewedAt` timestamp using `Z` or `+00:00`, and a `contentDigest` with the `sha256:` prefix and 64 lowercase hexadecimal digits. Provide a supported answer, explanation, and source references, and omit `evidenceGap`. |
+
+The schema checks the digest format. Approval still requires a human decision, and the reviewed-content checks defined in [MVP review decisions](MVP_REVIEW_DECISIONS.md) verify the digest against the exact reviewed content.
+
 ### Content version
 
 `schemaVersion` identifies the JSON format. `contentVersion` identifies one quiz revision. They serve different purposes: changing an answer or explanation changes the content version; changing the file format changes the schema version. A question keeps its stable ID when it is edited so its evidence and review can be tracked. Editing a previously approved question clears its approval and requires engineering review again.

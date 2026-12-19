@@ -2,7 +2,7 @@
 
 Design for a local engineering quiz MVP: selected Git and Markdown sources → AI-assisted draft → engineering review → validated JSON package → browser quiz.
 
-The TypeScript workspace scaffold, developer checks, and version 1 draft schema are available. The reviewed and published schemas and the quiz application are planned.
+The TypeScript workspace scaffold, developer checks, and version 1 draft and reviewed schemas are available. The published schema and quiz application are planned.
 
 - [MVP scope](docs/MVP_SCOPE.md)
 - [MVP task backlog](docs/MVP_TASKS.md)
@@ -37,16 +37,16 @@ npm run typecheck
 npm test
 ```
 
-The build compiles core first, then CLI, server, and web. Each workspace emits to its own `dist/` directory. Use `npm run build --workspace @quiz/core` to compile core by itself. The type check covers all four workspaces without emitting files. Vitest checks the TypeScript configuration and the [version 1 draft schema](docs/CONTENT_MODEL.md#draft-schema-version-1). Browser E2E, demo, authoring, and server commands remain planned.
+The build compiles core first, then CLI, server, and web. Each workspace emits to its own `dist/` directory. Use `npm run build --workspace @quiz/core` to compile core by itself. The type check covers all four workspaces without emitting files. Vitest checks the TypeScript configuration and the version 1 [draft](docs/CONTENT_MODEL.md#draft-schema-version-1) and [reviewed](docs/CONTENT_MODEL.md#reviewed-schema-version-1) schemas. Browser E2E, demo, authoring, and server commands remain planned.
 
 ## Develop with Codex
 
 From a Codex session opened at the repository root, use the [quiz-mvp-dev skill](.agents/skills/quiz-mvp-dev/SKILL.md) directly or ask Codex to delegate a scoped task to the [quiz_mvp_dev agent](.codex/agents/quiz_mvp_dev.toml).
 
 ```text
-Use $quiz-mvp-dev to implement MVP-004 and verify its definition of done.
+Use $quiz-mvp-dev to implement MVP-005 and verify its definition of done.
 ```
 
 ```text
-Delegate MVP-004 to quiz_mvp_dev and report its changes and check results.
+Delegate MVP-005 to quiz_mvp_dev and report its changes and check results.
 ```
