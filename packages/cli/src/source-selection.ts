@@ -33,8 +33,12 @@ export class SourcePathError extends Error {
   }
 }
 
-function sourceFailure(rootId: string, error: unknown) {
-  const code = error instanceof SourcePathError ? error.code : "source_unreadable";
+function sourceFailure(rootId: string, error: unknown, reportMissing = false) {
+  let code: SourcePathCode = "source_unreadable";
+  if (error instanceof SourcePathError) code = error.code;
+  else if (reportMissing && error instanceof Error && "code" in error && error.code === "ENOENT") {
+    code = "source_missing";
+  }
   return validationFailure("collect", [{ code, record: "sourceRoot", id: rootId }]);
 }
 
@@ -104,6 +108,7 @@ async function openCheckedFile(root: RootState, absolute: string, selected: BigI
 interface SourceSelectionPolicy {
   filesOnly?: boolean;
   expectedRootPaths?: ReadonlyMap<string, string>;
+  reportMissing?: boolean;
   checkPath(absolute: string, directory: boolean): Promise<void>;
   acceptFile(rootId: string, path: string, openFile: () => Promise<FileHandle>): Promise<void>;
 }
@@ -138,7 +143,7 @@ async function walk(
           try {
             return { ok: true, value: await openFile() };
           } catch (error) {
-            return sourceFailure(root.root.id, error);
+            return sourceFailure(root.root.id, error, policy?.reportMissing);
           }
         },
       });
@@ -187,7 +192,7 @@ export async function walkSourceSelection(
       roots.set(state.root.id, state);
       result.roots.push({ ...state.root });
     } catch (error) {
-      return sourceFailure(configured.id, error);
+      return sourceFailure(configured.id, error, policy?.reportMissing);
     }
   }
 
@@ -206,7 +211,7 @@ export async function walkSourceSelection(
       await walk(root, absolute, true, result, policy);
       selectedPaths.add(absolute);
     } catch (error) {
-      return sourceFailure(selection.rootId, error);
+      return sourceFailure(selection.rootId, error, policy?.reportMissing);
     }
   }
 

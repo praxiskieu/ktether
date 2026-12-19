@@ -100,7 +100,13 @@ The exporter must stop with an actionable error if an approved question fails va
 
 ### 7. Check for source changes
 
-When the creator wants to refresh content, the local change check compares the current file-byte SHA-256 fingerprint with the version recorded for each cited source. It lists affected approved question IDs for engineering review. A source change is a reason to inspect a question; it does not prove the answer is wrong. Regenerated or edited questions need a new content version and engineering approval before a new package is exported.
+Use the local change check to find questions that need engineering review.
+
+```bash
+npm run --silent check-sources -- --input ./published/quiz-1.json --config ./quiz.config.json
+```
+
+The command compares current file bytes with the fingerprints stored in the published package. It lists affected question IDs for changed, missing, or unreadable evidence, including evidence cited only by a linked process. A new Git commit with unchanged bytes needs no evidence review. The report leaves approvals, evidence versions, and the published package intact. Regenerated or edited questions need a new content version and engineering approval before a new package is exported.
 
 ## Ready-to-use checklist
 

@@ -1,4 +1,3 @@
-import { relative } from "node:path";
 import {
   validationFailure,
   type EvidenceLocationIssue,
@@ -10,9 +9,8 @@ import {
 } from "@quiz/core";
 import { createEvidenceLocationResolver } from "./evidence-location.js";
 import type { EvidenceLineRange } from "./evidence-location.js";
-import { isContained, scopedPath } from "./path-scope.js";
 import { loadProjectConfig, type ProjectConfig } from "./project-config.js";
-import { collectSourceInputs } from "./source-inputs.js";
+import { collectSourceInputs, findConfiguredSourceSelection } from "./source-inputs.js";
 import { readSourceManifest } from "./source-manifest.js";
 
 type AuthoringStage = "draft" | "reviewed";
@@ -41,16 +39,6 @@ function evidenceOwners(document: ReviewedQuizDocument, stage: AuthoringStage): 
     ...questions.map(({ id, sourceRefs }) => ({ record: "question" as const, id, sourceRefs })),
     ...processes.map(({ id, sourceRefs }) => ({ record: "engineeringProcess" as const, id, sourceRefs })),
   ];
-}
-
-function selectedPath(config: ProjectConfig, source: SourceFile): ProjectConfig["selectedPaths"][number] | undefined {
-  const root = config.sourceRoots.find(({ id }) => id === source.rootId);
-  if (!root) return;
-  const absolutePath = scopedPath(root.path, source.path);
-  if (!absolutePath || !source.path || relative(root.path, absolutePath) !== source.path) return;
-  if (!config.selectedPaths.some((selection) =>
-    selection.rootId === root.id && isContained(selection.absolutePath, absolutePath))) return;
-  return { rootId: root.id, path: source.path, absolutePath };
 }
 
 function sourceMismatch(id: string): EvidenceLocationIssue {
@@ -95,7 +83,7 @@ export async function resolveAuthoringEvidence(
       issues.push(sourceMismatch(id));
       continue;
     }
-    const selection = selectedPath(config, file);
+    const selection = findConfiguredSourceSelection(config, file);
     if (!selection) {
       issues.push(sourceMismatch(id));
       continue;

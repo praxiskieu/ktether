@@ -230,6 +230,8 @@ The Node.js entry point `@quiz/core/package-validation` exports `validatePublish
 
 The server validates package structure, relationships, recorded reference versions, scoring rules, and approval digests without opening source paths. Source existence, locations, and freshness are checked only during authoring/export. A valid published package can load when its original sources are unavailable. The UI labels evidence as the recorded version, with current freshness unchecked. Existing packages are retained after a source change; the operator may withdraw one by removing its published file. A subsequent reload updates the quiz index. See `MVP_REVIEW_DECISIONS.md` for details.
 
+The CLI's `checkPublishedSources(input, configPath)` checks published evidence against the current configured selections. Its comparison uses the fingerprints stored in the published package, so recollecting sources does not reset the baseline. Each issue identifies the source and lists its affected questions once in quiz order. The check reads source bytes without updating the package, manifest, or approvals.
+
 ## Validation diagnostics
 
 The authoring CLI runs package validation first. It then matches cited source records against the local manifest, limits access to the project's configured selections, and uses fresh bytes to verify fingerprints and evidence locations. Draft validation checks all citations and reports `evidence_unresolved` by question ID. Reviewed validation checks citations on approved questions and their linked engineering process. Neither stage writes review metadata, the manifest, or published content.

@@ -1,8 +1,8 @@
 import { Buffer } from "node:buffer";
 import { realpath, type FileHandle } from "node:fs/promises";
 import { basename, relative, resolve, sep } from "node:path";
-import { validationFailure, type ValidationResult } from "@quiz/core";
-import { isContained } from "./path-scope.js";
+import { validationFailure, type SourceFile, type ValidationResult } from "@quiz/core";
+import { isContained, scopedPath } from "./path-scope.js";
 import type { ProjectConfig } from "./project-config.js";
 import { createGitIgnoreCheck, hasErrorCode } from "./source-git.js";
 import { SourcePathError, walkSourceSelection, type ResolvedSourceSelection } from "./source-selection.js";
@@ -22,6 +22,19 @@ export interface CollectedSourceInput {
 export interface CollectedSourceInputs extends Omit<ResolvedSourceSelection, "files"> {
   files: CollectedSourceInput[];
   totalBytes: number;
+}
+
+/** Matches a recorded file to the operator's configured selection without opening it. */
+export function findConfiguredSourceSelection(
+  config: ProjectConfig, source: SourceFile,
+): ProjectConfig["selectedPaths"][number] | undefined {
+  const root = config.sourceRoots.find(({ id }) => id === source.rootId);
+  if (!root) return;
+  const absolutePath = scopedPath(root.path, source.path);
+  if (!absolutePath || !source.path || relative(root.path, absolutePath) !== source.path) return;
+  if (!config.selectedPaths.some((selection) =>
+    selection.rootId === root.id && isContained(selection.absolutePath, absolutePath))) return;
+  return { rootId: root.id, path: source.path, absolutePath };
 }
 
 async function workspacePaths(config: ProjectConfig): Promise<Set<string>> {
@@ -49,7 +62,7 @@ function isExcluded(absolute: string, workspaces: ReadonlySet<string>): boolean 
   });
 }
 
-async function readBoundedText(handle: FileHandle, buffer: Buffer): Promise<Buffer> {
+async function readBoundedBytes(handle: FileHandle, buffer: Buffer): Promise<Buffer> {
   const maxBytes = buffer.length - 1;
   if ((await handle.stat({ bigint: true })).size > BigInt(maxBytes)) {
     throw new SourcePathError("source_file_too_large");
@@ -63,7 +76,10 @@ async function readBoundedText(handle: FileHandle, buffer: Buffer): Promise<Buff
   }
   if (offset > maxBytes) throw new SourcePathError("source_file_too_large");
 
-  const bytes = buffer.subarray(0, offset);
+  return Buffer.from(buffer.subarray(0, offset));
+}
+
+function checkText(bytes: Buffer): void {
   let text: string;
   try {
     text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
@@ -73,13 +89,14 @@ async function readBoundedText(handle: FileHandle, buffer: Buffer): Promise<Buff
   if (/\p{Cc}/u.test(text.replace(/[\t\n\r\f]/g, ""))) {
     throw new SourcePathError("source_unsupported");
   }
-  return Buffer.from(bytes);
 }
 
 /** Collects exact, bounded text bytes from the validated selections. */
 export async function collectSourceInputs(
   config: ProjectConfig,
-  { filesOnly = false, expectedRootPaths }: { filesOnly?: boolean; expectedRootPaths?: ReadonlyMap<string, string> } = {},
+  {
+    filesOnly = false, expectedRootPaths, checkFingerprint = false,
+  }: { filesOnly?: boolean; expectedRootPaths?: ReadonlyMap<string, string>; checkFingerprint?: boolean } = {},
 ): Promise<ValidationResult<CollectedSourceInputs>> {
   let workspaces: Set<string>;
   try {
@@ -98,6 +115,7 @@ export async function collectSourceInputs(
   const selection = await walkSourceSelection(config, {
     filesOnly,
     expectedRootPaths,
+    reportMissing: checkFingerprint,
     async checkPath(absolute, directory) {
       if (isExcluded(absolute, workspaces)) throw new SourcePathError("source_excluded");
       const name = basename(absolute).toLowerCase();
@@ -110,10 +128,11 @@ export async function collectSourceInputs(
       const handle = await openFile();
       let bytes: Buffer;
       try {
-        bytes = await readBoundedText(handle, buffer);
+        bytes = await readBoundedBytes(handle, buffer);
       } finally {
         await handle.close();
       }
+      if (!checkFingerprint) checkText(bytes);
 
       if (files.length >= maxFiles) throw new SourcePathError("source_count_limit");
       if (totalBytes + bytes.length > maxTotalBytes) throw new SourcePathError("source_total_limit");

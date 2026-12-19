@@ -8,6 +8,7 @@ import { loadProjectConfig } from "./project-config.js";
 import { publishApprovedPackage } from "./publish-package.js";
 import { formatReviewCandidate, prepareReviewCandidate } from "./review-candidate.js";
 import { persistReviewDecision, readReviewSnapshot } from "./review-decision.js";
+import { checkPublishedSources } from "./source-changes.js";
 import { collectSourceManifest } from "./source-manifest.js";
 import { stageSourceInputs } from "./source-staging.js";
 
@@ -26,6 +27,7 @@ const collectUsage = "Usage: npm run collect -- [--config <file>]";
 const stageUsage = "Usage: npm run stage -- [--config <file>]";
 const reviewUsage = "Usage: npm run review -- --input <file> --question <id> --decision <approved|rejected> [--reviewer <name>] [--config <file>] [--apply]";
 const exportUsage = "Usage: npm run export -- --input <file> [--out <directory>] [--config <file>]";
+const checkSourcesUsage = "Usage: npm run check-sources -- --input <published-file> [--config <file>]";
 const commands = new Map<string, Command>([
   ["collect", {
     usage: collectUsage,
@@ -59,6 +61,12 @@ const commands = new Map<string, Command>([
     summary: "Validate and atomically publish an approved quiz package.",
     options: { input: { type: "string" }, out: { type: "string" }, config: { type: "string" } },
     run: exportQuiz,
+  }],
+  ["check-sources", {
+    usage: checkSourcesUsage,
+    summary: "Report questions affected by changed or unavailable published evidence.",
+    options: { input: { type: "string" }, config: { type: "string" } },
+    run: checkSources,
   }],
 ]);
 
@@ -258,6 +266,34 @@ async function exportQuiz({ input, out, config }: OptionValues): Promise<ExitCod
     return 1;
   }
   process.stdout.write(`[export] Published ${result.value.package.questions.length} approved question(s).\n`);
+  return 0;
+}
+
+async function checkSources({ input, config }: OptionValues): Promise<ExitCode> {
+  if (typeof input !== "string" || !input.trim()
+    || (config !== undefined && (typeof config !== "string" || !config.trim()))) {
+    return argumentFailure(checkSourcesUsage);
+  }
+
+  let text: string;
+  try {
+    text = new TextDecoder("utf-8", { fatal: true }).decode(await readFile(input));
+  } catch {
+    reportFailure(validationFailure("check-sources", [{ code: "input_unreadable" }]));
+    return 1;
+  }
+  const document = parseValidationJson(text, "published");
+  if (!document.ok) {
+    reportFailure(document);
+    return 1;
+  }
+
+  const result = await checkPublishedSources(document.value, config);
+  if (!result.ok) {
+    reportFailure(result);
+    return 1;
+  }
+  process.stdout.write("[check-sources] All cited source bytes match their recorded versions.\n");
   return 0;
 }
 

@@ -36,6 +36,7 @@ npm run validate -- --stage reviewed --input ./drafts/quiz.json --config ./quiz.
 npm run --silent review -- --input ./drafts/quiz.json --question q-1 --reviewer "Reviewer" --decision approved --config ./quiz.config.json
 npm run --silent review -- --input ./drafts/quiz.json --question q-1 --reviewer "Reviewer" --decision approved --config ./quiz.config.json --apply
 npm run export -- --input ./drafts/quiz.json --out ./published --config ./quiz.config.json
+npm run check-sources -- --input ./published/quiz-1.json --config ./quiz.config.json
 ```
 
 Collection reads the configured selection and writes `source-manifest.json` under `paths.inputs`. Omit `--config` to use `quiz.config.json` in the current directory. The command prints file, byte, and skipped-entry counts. A failed collection or write preserves the previous manifest.
@@ -48,6 +49,8 @@ The `review` command previews one question in an interactive terminal. Choose `-
 
 Export publishes `<quiz-id>.json` under the configured `paths.published` directory. Omit `--out` to use that directory directly. If supplied, `--out` must identify the same directory. A quiz ID starts with an ASCII letter or digit and contains up to 120 letters, digits, periods, underscores, or hyphens. Export validates the previous package, checks the new content version and current evidence, then validates the serialized temporary package before replacing the published file. A failed export preserves the previous file.
 
+`check-sources` validates a published package and checks its recorded fingerprints against the currently configured selections. It reports changed, missing, and unreadable sources by ID with their affected question IDs, including questions linked through an engineering process. It returns 0 when all cited bytes match, 1 for any issue, and 2 for invalid command arguments. Omit `--config` to use `quiz.config.json` in the current directory.
+
 | Exit code | Meaning |
 | --- | --- |
 | `0` | Command succeeded or displayed help. |
@@ -59,7 +62,6 @@ The remaining target commands are planned.
 ```bash
 npm run test:e2e
 npm run demo
-npm run check-sources -- --input ./published/quiz-1.json
 npm start -- --published ./published --port 4317
 npm run backup -- --config ./quiz.config.json --destination /approved-backup/quiz
 npm run restore -- --snapshot /approved-backup/quiz/snapshot-id --destination ./restored-quiz
@@ -83,7 +85,7 @@ npm run restore -- --snapshot /approved-backup/quiz/snapshot-id --destination ./
 
 The collector uses `projectId` as `sourceSet.id` and loaded `sourceRoots` for manifest `sourceSet.roots` after checking and canonicalizing each root. Each loaded selection retains its `rootId` and normalized relative `path`, and exposes an `absolutePath` for manifest `sourceSet.selectedPaths`. Resolved collection settings become `sourceSet.collectionConfig`. The collector assigns each file record its root ID and root-relative path, then records fingerprints and Git metadata from the actual filesystem. Topic and requested count supply the generation inputs. See the [content model](CONTENT_MODEL.md) and [synthetic example](../examples/retry-runbook/README.md).
 
-Export filters draft/rejected records and validates the complete resulting package. Server loading applies package-only checks. The planned `check-sources` command returns 1 when evidence changed or disappeared and prints affected IDs. No-content export is a failure. Ctrl+C gracefully stops the foreground server; there is no background daemon in v0.1.
+Export filters draft and rejected records and validates the resulting package. Server loading applies package-only checks. Export fails if no approved questions remain. Ctrl+C stops the foreground server.
 
 ## Backup and restore contract
 

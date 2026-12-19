@@ -356,14 +356,14 @@ Continue with **MVP-019** after provider-independent authoring instructions. The
 <a id="mvp-027"></a>
 ### MVP-027 — Report questions affected by source changes
 
-- [ ] **Status:** To do.
+- [x] **Status:** Complete.
 - **Owner:** Developer
 - **Description:** Implement check-sources without altering recorded evidence or approval.
 - **DoD:** Changed, missing, and unreadable sources report dependent question IDs, including process-only dependencies; unchanged bytes in a new commit do not report content change; exit codes match the delivery contract.
 - **Example:** Editing a process-only source lists q-2 and does not silently update its version.
 - **Dependencies:** [MVP-013](#mvp-013), [MVP-016](#mvp-016), [MVP-021](#mvp-021)
 - **References:** [Review decisions](MVP_REVIEW_DECISIONS.md), [Test plan](TEST_PLAN.md), [Delivery plan](MVP_DELIVERY_PLAN.md)
-- **Completion evidence:** Pending.
+- **Completion evidence:** `npm run check` passed all 235 tests. Synthetic CLI and API checks covered changed, missing, unreadable, and process-only evidence, unchanged bytes in a new Git commit, safe identifiers, and preservation of the published package and manifest. The CLI returned exit 0 for matching sources, 1 for stale evidence, and 2 for invalid arguments.
 
 ## M3 — Learner
 

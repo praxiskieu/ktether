@@ -1,4 +1,5 @@
-export type ValidationStage = "cli" | "config" | "collect" | "stage" | "draft" | "review" | "reviewed" | "export" | "published";
+export type ValidationStage =
+  | "cli" | "config" | "collect" | "stage" | "draft" | "review" | "reviewed" | "export" | "published" | "check-sources";
 
 export type ValidationRecord =
   | "project" | "sourceSet" | "sourceRoot" | "sourceFile" | "topic" | "generationRun"
@@ -29,11 +30,18 @@ interface ApprovalIntegrityIssue {
 
 export interface SourcePathIssue {
   code: "source_outside_root" | "source_symlink" | "source_not_regular"
-    | "source_path_changed" | "source_unreadable" | "source_open_unsupported"
+    | "source_path_changed" | "source_unreadable" | "source_missing" | "source_open_unsupported"
     | "source_excluded" | "source_unsupported" | "source_git_ignore_failed" | "source_git_head_failed"
     | "source_file_too_large" | "source_count_limit" | "source_total_limit";
   record: "sourceRoot";
   id: string;
+}
+
+export interface SourceChangeIssue {
+  code: "source_content_changed" | "source_missing" | "source_unreadable";
+  record: "sourceFile";
+  id: string;
+  affectedQuestionIds: string[];
 }
 
 export interface EvidenceLocationIssue {
@@ -59,6 +67,7 @@ export type ValidationIssue =
     | "export_output_outside_published" | "export_destination_unsafe" | "export_destination_changed"
     | "export_write_conflict" | "export_write_failed" }
   | SourcePathIssue
+  | SourceChangeIssue
   | EvidenceLocationIssue
   | SchemaIssue
   | ContentRelationshipIssue
@@ -96,6 +105,8 @@ const messages: Record<ValidationIssue["code"], string> = {
   source_not_regular: "Use a directory for a source root and a regular file or directory for a selection.",
   source_path_changed: "Resolve the source selections again after the filesystem change.",
   source_unreadable: "Check that the selected source exists and is readable.",
+  source_missing: "Check that the recorded source file still exists.",
+  source_content_changed: "Review the affected questions against the current source.",
   source_open_unsupported: "Use a platform that supports no-follow, nonblocking source opens.",
   source_excluded: "Choose a source outside the excluded paths and Git ignore rules.",
   source_unsupported: "Choose a UTF-8 text file with an allowed extension.",
@@ -143,6 +154,9 @@ export function validationFailure(stage: ValidationStage, issues: ValidationIssu
     ok: false,
     stage,
     issues: issues.map((issue) => {
+      if ("affectedQuestionIds" in issue) {
+        return { ...issue, id: safeIdentifier(issue.id), affectedQuestionIds: issue.affectedQuestionIds.map(safeIdentifier) };
+      }
       if ("relatedId" in issue && issue.relatedId !== undefined) {
         return { ...issue, id: safeIdentifier(issue.id), relatedId: safeIdentifier(issue.relatedId) };
       }
@@ -189,6 +203,9 @@ export function formatValidationErrors({ stage, issues }: ValidationFailure): st
     }
     if ("relatedId" in issue && issue.relatedId !== undefined) {
       details.push(`related ID ${safeIdentifier(issue.relatedId)}`);
+    }
+    if ("affectedQuestionIds" in issue) {
+      details.push(`affected question IDs ${issue.affectedQuestionIds.map(safeIdentifier).join(", ")}`);
     }
     const context = details.length === 0 ? "" : ` (${details.join(", ")})`;
     const message = stage === "config" && issue.code === "schema_invalid"

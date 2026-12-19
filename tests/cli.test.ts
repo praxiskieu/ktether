@@ -60,7 +60,8 @@ test("the root quiz script forwards --help and lists only the implemented comman
   expect(result.stdout).toContain("  stage  ");
   expect(result.stdout).toContain("  review  ");
   expect(result.stdout).toContain("  export  ");
-  expect(result.stdout).not.toMatch(/^  (demo|check-sources|backup|restore)\b/m);
+  expect(result.stdout).toContain("  check-sources  ");
+  expect(result.stdout).not.toMatch(/^  (demo|backup|restore)\b/m);
 });
 
 test("shows validation-specific help without requiring an input", async () => {
@@ -95,6 +96,8 @@ test.each([
   [marker],
   ["export", "--out", "published"],
   ["export", "--input", "draft.json", "--out", ""],
+  ["check-sources", "--config", "quiz.config.json"],
+  ["check-sources", "--input", "draft.json", "--config", ""],
   ["validate", "--stage", "unsupported", "--input", "draft.json"],
   ["validate", "--stage", "draft", "--input", "draft.json", `--${marker}`],
   ["validate", "--stage", "draft"],
@@ -326,6 +329,33 @@ test("the root export script publishes the approved quiz without printing its co
     const written = JSON.parse(await readFile(join(out, "retry-quiz.json"), "utf8"));
     expect(written.quiz.questionIds).toEqual(["q-1", "q-2"]);
     expect(await readFile(input, "utf8")).toBe(text);
+  } finally {
+    await rm(fixture, { recursive: true, force: true });
+  }
+});
+
+test("the root check-sources script reports a fresh publication and exits 1 for stale evidence", async () => {
+  const fixture = await createRetryRunbookFixtures();
+  try {
+    const { input } = await syntheticReviewed(fixture);
+    const config = join(fixture, "quiz.config.json");
+    const published = join(fixture, "published", "retry-quiz.json");
+    const exported = await runCli("export", "--input", input, "--config", config);
+    expect(exported.code).toBe(0);
+
+    const args = ["run", "--silent", "check-sources", "--", "--input", published, "--config", config];
+    const before = await run("npm", args);
+    expect(before).toEqual({
+      code: 0, stdout: "[check-sources] All cited source bytes match their recorded versions.\n", stderr: "",
+    });
+    const previous = await readFile(published);
+    await appendFile(join(fixture, "sources", "markdown", "retry-runbook.md"), `\n${marker}\n`);
+    const result = await run("npm", args);
+    expect(result).toMatchObject({ code: 1, stdout: "" });
+    expect(result.stderr).toContain("[check-sources] source_content_changed (sourceFile retry-runbook, affected question IDs q-1, q-2)");
+    expect(result.stderr).not.toContain(marker);
+    expect(result.stderr).not.toContain(fixture);
+    expect(await readFile(published)).toEqual(previous);
   } finally {
     await rm(fixture, { recursive: true, force: true });
   }
