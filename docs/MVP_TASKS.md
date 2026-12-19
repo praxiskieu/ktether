@@ -760,14 +760,14 @@ Continue with **MVP-019** after provider-independent authoring instructions. The
 <a id="mvp-056"></a>
 ### MVP-056 — Verify a private vulnerability-reporting route
 
-- [ ] **Status:** To do.
+- [ ] **Status:** Security policy and verification runbook prepared. Owner-side confirmation pending.
 - **Owner:** Repository owner
 - **Description:** Complete the currently unverified reporting setup.
 - **DoD:** Owner enables and tests GitHub private reporting or a monitored private contact; SECURITY.md identifies the verified route and supported-release policy; no private disclosure details appear in public tests.
 - **Example:** The repository’s private reporting action is available to an outside reporter.
 - **Dependencies:** [MVP-053](#mvp-053)
-- **References:** [Security policy](../SECURITY.md), [Delivery plan](MVP_DELIVERY_PLAN.md)
-- **Completion evidence:** Pending.
+- **References:** [Security policy](../SECURITY.md), [Reporting verification runbook](SECURITY_REPORTING_RUNBOOK.md), [Delivery plan](MVP_DELIVERY_PLAN.md)
+- **Completion evidence:** The security policy now records that no release is supported and that private intake verification is pending. The unauthenticated GitHub repository and reporting status checks returned HTTP 404, so the repository settings remain unverified. The runbook defines an outside-reporter test and maintainer acknowledgment for either intake route. Policy links were checked and `npm run check` passed all 276 tests. Route selection and the private delivery test remain pending.
 
 <a id="mvp-057"></a>
 ### MVP-057 — Record a public synthetic demonstration

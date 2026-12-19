@@ -1,6 +1,10 @@
 # Security policy
 
-The project is currently in design and has no supported application release. The controls below are implementation requirements, not a claim that safeguards already exist. Detailed requirements are in [Security and data handling](docs/SECURITY_AND_DATA_HANDLING.md) and [MVP review decisions](docs/MVP_REVIEW_DECISIONS.md).
+Ktether's security requirements are documented in [Security and data handling](docs/SECURITY_AND_DATA_HANDLING.md) and [MVP review decisions](docs/MVP_REVIEW_DECISIONS.md).
+
+## Supported releases
+
+Ktether has no supported releases today. Report findings from development builds with the affected commit. The repository owner will list supported release versions here when support begins.
 
 ## AI use
 
@@ -17,9 +21,9 @@ The MVP binds to loopback, serves only app assets and validated published packag
 
 ## Reporting vulnerabilities
 
-Do not put credentials, private source text, or exploit details in public issues, pull requests, or AI conversations. If the repository offers GitHub's private **Report a vulnerability** action under its Security tab, use it. Include the affected revision, impact, and minimal reproduction using synthetic data.
+Keep vulnerability details, credentials, and private source material in the private reporting channel. If GitHub shows **Report a vulnerability** on the repository's Security → Advisories page, use it to share the affected version or commit, the impact, and a minimal example using synthetic data.
 
-A private reporting channel has not yet been verified. Before the first public release, the repository owner must enable and test private reporting or publish a monitored private contact here. If neither is available, open only a generic request for a private security contact, without sensitive details. This project does not promise a response time yet.
+Private intake verification is pending. If the GitHub action is unavailable, ask the maintainer for a private security contact and keep the request generic. The repository owner verifies intake before the first public release using the [reporting verification runbook](docs/SECURITY_REPORTING_RUNBOOK.md).
 
 ## Exposed credentials or content
 
