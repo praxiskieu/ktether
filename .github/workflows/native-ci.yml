@@ -1,0 +1,81 @@
+name: Native CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15]
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up pinned Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: package.json
+          package-manager-cache: false
+
+      - name: Record runner and verify pinned toolchain
+        shell: bash
+        run: |
+          if [[ "$RUNNER_OS" == "macOS" ]]; then
+            sw_vers
+          else
+            cat /etc/os-release
+          fi
+          uname -rm
+          git --version
+          node --version
+          npm --version
+          test "$(npm --version)" = "$(node -p 'require("./package.json").engines.npm')"
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Lint, build, typecheck and run tests
+        run: npm run check
+
+      - name: Install Chromium on Linux
+        if: runner.os == 'Linux'
+        run: npm exec -- playwright install --with-deps chromium
+
+      - name: Install Chromium on macOS
+        if: runner.os == 'macOS'
+        run: npm exec -- playwright install chromium
+
+      - name: Run Chromium learner flow
+        run: npm run test:e2e
+
+      - name: Verify Ubuntu drafting boundary with synthetic inputs
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y apparmor bubblewrap
+          if ! sudo grep -Eq '^(bwrap[^ ]*|/usr/bin/bwrap|quiz-bwrap) \(' /sys/kernel/security/apparmor/profiles; then
+            sudo apparmor_parser -a instructions/ubuntu-bwrap.apparmor
+          fi
+          bash .github/scripts/ubuntu-boundary.sh
+
+      - name: Record macOS drafting boundary limitation
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          sysctl kern.hv_support || true
+          printf '%s\n' 'Lima VZ boundary and inference require a Mac with Virtualization.framework support.' \
+            'Hosted macOS arm64 runners lack nested virtualization. See instructions/macos-local-model.md.'

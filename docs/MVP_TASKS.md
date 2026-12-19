@@ -636,14 +636,14 @@ Continue with **MVP-019** after provider-independent authoring instructions. The
 <a id="mvp-046"></a>
 ### MVP-046 — Run the native OS CI matrix
 
-- [ ] **Status:** To do.
+- [ ] **Status:** Workflow implemented. Native run evidence pending.
 - **Owner:** Developer
 - **Description:** Add native Ubuntu and macOS jobs for install, validation, build, and browser flow.
 - **DoD:** Jobs use pinned toolchain, lockfile installs, and available native runners; core/CLI checks, boundary fixtures, and Chromium flow pass; OS-specific sandbox probes have reproducible evidence; unsupported environments are not claimed supported.
 - **Example:** A pull request runs the same digest and source-selection fixtures on Linux and macOS.
 - **Dependencies:** [MVP-002](#mvp-002), [MVP-020](#mvp-020), [MVP-040](#mvp-040), [MVP-044](#mvp-044)
 - **References:** [Delivery plan](MVP_DELIVERY_PLAN.md), [Review decisions](MVP_REVIEW_DECISIONS.md), [Test plan](TEST_PLAN.md)
-- **Completion evidence:** Pending.
+- **Completion evidence:** The [Native CI workflow](../.github/workflows/native-ci.yml) passed actionlint. On Debian 12 x86-64, `npm run check` passed all 274 tests, and a clean `npm ci` install passed all 14 Chromium tests. The Ubuntu Base archive matched its pinned digest. Hosted Ubuntu 24.04 and macOS 15 job results and the manual Lima VZ boundary evidence remain pending.
 
 <a id="mvp-047"></a>
 ### MVP-047 — Write and exercise the installation guide

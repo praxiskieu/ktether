@@ -23,6 +23,8 @@ Keep collection and authoring modules out of the server runtime dependency graph
 
 Node.js 26 is listed as LTS in the [official release table](https://nodejs.org/en/about/previous-releases), checked 18 December 2026. Use npm 11 workspaces, Ajv, Fastify, React, Vite, Vitest, and Playwright. Exact compatible package versions are pinned when dependencies are installed, with the lockfile committed. CI installs with [`npm ci`](https://docs.npmjs.com/cli/v11/commands/npm-ci/). This document selects the stack; it does not claim dependency compatibility has already been tested.
 
+The [Native CI workflow](../.github/workflows/native-ci.yml) targets Ubuntu 24.04 x86-64 and macOS 15 arm64 on pull requests, pushes to `main`, and manual runs. Both rows use the runtime pinned in `package.json` and run the same repository checks and Chromium learner flow. Ubuntu also exercises the [drafting sandbox boundary](../instructions/ubuntu-local-model.md#check-the-boundary-with-synthetic-sources). The [macOS Lima VZ verification](../instructions/macos-local-model.md#start-and-check-a-fresh-guest) requires a separate Mac. Record the runner results and manual acceptance evidence before making OS release support claims.
+
 ## Command contract
 
 The [developer checks](../README.md#run-the-developer-checks) support `npm ci` and `npm run check`. After building the workspaces, these root CLI scripts forward arguments following `--` to the dispatcher.

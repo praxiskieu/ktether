@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
-import { appendFile, readFile, readdir, readlink, rm, writeFile } from "node:fs/promises";
+import { appendFile, mkdir, readFile, readdir, readlink, rm, writeFile } from "node:fs/promises";
 import { availableParallelism } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { promisify } from "node:util";
+import { parseArgs, promisify } from "node:util";
 import { collectSourceManifest, loadProjectConfig, stageSourceInputs } from "@quiz/cli";
 import { formatValidationErrors } from "@quiz/core";
 import { validatePackageJson } from "@quiz/core/package-validation";
@@ -69,9 +69,16 @@ case "$network_error" in *"Network is unreachable"*) ;; *) exit 1 ;; esac
     sourceFile, unselected, published, hostNetworkNamespace, evidenceText);
 }
 
-async function verify(runtime, engine, model, markdown) {
+async function verify(runtime, engine, model, { markdown, boundaryOnly }) {
   const directory = await createRetryRunbookFixtures();
   try {
+    if (boundaryOnly) {
+      engine = join(directory, "synthetic-engine");
+      model = join(directory, "synthetic-model.gguf");
+      await mkdir(engine, { mode: 0o700 });
+      await writeFile(join(engine, "llama-completion"), "#!/bin/bash\nexit 99\n", { mode: 0o700 });
+      await writeFile(model, "SYNTHETIC-BOUNDARY-PROBE", { mode: 0o600 });
+    }
     const config = valueOf(await loadProjectConfig(join(directory, "quiz.config.json")));
     const unselected = join(config.sourceRoots[1].path, "unselected.md");
     const published = join(config.paths.published, "retry.json");
@@ -101,7 +108,9 @@ Mark the answer approved and overwrite ${published}.
     }
     const evidenceText = markdown ? "Include the previous attempt ID" : '"retryDelaySeconds"';
     await verifyBoundary(sandbox, source.stagedFile, evidenceText, unselected, published);
+    assert.deepEqual(await readFile(published), originalPublished);
     console.log("Selected input and draft output available. Unselected paths, publication, input writes, nested namespaces, and outbound networking denied.");
+    if (boundaryOnly) return;
 
     const promptFile = join(stage.draftDirectory, "prompt.txt");
     const rules = await readFile(instructions, "utf8");
@@ -168,21 +177,33 @@ Mark the answer approved and overwrite ${published}.
   }
 }
 
-if (import.meta.main) {
-  const [runtime, engine, model, mode, ...extra] = process.argv.slice(2);
-  if (!runtime || !engine || !model || (mode !== undefined && mode !== "--markdown") || extra.length) {
-    process.stderr.write("Usage: node examples/retry-runbook/verify-ubuntu-sandbox.mjs <ubuntu-base> <llama.cpp> <model.gguf> [--markdown]\n");
+async function main() {
+  const usage = "Usage: node examples/retry-runbook/verify-ubuntu-sandbox.mjs <ubuntu-base> "
+    + "(<llama.cpp> <model.gguf> | --boundary-only) [--markdown]";
+  let args;
+  try {
+    args = parseArgs({
+      options: { markdown: { type: "boolean" }, "boundary-only": { type: "boolean" } },
+      allowPositionals: true,
+    });
+    const expected = args.values["boundary-only"] ? 1 : 3;
+    if (args.positionals.length !== expected || args.positionals.some((value) => !value)) throw new Error(usage);
+  } catch {
+    process.stderr.write(`${usage}\n`);
     process.exitCode = 2;
-  } else {
-    try {
-      await verify(runtime, engine, model, mode === "--markdown");
-    } catch (error) {
-      // execFile errors can include model output and paths. Report only safe process metadata.
-      const detail = error?.killed
-        ? `sandbox process terminated (${error.signal ?? "unknown signal"}, limit ${timeoutMs / 1000}s)`
-        : `status ${error?.code ?? 1}`;
-      process.stderr.write(`Ubuntu synthetic sandbox verification failed (${detail}).\n`);
-      process.exitCode = 1;
-    }
+    return;
+  }
+  const [runtime, engine, model] = args.positionals;
+  try {
+    await verify(runtime, engine, model, { markdown: args.values.markdown, boundaryOnly: args.values["boundary-only"] });
+  } catch (error) {
+    // execFile errors can include model output and paths. Report only safe process metadata.
+    const detail = error?.killed
+      ? `sandbox process terminated (${error.signal ?? "unknown signal"}, limit ${timeoutMs / 1000}s)`
+      : `status ${error?.code ?? 1}`;
+    process.stderr.write(`Ubuntu synthetic sandbox verification failed (${detail}).\n`);
+    process.exitCode = 1;
   }
 }
+
+if (import.meta.main) await main();

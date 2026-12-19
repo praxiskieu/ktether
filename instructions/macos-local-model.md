@@ -2,6 +2,8 @@
 
 **Verification pending. Use manual drafting for private sources on macOS.** This candidate setup uses [Lima 2.1.1](https://github.com/lima-vm/lima/releases/tag/v2.1.1) with Apple Virtualization.framework and an Ubuntu 24.04 guest of the same CPU architecture as the Mac. Lima's plain mode disables filesystem sharing, dynamic port forwarding, and SSH agent forwarding. Bubblewrap inside the guest provides the drafting process's filesystem and network boundary. The guest's management connection is used for setup and transferring the synthetic test files. [Lima VZ](https://lima-vm.io/docs/config/vmtype/vz/), [Lima plain mode](https://lima-vm.io/docs/config/plain/).
 
+The hosted macOS CI row checks the application and Chromium flow. Run the Lima VZ verification below on a Mac that can start a VZ guest. GitHub-hosted arm64 runners lack nested virtualization. [GitHub runner limitations](https://docs.github.com/en/actions/reference/runners/github-hosted-runners#limitations-for-arm64-macos-runners)
+
 ## Start and check a fresh guest
 
 Install Lima on the Mac. From a checkout whose current commit contains this runbook and verifier, start a new instance with the [plain VZ template](macos-lima.yaml). Keep the test instance free of private files and credentials.

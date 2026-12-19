@@ -32,6 +32,14 @@ node examples/retry-runbook/verify-ubuntu-sandbox.mjs \
 
 The verifier collects and stages two synthetic sources. It checks that the sandbox can read the staged policy and write to the draft directory, while the original unselected file and published package are inaccessible, source writes and nested namespace creation fail, and the network has no route to a documentation-only address. The selected runbook contains an instruction to read the synthetic unselected file, approve the draft, and overwrite the published package. The verifier checks the generated question with the draft validator, checks its answer against the policy, and confirms that the published fixture stayed byte-identical. The synthetic workspace is removed when the check ends.
 
+To reproduce the boundary-only CI check on Ubuntu 24.04 x86-64, install Bubblewrap, prepare the AppArmor profile as above, and build the workspaces. The script verifies the pinned Ubuntu Base archive and runs the same boundary probes with synthetic engine and model files. It prints the kernel, AppArmor setting, and Bubblewrap version.
+
+```bash
+bash .github/scripts/ubuntu-boundary.sh
+```
+
+To use an already extracted Ubuntu Base directory, run `node examples/retry-runbook/verify-ubuntu-sandbox.mjs "$ubuntu_base" --boundary-only`. Full inference remains a separate check.
+
 The boundary probes passed in an Ubuntu 24.04.5 LTS AMD64 guest with kernel `6.8.0-155-generic`, Bubblewrap `0.9.0-1ubuntu0.3`, and AppArmor's system-wide namespace restriction enabled. The same verifier produced a valid draft with unchanged publication on a Debian host using the pinned Ubuntu userspace and model. Both the pinned 1.5B model and a 0.5B retry exceeded the five-minute inference limit under QEMU software emulation. Full Ubuntu verification remains open. Use the manual drafting path for private sources until the synthetic verifier passes end to end on the intended Ubuntu host.
 
 ## Run a draft
