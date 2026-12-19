@@ -466,14 +466,14 @@ Continue with **MVP-019** after provider-independent authoring instructions. The
 <a id="mvp-036"></a>
 ### MVP-036 — Render multiple-answer questions
 
-- [ ] **Status:** To do.
+- [x] **Status:** Complete.
 - **Owner:** Developer
 - **Description:** Render multiple-answer questions using the approved checkbox treatment and shared attempt state.
 - **DoD:** Native checkboxes allow independent selections; question type and “Select all that apply” are visible; selected rows use the same blue treatment as single answers; selections persist between questions without changing the answer key; correctness remains hidden before submission.
 - **Example:** q-2 can hold selections a and c simultaneously.
 - **Dependencies:** [MVP-035](#mvp-035)
 - **References:** [UI design guide](../assets/ui-reference/README.md), [Question screen](../assets/ui-reference/02-question.svg), [Content model](CONTENT_MODEL.md)
-- **Completion evidence:** Pending.
+- **Completion evidence:** `npm run check` passed all 247 tests. Chromium against the production server verified independent checkbox selection and clearing, including Space key toggling, and confirmed that selections persist across single- and multiple-answer questions. Selected rows used the approved colors at desktop and 390 px. The browser showed no correctness feedback, sent no answer writes, and left the published answer key intact.
 
 <a id="mvp-037"></a>
 ### MVP-037 — Add navigation and explicit submission

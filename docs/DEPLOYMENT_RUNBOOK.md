@@ -38,10 +38,10 @@ The source repository is already available locally through the team's normal Git
 5. Have an engineering reviewer check each question against the original files. They mark questions `approved` or `rejected` and record their name in the local JSON file. An edited approved question must be reviewed again.
 6. Run the implemented **final validation and export** command. It writes one approved JSON package per quiz into `published/`. If validation fails, keep the last valid package and fix the reported question IDs.
 7. Run `npm run build` and then `npm start -- --published ./published --port 4317`. Open `http://127.0.0.1:4317` in a browser. Press Ctrl+C to stop the server.
-8. On **Practice quizzes**, confirm the expected title, context, learning goal, and approved question count. Select **Start quiz** and verify the first question matches the order in the approved package. On a single-answer question, choose one option and then another. If the quiz has several questions, navigate away and back to confirm that the latest selection is preserved.
+8. On **Practice quizzes**, confirm the expected title, context, learning goal, and approved question count. Select **Start quiz** and verify the first question matches the order in the approved package. Confirm that single-answer options replace each other and multiple-answer checkboxes toggle independently. If the quiz has several questions, navigate away and back to confirm that the selections are preserved.
 9. For JSON verification, open `http://127.0.0.1:4317/api/v1/quizzes` to check the catalogue, then append the quiz ID to check its approved package. Use the configured port if it differs from 4317.
 
-Check the server terminal for published-package diagnostics. Multiple-answer controls and submission are planned. In the MVP, the browser will score answers in memory. There is no account, remote deployment, server-side attempt store, or database in the MVP.
+Check the server terminal for published-package diagnostics. Submission is planned. In the MVP, the browser will score answers in memory. There is no account, remote deployment, server-side attempt store, or database in the MVP.
 
 ## Loading an updated content package
 

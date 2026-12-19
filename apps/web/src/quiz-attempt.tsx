@@ -27,40 +27,49 @@ export function QuizAttempt({ quiz }: QuizAttemptProps) {
     setPosition((current) => Math.max(0, Math.min(current + offset, questionIds.length - 1)));
   }
 
-  const selected = selections.get(question.id)?.[0];
+  const questionId = question.id;
+  const singleAnswer = question.type === "single_answer";
+  const selected = selections.get(questionId) ?? [];
+
+  function selectChoice(choiceId: string, checked: boolean) {
+    setSelections((previous) => {
+      if (singleAnswer) return new Map(previous).set(questionId, [choiceId]);
+
+      const choices = new Set(previous.get(questionId));
+      if (checked) choices.add(choiceId);
+      else choices.delete(choiceId);
+
+      const updated = new Map(previous);
+      if (choices.size > 0) updated.set(questionId, [...choices]);
+      else updated.delete(questionId);
+      return updated;
+    });
+  }
 
   return (
     <>
       <h1>{title}</h1>
       <section className="question-panel" aria-labelledby={progressId} ref={questionPanel} tabIndex={-1}>
         <p className="question-progress" id={progressId}>Question {position + 1} of {questionIds.length}</p>
-        {question.type === "single_answer" ? (
-          <>
-            <p className="question-type">Single answer</p>
-            <fieldset className="answer-fieldset" aria-describedby={hintId}>
-              <legend className="question-prompt">{question.prompt}</legend>
-              <p className="answer-hint" id={hintId}>Choose one answer.</p>
-              {question.choices.map((choice) => (
-                <label className="answer-row" key={choice.id}>
-                  <input
-                    type="radio"
-                    name={groupId}
-                    value={choice.id}
-                    checked={selected === choice.id}
-                    onChange={() => setSelections((previous) => new Map(previous).set(question.id, [choice.id]))}
-                  />
-                  <span>{choice.text}</span>
-                </label>
-              ))}
-            </fieldset>
-          </>
-        ) : (
-          <>
-            <p className="question-type">Multiple answer</p>
-            <h2 className="question-prompt">{question.prompt}</h2>
-            <p className="answer-hint">Multiple-answer questions will be playable in a later update.</p>
-          </>
-        )}
+        <p className="question-type">{singleAnswer ? "Single answer" : "Multiple answer"}</p>
+        <fieldset key={questionId} className="answer-fieldset" aria-describedby={hintId}>
+          <legend className="question-prompt">{question.prompt}</legend>
+          <p className="answer-hint" id={hintId}>
+            {singleAnswer ? "Choose one answer." : "Select all that apply."}
+          </p>
+          {question.choices.map((choice) => (
+            <label className="answer-row" key={choice.id}>
+              <input
+                type={singleAnswer ? "radio" : "checkbox"}
+                name={groupId}
+                value={choice.id}
+                checked={selected.includes(choice.id)}
+                onChange={(event) => selectChoice(choice.id, event.currentTarget.checked)}
+              />
+              <span>{choice.text}</span>
+            </label>
+          ))}
+        </fieldset>
       </section>
       {questionIds.length > 1 && (
         <nav className="question-navigation" aria-label="Question navigation">

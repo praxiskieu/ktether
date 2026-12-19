@@ -51,7 +51,7 @@ Use the `127.0.0.1` address and port printed at startup for both the browser and
 
 The server validates packages in `./published` at startup and on each quiz API request. Use `--published` to select another directory. The server reports unreadable files, invalid packages, and duplicate quiz IDs in the terminal. A new request sees completed exports and withdrawals without a server restart.
 
-Select **Start quiz** to load the selected approved package into the browser. Choose one option on single-answer questions. **Previous** and **Next** preserve choices during the open attempt. Multiple-answer controls and submission are upcoming work.
+Select **Start quiz** to load the selected approved package into the browser. Choose one option on single-answer questions or select all that apply on multiple-answer questions. **Previous** and **Next** preserve choices during the open attempt. Submission is upcoming work.
 
 Open `http://127.0.0.1:4317/api/v1/quizzes` to view the JSON catalogue. It returns `[]` when there are no valid published packages. Append a quiz ID from the catalogue to the URL to retrieve its approved package.
 
