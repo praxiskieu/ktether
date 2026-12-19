@@ -1,4 +1,4 @@
-# Quiz
+# Ktether - KnowledgeTether
 
 Local engineering quizzes from selected Git and Markdown sources, with optional AI drafting, engineering review, and browser practice.
 
@@ -19,6 +19,8 @@ The local application includes source collection, draft validation, review, expo
 - [Test plan](docs/TEST_PLAN.md)
 
 The [synthetic quiz library](examples/synthetic-topics/README.md) covers retry procedure, deployment rollback, and incident handoff. The [retry-runbook example](examples/retry-runbook/README.md) also provides invalid contract fixtures.
+
+The selected project license is [Apache-2.0](LICENSE). See the [project notice](NOTICE) for attribution status and the [third-party notices](THIRD_PARTY_NOTICES.md) for dependency and design credits.
 
 The application uses TypeScript, Node.js 26 LTS, npm workspaces, a local Fastify server, and React. Ubuntu 24.04 and macOS 14+ are release targets. The [runbook records the environments exercised](docs/DEPLOYMENT_RUNBOOK.md#verification-status).
 

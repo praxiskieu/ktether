@@ -724,14 +724,14 @@ Continue with **MVP-019** after provider-independent authoring instructions. The
 <a id="mvp-053"></a>
 ### MVP-053 — Add the project license and attribution
 
-- [ ] **Status:** To do.
+- [ ] **Status:** License and notices prepared. Owner confirmation pending.
 - **Owner:** Repository owner
 - **Description:** Prepare the selected Apache-2.0 license and third-party notices.
 - **DoD:** Full license is present; owner confirms copyright for project/synthetic content; reused assets/code preserve required notices; no unverified ownership is asserted.
 - **Example:** A bundled icon has a recorded source and its required attribution.
 - **Dependencies:** [MVP-001](#mvp-001)
-- **References:** [Delivery plan](MVP_DELIVERY_PLAN.md)
-- **Completion evidence:** Pending.
+- **References:** [Project license](../LICENSE), [Project notice](../NOTICE), [Third-party notices](../THIRD_PARTY_NOTICES.md), [Delivery plan](MVP_DELIVERY_PLAN.md)
+- **Completion evidence:** The complete Apache-2.0 text matches the published Apache Software Foundation copy. Attribution records the UI design reference and dependency licenses. The browser build preserves project, Vite, React, React DOM, and Scheduler notices and references them from its JavaScript. `npm run check` passed all 276 tests, including serving and verifying the notices. Repository owner confirmation of the copyright holder and release authority for the project code and synthetic examples remains pending.
 
 <a id="mvp-054"></a>
 ### MVP-054 — Write a contributor walkthrough

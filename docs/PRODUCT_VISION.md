@@ -2,7 +2,7 @@
 
 ## Product in one sentence
 
-Help an engineering team use selected internal sources to create, review, and take quizzes that check understanding of a product or system.
+Ktether - KnowledgeTether helps engineering teams use selected internal sources to create, review, and take quizzes that check understanding of a product or system.
 
 ## Problem
 

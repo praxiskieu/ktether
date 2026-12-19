@@ -166,7 +166,7 @@ test("serves the quiz APIs and production page and releases the port on SIGINT",
     expect(page.status).toBe(200);
     expect(page.headers.get("content-type")).toContain("text/html");
     const html = await page.text();
-    expect(html).toContain("<title>Quiz</title>");
+    expect(html).toContain("<title>Ktether - KnowledgeTether</title>");
     const entryScript = html.match(/<script[^>]+src="([^"]+)"/)?.[1];
     if (!entryScript) throw new Error("The production page should reference a built script.");
     const script = await fetch(new URL(entryScript, url));
@@ -307,6 +307,43 @@ test("returns an empty JSON list for an empty published directory", async () => 
   } finally {
     await server.close();
     await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test("serves the project and upstream notices referenced by the browser bundle", async () => {
+  const build = fileURLToPath(new URL("../apps/web/dist", import.meta.url));
+  const server = fastify();
+  try {
+    registerBrowserAssets(server, build);
+    const html = await server.inject("/");
+    const script = html.body.match(/src="(\/assets\/[^"]+\.js)"/)?.[1];
+    if (!script) throw new Error("Expected the browser entry script in the built page.");
+    const browser = await server.inject(script);
+    expect(browser.statusCode).toBe(200);
+
+    const files = [
+      ["/assets/project-license.txt", new URL("../LICENSE", import.meta.url)],
+      ["/assets/project-notice.txt", new URL("../NOTICE", import.meta.url)],
+      ["/assets/vite-license.md", new URL("../node_modules/vite/LICENSE.md", import.meta.url)],
+    ] as const;
+    for (const [path, source] of files) {
+      expect(browser.body).toContain(path);
+      const served = await server.inject(path);
+      expect(served.statusCode).toBe(200);
+      expect(served.body).toBe(await readFile(source, "utf8"));
+    }
+
+    const dependencyNotice = "/assets/third-party-licenses.md";
+    expect(browser.body).toContain(dependencyNotice);
+    const bundled = await server.inject(dependencyNotice);
+    expect(bundled.statusCode).toBe(200);
+    for (const name of ["react", "react-dom", "scheduler"]) {
+      const entry = bundled.body.split("\n## ").find((section) => section.startsWith(`${name} - `));
+      const original = await readFile(new URL(`../node_modules/${name}/LICENSE`, import.meta.url), "utf8");
+      expect(entry).toContain(original.trim());
+    }
+  } finally {
+    await server.close();
   }
 });
 

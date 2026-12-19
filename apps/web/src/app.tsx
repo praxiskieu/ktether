@@ -92,7 +92,7 @@ export function App() {
     <>
       <a className="skip-link" href="#main">Skip to content</a>
       <header className="site-header">
-        <div className="site-header-inner">Quiz</div>
+        <div className="site-header-inner">Ktether</div>
       </header>
       <main ref={main} id="main" className={attempt ? "page question-layout" : "page"} tabIndex={-1}>
         {!attempt && <h1>Practice quizzes</h1>}

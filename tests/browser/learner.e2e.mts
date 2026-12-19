@@ -38,6 +38,8 @@ test("completes, reviews and retakes a mixed quiz", async ({ page, learner }, in
   page.on("request", (request) => requests.push(`${request.method()} ${new URL(request.url()).pathname}`));
 
   await page.goto(url);
+  await expect(page).toHaveTitle("Ktether - KnowledgeTether");
+  await expect(page.getByRole("banner")).toHaveText("Ktether");
   const row = page.getByRole("listitem");
   for (const text of [quiz.quiz.title, quiz.topic.product, quiz.topic.audience, quiz.topic.learningGoal, "2 questions", "Reviewed"]) {
     await expect(row).toContainText(text);

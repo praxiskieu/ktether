@@ -1,6 +1,6 @@
 # Technical Stack and Open-Source References
 
-**Project:** Internal Knowledge & Workflow Platform — local engineering quiz MVP
+**Project:** Ktether - KnowledgeTether
 **Status:** Stack selected for implementation in `MVP_DELIVERY_PLAN.md`; application and compatibility checks remain delivery work.
 **Reviewed:** 18 December 2026
 

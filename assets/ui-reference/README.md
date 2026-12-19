@@ -1,4 +1,4 @@
-# Quiz UI reference — v2
+# Ktether UI reference — v2
 
 Open [index.html](index.html) in a browser for the full visual gallery, or [prototype.html](prototype.html) for the interactive learner flow. Both work directly from the filesystem without dependencies, fonts, servers, or network access. The prototype is a design reference, not the platform implementation.
 
