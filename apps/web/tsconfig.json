@@ -5,6 +5,8 @@
     "outDir": "dist",
     "module": "ESNext",
     "moduleResolution": "Bundler",
+    "jsx": "react-jsx",
+    "types": ["vite/client"],
     "lib": [
       "ES2023",
       "DOM",

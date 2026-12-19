@@ -91,7 +91,13 @@ test("serves the quiz APIs and production page and releases the port on SIGINT",
     const page = await fetch(url);
     expect(page.status).toBe(200);
     expect(page.headers.get("content-type")).toContain("text/html");
-    expect(await page.text()).toContain("<h1>Quiz</h1>");
+    const html = await page.text();
+    expect(html).toContain("<title>Quiz</title>");
+    const entryScript = html.match(/<script[^>]+src="([^"]+)"/)?.[1];
+    if (!entryScript) throw new Error("The production page should reference a built script.");
+    const script = await fetch(new URL(entryScript, url));
+    expect(script.status).toBe(200);
+    expect(await script.text()).toContain("Practice quizzes");
 
     const authority = `${host}:${port}`;
     for (const { path, headers } of [

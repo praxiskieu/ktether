@@ -1,3 +1,4 @@
+import type { QuizSummary } from "@quiz/core";
 import type { FastifyInstance } from "fastify";
 import type { PublishedPackageIndex } from "./published-package-index.js";
 
@@ -8,7 +9,7 @@ interface QuizRouteOptions {
 export async function quizRoutes(server: FastifyInstance, { readPublishedPackages }: QuizRouteOptions) {
   server.get("/api/v1/quizzes", async (_request, reply) => {
     const packages = await readPublishedPackages();
-    const summaries = Array.from(packages.values(), ({ quiz, topic, questions }) => ({
+    const summaries: QuizSummary[] = Array.from(packages.values(), ({ quiz, topic, questions }) => ({
       id: quiz.id,
       title: quiz.title,
       product: topic.product,

@@ -46,12 +46,12 @@ npm run build
 npm start
 ```
 
-Open `http://127.0.0.1:4317` to see the startup page. Press Ctrl+C to stop the server. If the port is busy, choose another with `npm start -- --published ./published --port 4318`.
+Open `http://127.0.0.1:4317` to see **Practice quizzes**. Press Ctrl+C to stop the server. If the port is busy, choose another with `npm start -- --published ./published --port 4318`.
 Use the `127.0.0.1` address and port printed at startup for both the browser and API.
 
 The server validates packages in `./published` at startup and on each quiz API request. Use `--published` to select another directory. The server reports unreadable files, invalid packages, and duplicate quiz IDs in the terminal. A new request sees completed exports and withdrawals without a server restart.
 
-Open `http://127.0.0.1:4317/api/v1/quizzes` to view the JSON catalogue. It returns `[]` when there are no valid published packages. Append a quiz ID from the catalogue to the URL to retrieve its approved package. The learner UI is upcoming work.
+Select **Start quiz** to load the selected approved package into the browser. Answering and submitting questions are upcoming work. You can also open `http://127.0.0.1:4317/api/v1/quizzes` to view the JSON catalogue. It returns `[]` when there are no valid published packages. Append a quiz ID from the catalogue to the URL to retrieve its approved package.
 
 ## Collect and stage sources, then validate quiz JSON
 

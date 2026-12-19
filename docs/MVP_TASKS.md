@@ -442,14 +442,14 @@ Continue with **MVP-019** after provider-independent authoring instructions. The
 <a id="mvp-034"></a>
 ### MVP-034 — Show the plain quiz list
 
-- [ ] **Status:** To do.
+- [x] **Status:** Complete.
 - **Owner:** Developer
 - **Description:** Build the Practice quizzes page as flat rows using the approved catalogue reference.
 - **DoD:** Each row shows title, product/audience context, learning goal, question count, and a Start quiz action; reviewed status is descriptive, not authenticated identity or current freshness; selecting a quiz loads its validated package once; no hero, decorative card grid, or sample-only data is shipped.
 - **Example:** Reliable retries appears as a text row with its goal, Platform engineering, question count, and a blue Start quiz button.
 - **Dependencies:** [MVP-030](#mvp-030), [MVP-031](#mvp-031), [MVP-061](#mvp-061)
 - **References:** [UI design guide](../assets/ui-reference/README.md), [Catalogue screen](../assets/ui-reference/01-catalogue.svg), [User journeys](USER_JOURNEYS.md), [API contract](API_AND_DATA_CONTRACTS.md)
-- **Completion evidence:** Pending.
+- **Completion evidence:** `npm run check` passed all 247 tests. Chromium against the production server showed live synthetic catalogue fields in flat rows, loaded one approved package with a single detail request from the keyboard, returned to the catalogue, and showed the empty state after withdrawal and reload.
 
 <a id="mvp-035"></a>
 ### MVP-035 — Render single-answer questions
@@ -526,14 +526,14 @@ Continue with **MVP-019** after provider-independent authoring instructions. The
 <a id="mvp-061"></a>
 ### MVP-061 — Build the simple learner page shell
 
-- [ ] **Status:** To do.
+- [x] **Status:** Complete.
 - **Owner:** Developer
 - **Description:** Create the shared page layout and small set of CSS tokens from the approved v2 reference.
 - **DoD:** White page, black header with white Quiz label, blue actions/focus, grey dividers, and Arial/Helvetica are implemented; page headings are 27–30 px; controls have 4 px corners; main/question containers cap at 1000/900 px including gutters; 600 px breakpoint applies 20 px gutters; no hero, gradients, decorative icons, or sidebar is introduced.
 - **Example:** At 1440 px, the quiz list sits in a centred narrow content area; at 390 px, its controls remain within the page gutters.
 - **Dependencies:** [MVP-001](#mvp-001)
 - **References:** [UI design guide](../assets/ui-reference/README.md), [Gallery](../assets/ui-reference/index.html)
-- **Completion evidence:** Pending.
+- **Completion evidence:** Chromium verified the centred 1000 px catalogue and 900 px selected-quiz layout at desktop width, 20 px gutters and no horizontal overflow at 390 px, and visible keyboard focus and 44 px Start quiz targets. The production browser bundle is served by the existing local server.
 
 <a id="mvp-062"></a>
 ### MVP-062 — Implement loading, empty, and load-error states

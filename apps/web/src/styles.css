@@ -1,0 +1,163 @@
+:root {
+  font-family: Arial, Helvetica, sans-serif;
+  line-height: 1.5;
+  color: #111;
+  background: #fff;
+  --muted: #555;
+  --link: #185adb;
+  --divider: #ddd;
+  --gutter: 24px;
+  --page-width: 1000px;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+:focus-visible {
+  outline: 3px solid var(--link);
+  outline-offset: 3px;
+}
+
+.skip-link {
+  position: absolute;
+  top: 8px;
+  left: var(--gutter);
+  z-index: 1;
+  padding: 10px 14px;
+  border-radius: 4px;
+  color: var(--link);
+  background: #fff;
+  transform: translateY(calc(-100% - 16px));
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+.site-header {
+  background: #111;
+  color: #fff;
+}
+
+.site-header-inner, .page {
+  max-width: var(--page-width);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.site-header-inner {
+  display: flex;
+  min-height: 64px;
+  align-items: center;
+  font-size: 23px;
+  font-weight: 700;
+}
+
+.page {
+  padding-block: 48px;
+}
+
+.page:focus-visible {
+  outline-offset: -3px;
+}
+
+.question-layout {
+  max-width: 900px;
+}
+
+h1 {
+  margin: 0 0 24px;
+  font-size: 30px;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.quiz-list {
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--divider);
+  list-style: none;
+}
+
+.quiz-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 24px;
+  padding-block: 24px;
+  border-bottom: 1px solid var(--divider);
+  overflow-wrap: anywhere;
+}
+
+.quiz-row h2 {
+  margin: 0;
+  font-size: 21px;
+  line-height: 1.3;
+}
+
+.quiz-row p {
+  margin: 8px 0 0;
+  color: var(--muted);
+}
+
+.quiz-meta, .review-note {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.review-note {
+  margin: 24px 0 0;
+}
+
+button {
+  min-height: 44px;
+  font: 700 14px/1.4 Arial, Helvetica, sans-serif;
+  cursor: pointer;
+  border-radius: 4px;
+}
+
+button:disabled {
+  cursor: default;
+}
+
+.primary {
+  min-width: 120px;
+  padding: 8px 16px;
+  color: #fff;
+  background: var(--link);
+  border: 1px solid var(--link);
+}
+
+.primary:disabled {
+  opacity: 0.7;
+}
+
+.text-action {
+  margin-bottom: 16px;
+  padding: 0;
+  color: var(--link);
+  background: transparent;
+  border: 0;
+  text-decoration: underline;
+}
+
+@media (max-width: 600px) {
+  :root { --gutter: 20px; }
+
+  .site-header-inner { min-height: 58px; }
+  .page { padding-block: 28px 36px; }
+  h1 { font-size: 27px; }
+
+  .quiz-row {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+    gap: 12px;
+  }
+
+  .quiz-row h2 { font-size: 18px; }
+}
