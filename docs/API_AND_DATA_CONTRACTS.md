@@ -199,6 +199,12 @@ The MVP has no `POST` endpoint. The browser keeps the current answers in memory 
 
 These checks prove structure and traceability, not factual correctness. The engineering reviewer checks the meaning of every answer against the original source.
 
+### Approved package projection
+
+`prepareApprovedExport(input, { configPath, previousPackage })` from `@quiz/cli` takes parsed reviewed JSON and returns a validated in-memory published package. It validates the reviewed input and the approved questions' live evidence before projecting it. The projection preserves question order from `quiz.questionIds`, retains only the linked process and cited files with their roots, and lists those exact file paths under `sourceSet.selectedPaths`. It preserves digest-covered records and existing approvals. The input document remains unchanged.
+
+Supply the prior published package when updating a quiz. If the quiz content, approved question membership or order, or referenced evidence changes, the new package needs a different `quiz.contentVersion`. Changes limited to reviewer metadata, generation provenance, Git HEAD with identical evidence, or source record ordering can reuse the existing version.
+
 ## Version and compatibility rules
 
 | Change | Required handling |

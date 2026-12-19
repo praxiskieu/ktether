@@ -332,14 +332,14 @@ Continue with **MVP-019** after provider-independent authoring instructions. The
 <a id="mvp-025"></a>
 ### MVP-025 — Build the approved export projection
 
-- [ ] **Status:** To do.
+- [x] **Status:** Complete.
 - **Owner:** Developer
 - **Description:** Select approved questions and their required metadata for publication.
 - **DoD:** Draft/rejected questions and unused evidence are excluded; quiz.questionIds is rebuilt; any invalid approved question fails the entire export; empty exports fail; content changes require a new contentVersion relative to an existing export.
 - **Example:** One approved, one draft, and one rejected question yield a one-question package.
 - **Dependencies:** [MVP-022](#mvp-022), [MVP-024](#mvp-024)
 - **References:** [API and data contracts](API_AND_DATA_CONTRACTS.md), [Review decisions](MVP_REVIEW_DECISIONS.md)
-- **Completion evidence:** Pending.
+- **Completion evidence:** `npm run check` passed all 218 tests. Synthetic checks covered approved-only membership and ordering, exclusion of unused records, retention of linked-process evidence, rejection of invalid or stale approvals and empty exports, content-version comparison, and unchanged inputs and published files. The compiled CLI API also produced a valid one-question package.
 
 <a id="mvp-026"></a>
 ### MVP-026 — Publish packages atomically

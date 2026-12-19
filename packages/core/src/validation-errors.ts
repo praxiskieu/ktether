@@ -1,4 +1,4 @@
-export type ValidationStage = "cli" | "config" | "collect" | "stage" | "draft" | "review" | "reviewed" | "published";
+export type ValidationStage = "cli" | "config" | "collect" | "stage" | "draft" | "review" | "reviewed" | "export" | "published";
 
 export type ValidationRecord =
   | "project" | "sourceSet" | "sourceRoot" | "sourceFile" | "topic" | "generationRun"
@@ -50,6 +50,8 @@ export type ValidationIssue =
   | { code: "invalid_json"; line?: number; column?: number }
   | { code: "evidence_unresolved"; record: "question"; id: string; field: "evidenceGap" }
   | { code: "review_question_missing" | "review_candidate_invalid"; record: "question"; id: string }
+  | { code: "export_no_approved_questions" | "export_previous_quiz_mismatch" | "export_content_version_required";
+    record: "quiz"; id: string }
   | { code: "config_unreadable" | "input_unreadable" | "invalid_arguments" | "source_workspace_unreadable" | "source_manifest_write_failed"
     | "source_manifest_unreadable" | "source_manifest_invalid" | "stage_source_changed" | "stage_write_failed"
     | "review_terminal_required" | "review_input_outside_drafts" | "review_input_changed"
@@ -78,6 +80,9 @@ const messages: Record<ValidationIssue["code"], string> = {
   review_input_changed: "The review file or candidate changed. Display it again before recording a decision.",
   review_write_conflict: "Another review write holds the lock for this file. Retry after it finishes.",
   review_write_failed: "The review decision could not be saved. Check write access to the draft directory.",
+  export_no_approved_questions: "Review and approve at least one question before exporting.",
+  export_previous_quiz_mismatch: "Compare the export with the previous package for this quiz.",
+  export_content_version_required: "Assign a new quiz content version before exporting changed content.",
   source_outside_root: "Select a relative path within the configured source root.",
   source_symlink: "Use the original path for the source root or selection.",
   source_not_regular: "Use a directory for a source root and a regular file or directory for a selection.",

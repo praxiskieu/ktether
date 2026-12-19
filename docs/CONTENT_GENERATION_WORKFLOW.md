@@ -88,7 +88,7 @@ Rejected questions stay out of the learner package. A question that needs change
 
 ### 6. Validate and export
 
-Run final validation against the reviewed JSON. The exporter selects only approved questions with a reviewer name and valid source references. It writes a JSON package in the format defined by `CONTENT_MODEL.md`, including the quiz content version, source file IDs, paths, and recorded source versions needed to show references and check for changes.
+Run final validation against the reviewed JSON. The [approved export projection](API_AND_DATA_CONTRACTS.md#approved-package-projection) selects approved questions, the linked process, and cited evidence. It validates the resulting package and checks its content version against the previous publication when one is supplied. The projection is ready for the atomic publication step in MVP-026.
 
 The exporter must stop with an actionable error if an approved question fails validation. If no questions are approved, do not offer an empty quiz to the learner. The creator then opens the local quiz and checks that the package loads and that answers, explanations, and references display after submission.
 
