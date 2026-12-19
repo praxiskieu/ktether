@@ -13,6 +13,7 @@
       "default": "./dist/index.js"
     },
     "./schemas/draft.schema.json": "./schemas/draft.schema.json",
-    "./schemas/reviewed.schema.json": "./schemas/reviewed.schema.json"
+    "./schemas/reviewed.schema.json": "./schemas/reviewed.schema.json",
+    "./schemas/published.schema.json": "./schemas/published.schema.json"
   }
 }

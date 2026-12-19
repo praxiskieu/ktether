@@ -35,7 +35,7 @@ MVP-061–MVP-064 are small UI tasks added after the reference was approved. Exi
 | M5 — Pilot | MVP-048–MVP-052 | Three teams complete the measured pilot; blocking failures are fixed and retried. |
 | M6 — Release and adoption | MVP-053–MVP-060 | Public v0.1 has license, contribution/reporting paths, release evidence, and a feedback loop. |
 
-Continue with **MVP-005** after the reviewed schema. The first integrated demonstration is **MVP-041**, after authoring and learner dependencies pass.
+Continue with **MVP-006** after the published schema. The first integrated demonstration is **MVP-041**, after authoring and learner dependencies pass.
 
 ## M1 — Content core
 
@@ -90,14 +90,14 @@ Continue with **MVP-005** after the reviewed schema. The first integrated demons
 <a id="mvp-005"></a>
 ### MVP-005 — Define the published JSON Schema
 
-- [ ] **Status:** To do.
+- [x] **Status:** Complete.
 - **Owner:** Developer
 - **Description:** Specify the exact package consumed by the browser server.
 - **DoD:** Only approved nonempty question sets pass; schemaVersion other than 1 fails clearly; source-root and version fields match the content contract; generation and workflow metadata are represented.
 - **Example:** A package containing a draft question fails.
 - **Dependencies:** [MVP-004](#mvp-004)
 - **References:** [API and data contracts](API_AND_DATA_CONTRACTS.md), [Content model](CONTENT_MODEL.md)
-- **Completion evidence:** Pending.
+- **Completion evidence:** On Linux x64, a clean `npm ci`, workspace builds and type checks, and all 45 Vitest tests passed. Strict Ajv validation accepted approved version 1 packages and rejected empty question sets, draft and rejected questions, unsupported versions, and incomplete source or generation metadata. The core package smoke check confirmed that all three schema exports resolve and the published declarations are included.
 
 <a id="mvp-006"></a>
 ### MVP-006 — Add synthetic contract fixtures

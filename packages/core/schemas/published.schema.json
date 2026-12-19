@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:quiz:schema:v1:published",
+  "title": "Published quiz package version 1",
+  "$ref": "urn:quiz:schema:v1:draft#/$defs/authoringDocument",
+  "type": "object",
+  "properties": {
+    "sourceFiles": { "type": "array", "minItems": 1 },
+    "quiz": {
+      "type": "object",
+      "properties": {
+        "questionIds": { "type": "array", "minItems": 1 }
+      }
+    },
+    "questions": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "urn:quiz:schema:v1:reviewed#/$defs/approvedQuestion" }
+    }
+  }
+}

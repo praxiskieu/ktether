@@ -28,21 +28,23 @@ The [draft contract](CONTENT_MODEL.md#draft-schema-version-1) applies to authori
 
 ## Approved package format
 
-The exporter writes **one UTF-8 JSON file per quiz**. The file contains the fields below; their detailed meaning is defined in `CONTENT_MODEL.md`.
+The exporter writes **one UTF-8 JSON file per quiz**. Use the [published JSON Schema 2020-12](../packages/core/schemas/published.schema.json) from `@quiz/core/schemas/published.schema.json` and the `PublishedQuizPackage` type from `@quiz/core`. With Ajv 2020-12, register the draft and reviewed schemas and the `date-time` format before compiling the published schema.
 
 | Top-level field | Type | Rule |
 | --- | --- | --- |
 | `schemaVersion` | string | Required. MVP reader supports `"1"`. |
 | `sourceSet` | object | Required. ID, selected paths, `roots` (ID and absolute local path), and collection configuration used to create the quiz. |
-| `sourceFiles` | array | Required. Include source records referenced by exported content; each has an ID, `rootId`, root-relative path, kind, and SHA-256 `version`; Git records also have `gitCommit`. |
+| `sourceFiles` | array | Required and nonempty. Include source records referenced by exported content. Each has an ID, `rootId`, root-relative path, kind, and SHA-256 `version`. Git records also have `gitCommit`. |
 | `topic` | object | Required. Product or system, engineering audience, title, and learning goal. |
 | `engineeringProcesses` | array | May be empty. A quiz testing a named process points to a process in this array. |
 | `contentWorkflow` | object | Required. ID, version, and creation steps. This is distinct from the process being taught. |
 | `generationRun` | object | Required. Links the topic, source set, content workflow, requested question count, instructions version, and generation time. |
-| `quiz` | object | Required. ID, `contentVersion`, topic ID, title, question IDs, and optional engineering process ID. |
+| `quiz` | object | Required. ID, `contentVersion`, topic ID, title, a nonempty list of question IDs, and optional engineering process ID. |
 | `questions` | array | Required and nonempty. Only approved questions with reviewer names. |
 
 A question has `id`, `quizId`, `prompt`, `type`, `choices`, `correctChoiceIds`, `explanation`, `sourceRefs`, and `review`. Each choice has an ID and text. Each source reference has a `sourceFileId`, a readable location such as `heading` or line range, and `sourceVersion`. The exact reviewed decision is preserved as `review.status: "approved"` and a nonempty `review.reviewerName`, UTC `review.reviewedAt`, and matching `review.contentDigest`. The digest algorithm and source selection rules are defined in [MVP review decisions](MVP_REVIEW_DECISIONS.md).
+
+The schema validates the package's structure from JSON alone. Relationship, recorded evidence consistency, and digest checks belong to the package validation step.
 
 Source paths are local paths interpreted on the same machine; the browser may display them to help the learner open the original document outside the quiz. The server does not provide a route that reads an arbitrary path from the browser. The package contains source metadata, not raw repository content.
 
