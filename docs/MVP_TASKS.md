@@ -35,7 +35,7 @@ MVP-061–MVP-064 are small UI tasks added after the reference was approved. Exi
 | M5 — Pilot | MVP-048–MVP-052 | Three teams complete the measured pilot; blocking failures are fixed and retried. |
 | M6 — Release and adoption | MVP-053–MVP-060 | Public v0.1 has license, contribution/reporting paths, release evidence, and a feedback loop. |
 
-Continue with **MVP-016** after source exclusions and input limits. The first integrated demonstration is **MVP-041**, after authoring and learner dependencies pass.
+Continue with **MVP-017** after fingerprinted source manifests. The first integrated demonstration is **MVP-041**, after authoring and learner dependencies pass.
 
 ## M1 — Content core
 
@@ -224,14 +224,14 @@ Continue with **MVP-016** after source exclusions and input limits. The first in
 <a id="mvp-016"></a>
 ### MVP-016 — Write fingerprinted source manifests
 
-- [ ] **Status:** To do.
+- [x] **Status:** Complete.
 - **Owner:** Developer
 - **Description:** Implement collect using the approved selection rules.
 - **DoD:** Each record has a stable source ID, root-relative path, SHA-256 of exact bytes, and separate Git HEAD/null; manifest writes are complete; uncommitted file changes alter the fingerprint.
 - **Example:** Changing retry.md without committing changes version but not gitCommit.
 - **Dependencies:** [MVP-013](#mvp-013), [MVP-015](#mvp-015)
 - **References:** [Content model](CONTENT_MODEL.md), [Review decisions](MVP_REVIEW_DECISIONS.md), [Generation workflow](CONTENT_GENERATION_WORKFLOW.md)
-- **Completion evidence:** Pending.
+- **Completion evidence:** `npm run check` passed on Linux x64 with all 165 Vitest tests. Tests exercised npm command forwarding, exact-byte fingerprints, Git HEAD and unborn repositories, stable IDs across edits and collection order, distinct roots, and complete manifest replacement under concurrent collection. Failed collection and unsafe destinations preserved existing data.
 
 <a id="mvp-017"></a>
 ### MVP-017 — Stage selected bytes for draft generation

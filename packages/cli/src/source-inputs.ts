@@ -4,7 +4,7 @@ import { basename, relative, resolve, sep } from "node:path";
 import { validationFailure, type ValidationResult } from "@quiz/core";
 import { isContained } from "./path-scope.js";
 import type { ProjectConfig } from "./project-config.js";
-import { createGitIgnoreCheck, hasErrorCode } from "./source-git-ignore.js";
+import { createGitIgnoreCheck, hasErrorCode } from "./source-git.js";
 import { SourcePathError, walkSourceSelection, type ResolvedSourceSelection } from "./source-selection.js";
 
 const defaultExtensions = [

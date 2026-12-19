@@ -20,6 +20,7 @@
     "test": "vitest run",
     "quiz": "node packages/cli/dist/cli.js",
     "validate": "node packages/cli/dist/cli.js validate",
+    "collect": "node packages/cli/dist/cli.js collect",
     "check": "npm run lint && npm run build && npm run typecheck && npm test"
   },
   "devDependencies": {

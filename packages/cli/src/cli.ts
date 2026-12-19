@@ -2,6 +2,8 @@ import { readFile } from "node:fs/promises";
 import { parseArgs, type ParseArgsOptionsConfig } from "node:util";
 import { formatValidationErrors, validationFailure, type ValidationFailure } from "@quiz/core";
 import { validatePackageJson } from "@quiz/core/package-validation";
+import { loadProjectConfig } from "./project-config.js";
+import { collectSourceManifest } from "./source-manifest.js";
 
 type ExitCode = 0 | 1 | 2;
 type OptionValues = Record<string, string | boolean | undefined>;
@@ -14,7 +16,14 @@ interface Command {
 }
 
 const validationUsage = "Usage: npm run validate -- --stage <draft|reviewed> --input <file>";
+const collectUsage = "Usage: npm run collect -- [--config <file>]";
 const commands = new Map<string, Command>([
+  ["collect", {
+    usage: collectUsage,
+    summary: "Collect selected sources and write a fingerprinted manifest.",
+    options: { config: { type: "string" } },
+    run: collect,
+  }],
   ["validate", {
     usage: validationUsage,
     summary: "Validate a draft or reviewed quiz using recorded package data.",
@@ -37,6 +46,27 @@ function argumentFailure(usage: string): 2 {
   reportFailure(validationFailure("cli", [{ code: "invalid_arguments" }]));
   process.stderr.write(`${usage}\n`);
   return 2;
+}
+
+async function collect({ config }: OptionValues): Promise<ExitCode> {
+  if (config !== undefined && (typeof config !== "string" || !config.trim())) {
+    return argumentFailure(collectUsage);
+  }
+  const loaded = await loadProjectConfig(config);
+  if (!loaded.ok) {
+    reportFailure(loaded);
+    return 1;
+  }
+
+  const result = await collectSourceManifest(loaded.value);
+  if (!result.ok) {
+    reportFailure(result);
+    return 1;
+  }
+
+  const { manifest, totalBytes, skippedEntries } = result.value;
+  process.stdout.write(`[collect] Wrote source-manifest.json with ${manifest.sourceFiles.length} files, ${totalBytes} bytes, and ${skippedEntries} skipped entries.\n`);
+  return 0;
 }
 
 async function validate({ stage, input }: OptionValues): Promise<ExitCode> {

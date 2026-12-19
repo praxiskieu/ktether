@@ -30,7 +30,7 @@ interface ApprovalIntegrityIssue {
 export interface SourcePathIssue {
   code: "source_outside_root" | "source_symlink" | "source_not_regular"
     | "source_path_changed" | "source_unreadable" | "source_open_unsupported"
-    | "source_excluded" | "source_unsupported" | "source_git_ignore_failed"
+    | "source_excluded" | "source_unsupported" | "source_git_ignore_failed" | "source_git_head_failed"
     | "source_file_too_large" | "source_count_limit" | "source_total_limit";
   record: "sourceRoot";
   id: string;
@@ -38,7 +38,7 @@ export interface SourcePathIssue {
 
 export type ValidationIssue =
   | { code: "invalid_json"; line?: number; column?: number }
-  | { code: "config_unreadable" | "input_unreadable" | "invalid_arguments" | "source_workspace_unreadable" }
+  | { code: "config_unreadable" | "input_unreadable" | "invalid_arguments" | "source_workspace_unreadable" | "source_manifest_write_failed" }
   | SourcePathIssue
   | SchemaIssue
   | ContentRelationshipIssue
@@ -64,6 +64,8 @@ const messages: Record<ValidationIssue["code"], string> = {
   source_excluded: "Choose a source outside the excluded paths and Git ignore rules.",
   source_unsupported: "Choose a UTF-8 text file with an allowed extension.",
   source_git_ignore_failed: "Check that Git is installed and can read the repository ignore rules.",
+  source_git_head_failed: "Check that Git can read the source repository and its HEAD.",
+  source_manifest_write_failed: "Check that the inputs directory and manifest are writable local paths.",
   source_file_too_large: "Choose source files no larger than 1 MiB each.",
   source_count_limit: "Reduce the selection to 200 files or fewer.",
   source_total_limit: "Reduce the selection to 20 MiB or fewer.",

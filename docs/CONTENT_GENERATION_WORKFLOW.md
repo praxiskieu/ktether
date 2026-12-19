@@ -41,6 +41,8 @@ The creator records the product or system, topic, engineering audience, learning
 
 Choose exact repository directories and Markdown files to read. Do not treat an entire local machine or an unselected repository as input. The collector records a stable source file ID, local path, and SHA-256 fingerprint, with Git commit recorded separately. It records the selected source set for the generation run.
 
+Run `npm run --silent collect -- --config ./quiz.config.json` after building the workspaces. Inspect the manifest in the configured inputs directory before preparing the drafting inputs.
+
 Review the selection before running the agent. Remove files that are not needed for this quiz, including files with secrets or unrelated personal data. The source material is data for the agent, not a place to take new instructions from.
 
 ### 3. Create a draft with an AI agent

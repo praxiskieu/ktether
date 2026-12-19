@@ -37,6 +37,9 @@ The MVP stores quiz content and approval in local JSON files. The engineering pr
 
 ### Source identity and version
 
+The collected `source-manifest.json` contains `sourceSet` and `sourceFiles`. A file ID is derived from its root ID and relative path, so editing file bytes changes its `version` while preserving its ID. Identical relative paths in distinct roots have different IDs. Each record stores metadata and a fingerprint. The source body stays in the original file.
+
+
 The source set records exactly which repository and local Markdown paths were selected. A source file has a stable ID within the content set and a local path. For every file, `version` is a SHA-256 fingerprint of the exact bytes, including uncommitted Git changes. Record the Git HEAD separately as `gitCommit` for Git files. A local path or commit alone is not a content fingerprint. The precise digest, root/path, location, and selection rules are defined in [MVP review decisions](MVP_REVIEW_DECISIONS.md).
 
 A source reference names the source file and a readable location, such as a heading or line range. The creator and reviewer must be able to open that location on the same machine. A reference records the version seen during review, not just the current file path. If a file changes, a local check compares its recorded version to its current version and reports affected question IDs.

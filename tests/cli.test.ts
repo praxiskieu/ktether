@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, expect, test } from "vitest";
+import { createRetryRunbookFixtures } from "../examples/retry-runbook/create-fixtures.mjs";
 import { draftQuiz } from "./fixtures/draft-quiz.js";
 import { reviewedQuiz } from "./fixtures/reviewed-quiz.js";
 
@@ -50,7 +51,8 @@ test("the root quiz script forwards --help and lists only the implemented comman
   const result = await run("npm", ["run", "--silent", "quiz", "--", "--help"]);
   expect(result).toMatchObject({ code: 0, stderr: "" });
   expect(result.stdout).toContain("  validate  ");
-  expect(result.stdout).not.toMatch(/^  (collect|review|export|demo|check-sources|backup|restore)\b/m);
+  expect(result.stdout).toContain("  collect  ");
+  expect(result.stdout).not.toMatch(/^  (review|export|demo|check-sources|backup|restore)\b/m);
 });
 
 test("shows validation-specific help without requiring an input", async () => {
@@ -83,7 +85,7 @@ test("accepts named options with equals signs and resolves input from the caller
 
 test.each([
   [marker],
-  ["collect", "--config", "quiz.config.json"],
+  ["export", "--input", "draft.json"],
   ["validate", "--stage", "unsupported", "--input", "draft.json"],
   ["validate", "--stage", "draft", "--input", "draft.json", `--${marker}`],
   ["validate", "--stage", "draft"],
@@ -116,4 +118,18 @@ test("returns exit 1 when a reviewed question has a mismatched approval digest",
   const result = await runCli("validate", "--stage", "reviewed", "--input", "reviewed.json");
   expect(result).toMatchObject({ code: 1, stdout: "" });
   expect(result.stderr).toContain("[reviewed] approval_content_changed (question q-1");
+});
+
+test("forwards collect config options and reports counts without source contents", async () => {
+  const fixture = await createRetryRunbookFixtures();
+  try {
+    const result = await run("npm", ["run", "--silent", "collect", "--", "--config", join(fixture, "quiz.config.json")]);
+    expect(result).toMatchObject({ code: 0, stderr: "" });
+    expect(result.stdout).toMatch(/^\[collect\] Wrote source-manifest.json with 2 files, \d+ bytes, and 0 skipped entries\.\n$/);
+    const written = JSON.parse(await readFile(join(fixture, "inputs", "source-manifest.json"), "utf8"));
+    expect(written.sourceFiles).toHaveLength(2);
+    expect(result.stdout).not.toContain(fixture);
+  } finally {
+    await rm(fixture, { recursive: true, force: true });
+  }
 });

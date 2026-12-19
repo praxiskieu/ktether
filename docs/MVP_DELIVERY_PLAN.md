@@ -29,9 +29,12 @@ The [developer checks](../README.md#run-the-developer-checks) support `npm ci` a
 
 ```bash
 npm run quiz -- --help
+npm run collect -- --config ./quiz.config.json
 npm run validate -- --stage draft --input ./drafts/quiz.json
 npm run validate -- --stage reviewed --input ./drafts/quiz.json
 ```
+
+Collection reads the configured selection and writes `source-manifest.json` under `paths.inputs`. Omit `--config` to use `quiz.config.json` in the current directory. The command prints file, byte, and skipped-entry counts. A failed collection or write preserves the previous manifest.
 
 Validation reads the requested UTF-8 JSON file. Draft validation checks the schema and content relationships while allowing unresolved evidence. Reviewed validation also verifies stored approval digests against the recorded evidence. Source-aware validation is tracked in MVP-022.
 
@@ -46,7 +49,6 @@ The remaining target commands are planned.
 ```bash
 npm run test:e2e
 npm run demo
-npm run collect -- --config ./quiz.config.json
 npm run review -- --input ./drafts/quiz.json --question q-1 --reviewer "Reviewer" --decision approved
 npm run export -- --input ./drafts/quiz.json --out ./published
 npm run check-sources -- --input ./published/quiz-1.json
@@ -71,7 +73,7 @@ npm run restore -- --snapshot /approved-backup/quiz/snapshot-id --destination ./
 | `collectionConfig` | Optional extra extensions, each starting with a dot. The version 1 limits are fixed at 1 MiB per file, 200 files, and 20 MiB total. |
 | `server.port` | Optional integer from 1 to 65535, defaulting to 4317. The host is fixed to `127.0.0.1`. A busy port reports an error and suggests `--port`. |
 
-The collector uses loaded `sourceRoots` for manifest `sourceSet.roots` after checking and canonicalizing each root. Each loaded selection retains its `rootId` and normalized relative `path`, and exposes an `absolutePath` for manifest `sourceSet.selectedPaths`. Resolved collection settings become `sourceSet.collectionConfig`. The collector assigns each file record its root ID and root-relative path, then records fingerprints and Git metadata from the actual filesystem. Topic and requested count supply the generation inputs. See the [content model](CONTENT_MODEL.md) and [synthetic example](../examples/retry-runbook/README.md).
+The collector uses `projectId` as `sourceSet.id` and loaded `sourceRoots` for manifest `sourceSet.roots` after checking and canonicalizing each root. Each loaded selection retains its `rootId` and normalized relative `path`, and exposes an `absolutePath` for manifest `sourceSet.selectedPaths`. Resolved collection settings become `sourceSet.collectionConfig`. The collector assigns each file record its root ID and root-relative path, then records fingerprints and Git metadata from the actual filesystem. Topic and requested count supply the generation inputs. See the [content model](CONTENT_MODEL.md) and [synthetic example](../examples/retry-runbook/README.md).
 
 Export filters draft/rejected records and validates the complete resulting package. Server loading applies package-only checks. The planned `check-sources` command returns 1 when evidence changed or disappeared and prints affected IDs. No-content export is a failure. Ctrl+C gracefully stops the foreground server; there is no background daemon in v0.1.
 
