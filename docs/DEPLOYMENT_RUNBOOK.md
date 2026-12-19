@@ -37,10 +37,10 @@ The source repository is already available locally through the team's normal Git
 4. Run the implemented **draft validation** command. Fix invalid JSON, missing references, or unsupported answer choices.
 5. Have an engineering reviewer check each question against the original files. They mark questions `approved` or `rejected` and record their name in the local JSON file. An edited approved question must be reviewed again.
 6. Run the implemented **final validation and export** command. It writes one approved JSON package per quiz into `published/`. If validation fails, keep the last valid package and fix the reported question IDs.
-7. Start the implemented local server on the configured loopback address. Open its local address in a browser.
+7. Run `npm run build` and then `npm start -- --published ./published --port 4317`. Open `http://127.0.0.1:4317` in a browser. Press Ctrl+C to stop the server.
 8. Check `GET /api/v1/quizzes`: the quiz appears with the expected ID, title, content version, and approved question count. Open the quiz and check both question types, submit a sample attempt, and view explanations and source references.
 
-The server has a read-only API. The browser scores answers in memory. There is no account, remote deployment, server-side attempt store, or database in the MVP.
+Step 7 currently serves the startup page. The published package index, read-only API, and browser quiz flow for step 8 are planned. In the MVP, the browser will score answers in memory. There is no account, remote deployment, server-side attempt store, or database in the MVP.
 
 ## Loading an updated content package
 

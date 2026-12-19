@@ -35,7 +35,18 @@ npm ci
 npm run check
 ```
 
-`npm run check` runs lint, the workspace build, type checking, and Vitest. After the workspace builds exist, run the stages individually with `npm run lint`, `npm run build`, `npm run typecheck`, and `npm test`. Type checking covers all four workspaces and the test suite. Vitest separately verifies that the intentionally invalid TypeScript fixture fails. Use `npm run build --workspace @quiz/core` to compile core by itself. Browser E2E, demo, and server commands remain planned.
+`npm run check` runs lint, the workspace build, type checking, and Vitest. After the workspace builds exist, run the stages individually with `npm run lint`, `npm run build`, `npm run typecheck`, and `npm test`. Type checking covers all four workspaces and the test suite. Vitest separately verifies that the intentionally invalid TypeScript fixture fails. Use `npm run build --workspace @quiz/core` to compile core by itself. Browser E2E and demo commands remain planned.
+
+## Start the local server
+
+From the repository root, build the workspaces and start the production server.
+
+```bash
+npm run build
+npm start
+```
+
+Open `http://127.0.0.1:4317` to see the startup page. Press Ctrl+C to stop the server. If the port is busy, choose another with `npm start -- --published ./published --port 4318`. The startup command accepts `--published` for the planned package index. The learner catalogue and quiz API are upcoming work.
 
 ## Collect and stage sources, then validate quiz JSON
 

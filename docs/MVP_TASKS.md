@@ -370,14 +370,14 @@ Continue with **MVP-019** after provider-independent authoring instructions. The
 <a id="mvp-028"></a>
 ### MVP-028 — Start the local production server
 
-- [ ] **Status:** To do.
+- [x] **Status:** Complete.
 - **Owner:** Developer
 - **Description:** Serve built browser assets on the selected loopback address.
 - **DoD:** Defaults to 127.0.0.1:4317; --port works; busy port reports an actionable error; Ctrl+C closes cleanly; no authoring imports are present in the server runtime graph.
 - **Example:** npm start -- --published ./published --port 4318 uses the requested loopback port.
 - **Dependencies:** [MVP-001](#mvp-001), [MVP-013](#mvp-013)
 - **References:** [Architecture](../ARCHITECTURE.md), [Delivery plan](MVP_DELIVERY_PLAN.md)
-- **Completion evidence:** Pending.
+- **Completion evidence:** On Linux, `npm run check` passed all 241 tests, including production HTML, port validation, busy-port diagnostics, and port reuse after SIGINT. Root `npm start` runs on ports 4317 and 4318 returned HTTP 200, listened only on `127.0.0.1`, and released the ports after Ctrl+C. The server's production dependency tree contains no authoring workspace.
 
 <a id="mvp-029"></a>
 ### MVP-029 — Build a validated published-package index
