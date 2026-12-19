@@ -217,7 +217,13 @@ The server binds to `127.0.0.1` or another loopback address. It serves only the 
 
 ## Package-only server validation
 
-The Node.js entry point `@quiz/core/package-validation` exports `validatePublishedPackage(input)` and `validateReviewedPackage(input)`. Given parsed JSON, the gate checks the relevant schema and content relationships, then compares the stored digest for each approved question. It returns either `{ ok: true, value }` with the validated package or `{ ok: false, issues }`. Missing, malformed, or mismatched approval digests produce `approval_content_changed` with the affected question ID. Reviewed packages may include draft and rejected questions without active approval records.
+The Node.js entry point `@quiz/core/package-validation` exports `validatePublishedPackage(input)` and `validateReviewedPackage(input)`. Given parsed JSON, the gate checks the relevant schema and content relationships, then compares the stored digest for each approved question. It returns either `{ ok: true, value }` with the validated package or `{ ok: false, stage, issues }`. Missing, malformed, or mismatched approval digests produce `approval_content_changed` with the affected question ID. Reviewed packages may include draft and rejected questions without active approval records.
 
 
 The server validates package structure, relationships, recorded reference versions, scoring rules, and approval digests without opening source paths. Source existence, locations, and freshness are checked only during authoring/export. A valid published package can load when its original sources are unavailable. The UI labels evidence as the recorded version, with current freshness unchecked. Existing packages are retained after a source change; the operator may withdraw one by removing its published file. A subsequent reload updates the quiz index. See `MVP_REVIEW_DECISIONS.md` for details.
+
+## Validation diagnostics
+
+Use `validatePackageJson(text, stage)` from `@quiz/core/package-validation` for JSON text, or `validateDraftPackage`, `validateReviewedPackage`, and `validatePublishedPackage` for parsed values. The stage is `draft`, `reviewed`, or `published`. Failures include stable issue codes, the affected record and related IDs where available, and the relevant field or schema pointer. Malformed JSON returns `invalid_json` with a line and column when the parser supplies them.
+
+Use `formatValidationErrors(failure)` from `@quiz/core` for CLI and local operator output. The formatter uses fixed messages and structured diagnostics. Free-form or credential-shaped IDs are redacted. See [security and data handling](SECURITY_AND_DATA_HANDLING.md#logs-and-errors).

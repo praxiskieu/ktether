@@ -1,19 +1,12 @@
 import type { SourceFile, SourceReference } from "./draft.js";
 import type { ReviewedQuizDocument } from "./reviewed.js";
 
-type ContentRecord = "sourceRoot" | "sourceFile" | "generationRun" | "engineeringProcess" | "quiz" | "question";
-
-export interface ContentRelationshipIssue {
-  code: "duplicate_id" | "unknown_id" | "unlisted_question" | "cross_topic_process" | "source_version_mismatch";
-  record: ContentRecord;
-  id: string;
-  field: string;
-  relatedId?: string;
-}
+import type { ContentRelationshipIssue, ValidationRecord } from "./validation-errors.js";
+export type { ContentRelationshipIssue } from "./validation-errors.js";
 
 function indexRecords<T extends { id: string }>(
   records: readonly T[],
-  record: ContentRecord,
+  record: ValidationRecord,
   issues: ContentRelationshipIssue[],
 ): Map<string, T | null> {
   const index = new Map<string, T | null>();
@@ -57,7 +50,7 @@ export function validateContentRelationships(document: ReviewedQuizDocument): Co
   const processes = indexRecords(engineeringProcesses, "engineeringProcess", issues);
   const questionsById = indexRecords(questions, "question", issues);
 
-  function checkLink(record: ContentRecord, id: string, field: string, relatedId: string, exists: boolean) {
+  function checkLink(record: ValidationRecord, id: string, field: string, relatedId: string, exists: boolean) {
     if (!exists) {
       issues.push({ code: "unknown_id", record, id, field, relatedId });
     }

@@ -35,7 +35,7 @@ MVP-061–MVP-064 are small UI tasks added after the reference was approved. Exi
 | M5 — Pilot | MVP-048–MVP-052 | Three teams complete the measured pilot; blocking failures are fixed and retried. |
 | M6 — Release and adoption | MVP-053–MVP-060 | Public v0.1 has license, contribution/reporting paths, release evidence, and a feedback loop. |
 
-Continue with **MVP-011** after exact-set scoring. The first integrated demonstration is **MVP-041**, after authoring and learner dependencies pass.
+Continue with **MVP-012** after the shared validation diagnostics. The first integrated demonstration is **MVP-041**, after authoring and learner dependencies pass.
 
 ## M1 — Content core
 
@@ -162,14 +162,14 @@ Continue with **MVP-011** after exact-set scoring. The first integrated demonstr
 <a id="mvp-011"></a>
 ### MVP-011 — Standardize safe validation errors
 
-- [ ] **Status:** To do.
+- [x] **Status:** Complete.
 - **Owner:** Developer
 - **Description:** Define error codes and a CLI-safe formatter without source bodies.
 - **DoD:** Errors identify stage and affected IDs; malformed JSON is actionable; dummy secrets in input never appear in formatted errors; CLI and server can reuse the same error structure.
 - **Example:** An unknown source reports its ID without dumping the question object.
 - **Dependencies:** [MVP-007](#mvp-007)
 - **References:** [API and data contracts](API_AND_DATA_CONTRACTS.md), [Security and data handling](SECURITY_AND_DATA_HANDLING.md)
-- **Completion evidence:** Pending.
+- **Completion evidence:** `npm run check` passed on Linux x64, including all 103 Vitest tests. Tests covered stage-aware malformed JSON errors, safe line and column reporting, affected question and source IDs, and omission of synthetic secrets, source paths, and parser excerpts.
 
 ## M2 — Authoring
 

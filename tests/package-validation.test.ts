@@ -47,8 +47,8 @@ test("identifies missing and malformed approval digests at both stages", () => {
   for (const review of [missingDigest, { ...question.review, contentDigest: "invalid" }]) {
     const broken = { ...input, questions: [{ ...question, review }, ...otherQuestions] };
     const expected = { ok: false, issues: [changedApproval(question.id)] };
-    expect(validatePublishedPackage(broken)).toEqual(expected);
-    expect(validateReviewedPackage(broken)).toEqual(expected);
+    expect(validatePublishedPackage(broken)).toEqual({ ...expected, stage: "published" });
+    expect(validateReviewedPackage(broken)).toEqual({ ...expected, stage: "reviewed" });
   }
 });
 
@@ -71,6 +71,7 @@ test.each([
   const before = structuredClone(input);
   expect(validatePublishedPackage(input)).toEqual({
     ok: false,
+    stage: "published",
     issues: ids.map(changedApproval),
   });
   expect(input).toEqual(before);
@@ -78,19 +79,19 @@ test.each([
 
 test("reports a single root type error for malformed input at both stages", () => {
   const expected = { ok: false, issues: [{ code: "schema_invalid", path: "", keyword: "type" }] };
-  expect(validatePublishedPackage(null)).toEqual(expected);
-  expect(validateReviewedPackage(null)).toEqual(expected);
+  expect(validatePublishedPackage(null)).toEqual({ ...expected, stage: "published" });
+  expect(validateReviewedPackage(null)).toEqual({ ...expected, stage: "reviewed" });
 });
 
 test("rejects invalid structure and relationships before comparing digests", () => {
   const input = syntheticPublishedPackage();
   expect(validatePublishedPackage({ ...input, schemaVersion: "2" })).toEqual({
-    ok: false, issues: [{ code: "schema_invalid", path: "/schemaVersion", keyword: "const" }],
+    ok: false, stage: "published", issues: [{ code: "schema_invalid", path: "/schemaVersion", keyword: "const" }],
   });
 
   input.questions[0].correctChoiceIds = ["missing-choice"];
   expect(validatePublishedPackage(input)).toEqual({
-    ok: false, issues: [{
+    ok: false, stage: "published", issues: [{
       code: "unknown_id", record: "question", id: "q-1",
       field: "correctChoiceIds", relatedId: "missing-choice",
     }],
@@ -100,5 +101,5 @@ test("rejects invalid structure and relationships before comparing digests", () 
 test("fails closed when reviewed content cannot be canonicalized", () => {
   const input = syntheticPublishedPackage();
   input.questions[0].prompt = "\ud800";
-  expect(validatePublishedPackage(input)).toEqual({ ok: false, issues: [changedApproval("q-1")] });
+  expect(validatePublishedPackage(input)).toEqual({ ok: false, stage: "published", issues: [changedApproval("q-1")] });
 });
