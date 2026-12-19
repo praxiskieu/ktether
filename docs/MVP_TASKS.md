@@ -284,14 +284,14 @@ Continue with **MVP-019** after provider-independent authoring instructions. The
 <a id="mvp-021"></a>
 ### MVP-021 — Resolve evidence locations
 
-- [ ] **Status:** To do.
+- [x] **Status:** Complete.
 - **Owner:** Developer
 - **Description:** Validate source headings and line ranges against recorded bytes.
 - **DoD:** Unique Markdown headings and 1-based inclusive ranges resolve; duplicate headings and invalid ranges fail; both location forms must agree; non-Markdown references use line ranges.
 - **Example:** Two Retry headings require a line range instead of an ambiguous heading reference.
 - **Dependencies:** [MVP-016](#mvp-016)
 - **References:** [Review decisions](MVP_REVIEW_DECISIONS.md), [Content model](CONTENT_MODEL.md), [Test plan](TEST_PLAN.md)
-- **Completion evidence:** Pending.
+- **Completion evidence:** `npm run check` passed with all 188 tests. The CLI resolver passed synthetic checks for fingerprint and UTF-8 validation, CommonMark headings and section boundaries, duplicate headings, inclusive line ranges, combined location references, and safe diagnostics.
 
 <a id="mvp-022"></a>
 ### MVP-022 — Implement source-aware validation stages

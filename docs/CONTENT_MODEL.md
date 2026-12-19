@@ -44,6 +44,10 @@ The source set records exactly which repository and local Markdown paths were se
 
 A source reference names the source file and a readable location, such as a heading or line range. The creator and reviewer must be able to open that location on the same machine. A reference records the version seen during review, not just the current file path. If a file changes, a local check compares its recorded version to its current version and reports affected question IDs.
 
+Use the exact, case-sensitive Markdown heading text with the heading markers removed. Keep inline markup as written. A heading section includes its heading lines and any subsections up to the next heading of the same or higher level, or the end of its containing block. When you supply both forms, every cited line must be within that section. Use a line range for a repeated heading. Ranges use 1-based inclusive line numbers, including blank lines in the file. A terminal line break creates no additional line.
+
+The CLI's `createEvidenceLocationResolver(source, bytes)` verifies a byte snapshot against the source fingerprint and resolves references to line ranges. It recognizes CommonMark headings in `.md`, `.markdown`, and `.mdx` files. It returns structured issues with a source ID and keeps heading text, paths, and source bytes out of diagnostics.
+
 ### Questions and answers
 
 - `single_answer`: The question has one correct choice ID.

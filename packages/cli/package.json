@@ -12,7 +12,8 @@
   "dependencies": {
     "@quiz/core": "0.0.0",
     "ajv": "8.20.0",
-    "ajv-formats": "3.0.1"
+    "ajv-formats": "3.0.1",
+    "markdown-it": "15.1.0"
   },
   "devDependencies": {
     "@types/node": "26.6.12"

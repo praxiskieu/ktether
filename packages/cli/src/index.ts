@@ -8,3 +8,5 @@ export { collectSourceManifest } from "./source-manifest.js";
 export type { SourceManifest, SourceManifestCollection } from "./source-manifest.js";
 export { stageSourceInputs } from "./source-staging.js";
 export type { StagedSourceReference, StagedSourceRun } from "./source-staging.js";
+export { createEvidenceLocationResolver } from "./evidence-location.js";
+export type { EvidenceLineRange, EvidenceLocationResult } from "./evidence-location.js";
