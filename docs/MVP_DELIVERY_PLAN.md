@@ -30,11 +30,14 @@ The [developer checks](../README.md#run-the-developer-checks) support `npm ci` a
 ```bash
 npm run quiz -- --help
 npm run collect -- --config ./quiz.config.json
+npm run stage -- --config ./quiz.config.json
 npm run validate -- --stage draft --input ./drafts/quiz.json
 npm run validate -- --stage reviewed --input ./drafts/quiz.json
 ```
 
 Collection reads the configured selection and writes `source-manifest.json` under `paths.inputs`. Omit `--config` to use `quiz.config.json` in the current directory. The command prints file, byte, and skipped-entry counts. A failed collection or write preserves the previous manifest.
+
+Staging uses the same configuration and reads the existing manifest. It checks the current selection and exact file bytes before creating a run, then prints the run ID and staged file count. The manifest remains unchanged. Review source changes and collect again if staging reports a mismatch.
 
 Validation reads the requested UTF-8 JSON file. Draft validation checks the schema and content relationships while allowing unresolved evidence. Reviewed validation also verifies stored approval digests against the recorded evidence. Source-aware validation is tracked in MVP-022.
 

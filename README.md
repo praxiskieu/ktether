@@ -37,17 +37,19 @@ npm run check
 
 `npm run check` runs lint, the workspace build, type checking, and Vitest. After the workspace builds exist, run the stages individually with `npm run lint`, `npm run build`, `npm run typecheck`, and `npm test`. Type checking covers all four workspaces and the test suite. Vitest separately verifies that the intentionally invalid TypeScript fixture fails. Use `npm run build --workspace @quiz/core` to compile core by itself. Browser E2E, demo, and server commands remain planned.
 
-## Collect sources and validate quiz JSON
+## Collect and stage sources, then validate quiz JSON
 
 After building the workspaces, use the root scripts to see available commands or validate a draft.
 
 ```bash
 npm run --silent quiz -- --help
 fixture_dir=$(node examples/retry-runbook/create-fixtures.mjs)
+npm run --silent collect -- --config "$fixture_dir/quiz.config.json"
+npm run --silent stage -- --config "$fixture_dir/quiz.config.json"
 npm run --silent validate -- --stage draft --input "$fixture_dir/drafts/retry.draft.json"
 ```
 
-For a fresh collection run, use `npm run --silent collect -- --config ./quiz.config.json`. The command writes `source-manifest.json` under the configured inputs directory.
+Collection writes `source-manifest.json` under the configured inputs directory. Staging checks the current selection against that manifest, copies the matching bytes into a run-specific input directory, and creates a separate directory for drafts. See the [generation workflow](docs/CONTENT_GENERATION_WORKFLOW.md#3-create-a-draft-with-an-ai-agent) for the run layout.
 
 The validator accepts `draft` and `reviewed` stages. Reviewed validation checks recorded evidence versions and existing approvals using the JSON document. See the [CLI command contract](docs/MVP_DELIVERY_PLAN.md#command-contract) for exit codes and planned authoring commands.
 

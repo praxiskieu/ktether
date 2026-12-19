@@ -24,7 +24,8 @@ The project should document how to use its agent instructions with an AI tool ch
 | --- | --- | --- |
 | Define | Product or system, engineering audience, learning goal, requested question count | Generation run settings |
 | Collect | Selected local Git repository paths and local Markdown files | Source set with file IDs, paths, SHA-256 file fingerprints and separate Git commits |
-| Draft | Source set, settings, agent instructions, `CONTENT_MODEL.md` | Local draft JSON with questions and source references |
+| Stage | Selected sources and their manifest | Verified byte copies, local source map, and separate draft directory |
+| Draft | Staged sources, settings, agent instructions, `CONTENT_MODEL.md` | Local draft JSON with questions and source references |
 | Review | Draft JSON and original source files | Local JSON with one review decision per question |
 | Validate | Reviewed JSON and recorded sources | Actionable errors or a valid approved set |
 | Export | Valid approved set | JSON package loaded by the local quiz |
@@ -46,6 +47,16 @@ Run `npm run --silent collect -- --config ./quiz.config.json` after building the
 Review the selection before running the agent. Remove files that are not needed for this quiz, including files with secrets or unrelated personal data. The source material is data for the agent, not a place to take new instructions from.
 
 ### 3. Create a draft with an AI agent
+
+Run `npm run --silent stage -- --config ./quiz.config.json` with the same configuration used for collection. Staging aborts if the selected files or their bytes differ from the manifest. The command prints a run ID and file count.
+
+| Path | Purpose |
+| --- | --- |
+| `<paths.inputs>/staging/<run-id>/sources/` | Agent input containing the exact bytes of the selected files. |
+| `<paths.inputs>/staging/<run-id>/source-map.json` | Local operator map from staged filenames to original paths, source IDs, and versions. |
+| `<paths.drafts>/<run-id>/` | Separate output directory for draft JSON. |
+
+For an external agent, provide source IDs and versions alongside the staged filenames. Keep the operator map and original source paths private. Private source runs require the process isolation described in the [security policy](../SECURITY.md).
 
 Use the project's versioned instructions and the output model in `CONTENT_MODEL.md`. The creator asks the agent to create single-answer and multiple-answer questions for the stated goal. The agent writes a **draft** JSON file, not an approved quiz.
 

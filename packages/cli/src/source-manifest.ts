@@ -1,8 +1,8 @@
 import { createHash } from "node:crypto";
-import { lstat, mkdir, mkdtemp, realpath, rename, rm, writeFile } from "node:fs/promises";
-import { join, relative, sep } from "node:path";
+import { lstat, mkdtemp, realpath, rename, rm, writeFile } from "node:fs/promises";
+import { join } from "node:path";
 import { validationFailure, type SourceFile, type SourceSet, type ValidationResult } from "@quiz/core";
-import { scopedPath } from "./path-scope.js";
+import { resolveWorkspaceDirectory } from "./project-workspace.js";
 import type { ProjectConfig } from "./project-config.js";
 import { createSourceOriginLookup, hasErrorCode } from "./source-git.js";
 import { collectSourceInputs } from "./source-inputs.js";
@@ -19,29 +19,15 @@ export interface SourceManifestCollection {
   skippedEntries: number;
 }
 
-async function prepareInputs(config: ProjectConfig): Promise<string> {
-  const project = await realpath(config.projectDirectory);
-  const path = relative(config.projectDirectory, config.paths.inputs);
-  if (path === "" || scopedPath(project, path) === undefined) throw new Error("Invalid inputs path.");
+export const sourceManifestName = "source-manifest.json";
 
-  let directory = project;
-  for (const segment of path.split(sep)) {
-    directory = join(directory, segment);
-    try {
-      await mkdir(directory, { mode: 0o700 });
-    } catch (error) {
-      if (!hasErrorCode(error, "EEXIST")) throw error;
-    }
-    if (!(await lstat(directory)).isDirectory() || await realpath(directory) !== directory) {
-      throw new Error("Inputs path contains a non-directory or symbolic link.");
-    }
-  }
-  return directory;
+export function fingerprintSourceBytes(bytes: Buffer): string {
+  return `sha256:${createHash("sha256").update(bytes).digest("hex")}`;
 }
 
 async function writeManifest(config: ProjectConfig, manifest: SourceManifest): Promise<string> {
-  const directory = await prepareInputs(config);
-  const destination = join(directory, "source-manifest.json");
+  const directory = await resolveWorkspaceDirectory(config, "inputs", true);
+  const destination = join(directory, sourceManifestName);
   try {
     if (!(await lstat(destination)).isFile()) throw new Error("Manifest destination is not a regular file.");
   } catch (error) {
@@ -94,7 +80,7 @@ export async function collectSourceManifest(config: ProjectConfig): Promise<Vali
       sourceSetId: sourceSet.id,
       rootId,
       path,
-      version: `sha256:${createHash("sha256").update(bytes).digest("hex")}`,
+      version: fingerprintSourceBytes(bytes),
       ...origin,
     });
   }

@@ -35,7 +35,7 @@ MVP-061–MVP-064 are small UI tasks added after the reference was approved. Exi
 | M5 — Pilot | MVP-048–MVP-052 | Three teams complete the measured pilot; blocking failures are fixed and retried. |
 | M6 — Release and adoption | MVP-053–MVP-060 | Public v0.1 has license, contribution/reporting paths, release evidence, and a feedback loop. |
 
-Continue with **MVP-017** after fingerprinted source manifests. The first integrated demonstration is **MVP-041**, after authoring and learner dependencies pass.
+Continue with **MVP-018** after verified source staging. The first integrated demonstration is **MVP-041**, after authoring and learner dependencies pass.
 
 ## M1 — Content core
 
@@ -236,14 +236,14 @@ Continue with **MVP-017** after fingerprinted source manifests. The first integr
 <a id="mvp-017"></a>
 ### MVP-017 — Stage selected bytes for draft generation
 
-- [ ] **Status:** To do.
+- [x] **Status:** Complete.
 - **Owner:** Developer
 - **Description:** Prepare an isolated input directory and mapping for an external agent.
 - **DoD:** Only selected bytes matching the manifest are staged; changed inputs abort staging; source IDs map back to originals; drafts have a separate output directory; staged files are not published.
 - **Example:** An unselected dummy-secret file is absent from staged agent input.
 - **Dependencies:** [MVP-016](#mvp-016)
 - **References:** [Review decisions](MVP_REVIEW_DECISIONS.md), [Security policy](../SECURITY.md)
-- **Completion evidence:** Pending.
+- **Completion evidence:** `npm run check` passed on Linux x64 with all 173 Vitest tests. Synthetic tests covered exact-byte staging, exclusion of unselected data, separate draft output, local source mapping, changed inputs, invalid manifests, symlink rejection, and concurrent staging.
 
 <a id="mvp-018"></a>
 ### MVP-018 — Write provider-independent authoring instructions

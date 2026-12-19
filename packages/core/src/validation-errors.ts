@@ -1,4 +1,4 @@
-export type ValidationStage = "cli" | "config" | "collect" | "draft" | "reviewed" | "published";
+export type ValidationStage = "cli" | "config" | "collect" | "stage" | "draft" | "reviewed" | "published";
 
 export type ValidationRecord =
   | "project" | "sourceSet" | "sourceRoot" | "sourceFile" | "topic" | "generationRun"
@@ -38,7 +38,8 @@ export interface SourcePathIssue {
 
 export type ValidationIssue =
   | { code: "invalid_json"; line?: number; column?: number }
-  | { code: "config_unreadable" | "input_unreadable" | "invalid_arguments" | "source_workspace_unreadable" | "source_manifest_write_failed" }
+  | { code: "config_unreadable" | "input_unreadable" | "invalid_arguments" | "source_workspace_unreadable" | "source_manifest_write_failed"
+    | "source_manifest_unreadable" | "source_manifest_invalid" | "stage_source_changed" | "stage_write_failed" }
   | SourcePathIssue
   | SchemaIssue
   | ContentRelationshipIssue
@@ -66,6 +67,10 @@ const messages: Record<ValidationIssue["code"], string> = {
   source_git_ignore_failed: "Check that Git is installed and can read the repository ignore rules.",
   source_git_head_failed: "Check that Git can read the source repository and its HEAD.",
   source_manifest_write_failed: "Check that the inputs directory and manifest are writable local paths.",
+  source_manifest_unreadable: "Run collect to create a readable local source manifest.",
+  source_manifest_invalid: "Run collect to replace the invalid source manifest.",
+  stage_source_changed: "Review changes to the selected sources and run collect again before staging.",
+  stage_write_failed: "Check that the staging and drafts directories are writable local paths.",
   source_file_too_large: "Choose source files no larger than 1 MiB each.",
   source_count_limit: "Reduce the selection to 200 files or fewer.",
   source_total_limit: "Reduce the selection to 20 MiB or fewer.",

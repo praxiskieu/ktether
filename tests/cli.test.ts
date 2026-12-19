@@ -47,11 +47,12 @@ function runCli(...args: string[]) {
   return run(process.execPath, [cli, ...args], directory);
 }
 
-test("the root quiz script forwards --help and lists only the implemented command", async () => {
+test("the root quiz script forwards --help and lists only the implemented commands", async () => {
   const result = await run("npm", ["run", "--silent", "quiz", "--", "--help"]);
   expect(result).toMatchObject({ code: 0, stderr: "" });
   expect(result.stdout).toContain("  validate  ");
   expect(result.stdout).toContain("  collect  ");
+  expect(result.stdout).toContain("  stage  ");
   expect(result.stdout).not.toMatch(/^  (review|export|demo|check-sources|backup|restore)\b/m);
 });
 
@@ -128,6 +129,22 @@ test("forwards collect config options and reports counts without source contents
     expect(result.stdout).toMatch(/^\[collect\] Wrote source-manifest.json with 2 files, \d+ bytes, and 0 skipped entries\.\n$/);
     const written = JSON.parse(await readFile(join(fixture, "inputs", "source-manifest.json"), "utf8"));
     expect(written.sourceFiles).toHaveLength(2);
+    expect(result.stdout).not.toContain(fixture);
+  } finally {
+    await rm(fixture, { recursive: true, force: true });
+  }
+});
+
+test("forwards stage config options and reports the run without paths or contents", async () => {
+  const fixture = await createRetryRunbookFixtures();
+  try {
+    const config = join(fixture, "quiz.config.json");
+    const collected = await runCli("collect", "--config", config);
+    expect(collected.code).toBe(0);
+
+    const result = await run("npm", ["run", "--silent", "stage", "--", "--config", config]);
+    expect(result).toMatchObject({ code: 0, stderr: "" });
+    expect(result.stdout).toMatch(/^\[stage\] Staged 2 files for run [a-f0-9-]{36}\.\n$/);
     expect(result.stdout).not.toContain(fixture);
   } finally {
     await rm(fixture, { recursive: true, force: true });

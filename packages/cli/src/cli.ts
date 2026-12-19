@@ -4,6 +4,7 @@ import { formatValidationErrors, validationFailure, type ValidationFailure } fro
 import { validatePackageJson } from "@quiz/core/package-validation";
 import { loadProjectConfig } from "./project-config.js";
 import { collectSourceManifest } from "./source-manifest.js";
+import { stageSourceInputs } from "./source-staging.js";
 
 type ExitCode = 0 | 1 | 2;
 type OptionValues = Record<string, string | boolean | undefined>;
@@ -17,12 +18,19 @@ interface Command {
 
 const validationUsage = "Usage: npm run validate -- --stage <draft|reviewed> --input <file>";
 const collectUsage = "Usage: npm run collect -- [--config <file>]";
+const stageUsage = "Usage: npm run stage -- [--config <file>]";
 const commands = new Map<string, Command>([
   ["collect", {
     usage: collectUsage,
     summary: "Collect selected sources and write a fingerprinted manifest.",
     options: { config: { type: "string" } },
     run: collect,
+  }],
+  ["stage", {
+    usage: stageUsage,
+    summary: "Stage selected sources that match the recorded manifest.",
+    options: { config: { type: "string" } },
+    run: stage,
   }],
   ["validate", {
     usage: validationUsage,
@@ -66,6 +74,27 @@ async function collect({ config }: OptionValues): Promise<ExitCode> {
 
   const { manifest, totalBytes, skippedEntries } = result.value;
   process.stdout.write(`[collect] Wrote source-manifest.json with ${manifest.sourceFiles.length} files, ${totalBytes} bytes, and ${skippedEntries} skipped entries.\n`);
+  return 0;
+}
+
+async function stage({ config }: OptionValues): Promise<ExitCode> {
+  if (config !== undefined && (typeof config !== "string" || !config.trim())) {
+    return argumentFailure(stageUsage);
+  }
+  const loaded = await loadProjectConfig(config);
+  if (!loaded.ok) {
+    reportFailure(loaded);
+    return 1;
+  }
+
+  const result = await stageSourceInputs(loaded.value);
+  if (!result.ok) {
+    reportFailure(result);
+    return 1;
+  }
+
+  const { runId, sources } = result.value;
+  process.stdout.write(`[stage] Staged ${sources.length} files for run ${runId}.\n`);
   return 0;
 }
 
