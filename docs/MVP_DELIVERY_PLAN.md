@@ -69,7 +69,7 @@ After building, create a backup snapshot with an operator-supplied destination.
 npm run backup -- --config ./quiz.config.json --destination /approved-backup/quiz
 ```
 
-The restore command is planned.
+After building, restore a finalized snapshot to a new or empty destination with an existing parent directory.
 
 ```bash
 npm run restore -- --snapshot /approved-backup/quiz/snapshot-id --destination ./restored-quiz
@@ -99,7 +99,7 @@ The operator must supply an approved backup destination; the application does no
 
 The finalized snapshot contains `snapshot-manifest.json`, `workspace/` for project files, and `recovery/root-N/` for selected standalone Markdown and MDX. `root-N` follows the one-based source root order in the saved configuration. Manifest version `"1"` records `snapshotId`, `projectId`, UTC `createdAt`, and a `files` list with snapshot-relative paths, prefixed SHA-256 hashes, and the source root ID for recovery files. `gitSources` records root IDs, root paths, root-relative file paths, and commits from the saved manifest and quiz documents. A null commit denotes an unborn repository.
 
-Restore verifies hashes before writing and requires a new or empty destination. It never overwrites an existing workspace or original source file. Standalone source copies go into a recovery subdirectory for explicit operator placement. The server can use restored packages without original sources; new authoring needs restored roots and fresh evidence validation. If paths are remapped, recompute the review candidate and obtain explicit review again. Run backup after each successful content export and before an application upgrade; retain the latest five successful snapshots unless organization policy requires otherwise. The operator remains responsible for backing up the selected external destination.
+Restore checks the manifest inventory and hashes before writing. Missing files, unexpected entries, symbolic links, and unsafe paths cause restore to fail. It stages verified files beside a new or empty destination and finalizes the workspace in one rename. Project files retain their relative paths and standalone source copies go under `recovery/` for explicit operator placement. The server can use restored packages without original sources; new authoring needs restored roots and fresh evidence validation. If paths are remapped, recompute the review candidate and obtain explicit review again. Run backup after each successful content export and before an application upgrade; retain the latest five successful snapshots unless organization policy requires otherwise. The operator remains responsible for backing up the selected external destination.
 
 ## Delivery sequence and release gates
 

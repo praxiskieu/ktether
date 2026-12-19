@@ -1,21 +1,16 @@
 import { randomUUID } from "node:crypto";
-import { constants, type BigIntStats } from "node:fs";
-import { lstat, mkdtemp, open, readdir, realpath, rename, rm, writeFile } from "node:fs/promises";
+import type { BigIntStats } from "node:fs";
+import { lstat, mkdtemp, readdir, realpath, rename, rm, writeFile } from "node:fs/promises";
 import { basename, dirname, join, relative, resolve, sep } from "node:path";
 import { parseValidationJson, validationFailure, type ValidationResult } from "@quiz/core";
 import { validatePackageJson } from "@quiz/core/package-validation";
 import { isContained, scopedPath } from "./path-scope.js";
 import { parseProjectConfig } from "./project-config.js";
 import { ensureLocalDirectory, resolveWorkspaceDirectory } from "./project-workspace.js";
+import { readSnapshotFile, sameEntry, snapshotManifestName, type SnapshotFile } from "./snapshot-files.js";
 import { createSourceOriginLookup, hasErrorCode } from "./source-git.js";
 import { collectSourceInputs } from "./source-inputs.js";
 import { fingerprintSourceBytes, sourceManifestName } from "./source-manifest.js";
-
-interface SnapshotFile {
-  path: string;
-  sha256: string;
-  sourceRootId?: string;
-}
 
 interface GitSource {
   rootId: string;
@@ -28,36 +23,6 @@ export interface BackupSnapshot {
   snapshotId: string;
   snapshotPath: string;
   fileCount: number;
-}
-
-function sameEntry(left: BigIntStats, right: BigIntStats) {
-  return left.dev === right.dev && left.ino === right.ino;
-}
-
-function sameRevision(left: BigIntStats, right: BigIntStats) {
-  return sameEntry(left, right) && left.size === right.size
-    && left.mtimeNs === right.mtimeNs && left.ctimeNs === right.ctimeNs;
-}
-
-async function readSnapshotFile(path: string) {
-  const expected = await lstat(path, { bigint: true });
-  const { O_RDONLY, O_NOFOLLOW, O_NONBLOCK } = constants;
-  if (!expected.isFile() || !O_NOFOLLOW || !O_NONBLOCK || await realpath(path) !== path) {
-    throw new Error("Unsafe backup input.");
-  }
-
-  const handle = await open(path, O_RDONLY | O_NOFOLLOW | O_NONBLOCK);
-  try {
-    if (!sameRevision(expected, await handle.stat({ bigint: true }))) throw new Error("Changed backup input.");
-    if (await realpath(path) !== path) throw new Error("Unsafe backup input.");
-    const bytes = await handle.readFile();
-    if (!sameRevision(expected, await handle.stat({ bigint: true }))
-      || !sameRevision(expected, await lstat(path, { bigint: true }))
-      || await realpath(path) !== path) throw new Error("Changed backup input.");
-    return bytes;
-  } finally {
-    await handle.close();
-  }
 }
 
 function parseJson(bytes: Buffer): unknown {
@@ -253,7 +218,7 @@ export async function createBackupSnapshot(
     if (!(await temporaryIsCurrent())) return fail("backup_write_failed");
     const manifest = { schemaVersion: "1", snapshotId, projectId: config.projectId, createdAt, files,
       gitSources: [...gitSources.values()] };
-    await writeFile(join(temporary, "snapshot-manifest.json"), JSON.stringify(manifest, null, 2) + "\n", {
+    await writeFile(join(temporary, snapshotManifestName), JSON.stringify(manifest, null, 2) + "\n", {
       flag: "wx", mode: 0o600, flush: true,
     });
     if (!(await temporaryIsCurrent())) return fail("backup_write_failed");

@@ -1,6 +1,6 @@
 export type ValidationStage =
   | "cli" | "config" | "collect" | "stage" | "draft" | "review" | "reviewed" | "export" | "published" | "check-sources"
-  | "backup";
+  | "backup" | "restore";
 
 export type ValidationRecord =
   | "project" | "sourceSet" | "sourceRoot" | "sourceFile" | "topic" | "generationRun"
@@ -70,7 +70,8 @@ export type ValidationIssue =
     | "review_write_conflict" | "review_write_failed" | "export_unsafe_filename"
     | "export_output_outside_published" | "export_destination_unsafe" | "export_destination_changed"
     | "export_write_conflict" | "export_write_failed" | "backup_destination_invalid"
-    | "backup_input_unreadable" | "backup_write_failed" }
+    | "backup_input_unreadable" | "backup_write_failed"
+    | "restore_snapshot_invalid" | "restore_destination_invalid" | "restore_write_failed" }
   | SourcePathIssue
   | SourceChangeIssue
   | EvidenceLocationIssue
@@ -89,6 +90,9 @@ const messages: Record<ValidationIssue["code"], string> = {
   backup_destination_invalid: "Choose an existing local directory outside the project and every source root.",
   backup_input_unreadable: "Check access to the configured files and stop writes to the workspace before retrying.",
   backup_write_failed: "Check destination access and available space before retrying.",
+  restore_snapshot_invalid: "Use a complete snapshot with a valid manifest and matching file hashes.",
+  restore_destination_invalid: "Choose a new or empty local directory with an existing parent, separate from the snapshot.",
+  restore_write_failed: "Check destination access and available space before retrying.",
   published_directory_unreadable: "Check that --published points to a readable directory and is not a symbolic link.",
   published_file_unreadable: "Use a readable, regular UTF-8 JSON file in the published directory.",
   published_file_invalid: "Replace this file with a valid approved export.",

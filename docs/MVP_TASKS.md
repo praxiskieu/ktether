@@ -612,14 +612,14 @@ Continue with **MVP-019** after provider-independent authoring instructions. The
 <a id="mvp-044"></a>
 ### MVP-044 — Restore snapshots into an empty workspace
 
-- [ ] **Status:** To do.
+- [x] **Status:** Complete.
 - **Owner:** Developer
 - **Description:** Verify snapshot contents before safely restoring files.
 - **DoD:** Hashes are checked before writing; absolute/traversal/symlink entries fail; existing workspace/source files are never overwritten; standalone originals go to recovery; restored valid packages load without source access.
 - **Example:** A tampered snapshot fails without partially restoring content.
 - **Dependencies:** [MVP-043](#mvp-043), [MVP-029](#mvp-029)
 - **References:** [Delivery plan](MVP_DELIVERY_PLAN.md), [Deployment runbook](DEPLOYMENT_RUNBOOK.md), [Test plan](TEST_PLAN.md)
-- **Completion evidence:** Pending.
+- **Completion evidence:** `npm run check` passed all 270 tests. The root restore command recovered a synthetic snapshot to a new workspace, and the restore API accepted an existing empty directory. Tests rejected altered hashes, unsafe paths, missing files, and symlinks without writing a partial workspace. Existing project and source files were preserved. A Chromium attempt scored 2 of 2 and displayed evidence from the restored package with the original sources offline.
 
 <a id="mvp-045"></a>
 ### MVP-045 — Apply backup schedule and retention

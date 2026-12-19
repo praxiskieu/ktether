@@ -7,6 +7,7 @@ import { validateAuthoringEvidence } from "./authoring-validation.js";
 import { createBackupSnapshot } from "./backup.js";
 import { loadProjectConfig } from "./project-config.js";
 import { publishApprovedPackage } from "./publish-package.js";
+import { restoreBackupSnapshot } from "./restore.js";
 import { formatReviewCandidate, prepareReviewCandidate } from "./review-candidate.js";
 import { persistReviewDecision, readReviewSnapshot } from "./review-decision.js";
 import { checkPublishedSources } from "./source-changes.js";
@@ -30,6 +31,7 @@ const reviewUsage = "Usage: npm run review -- --input <file> --question <id> --d
 const exportUsage = "Usage: npm run export -- --input <file> [--out <directory>] [--config <file>]";
 const checkSourcesUsage = "Usage: npm run check-sources -- --input <published-file> [--config <file>]";
 const backupUsage = "Usage: npm run backup -- --destination <directory> [--config <file>]";
+const restoreUsage = "Usage: npm run restore -- --snapshot <directory> --destination <directory>";
 const commands = new Map<string, Command>([
   ["collect", {
     usage: collectUsage,
@@ -75,6 +77,12 @@ const commands = new Map<string, Command>([
     summary: "Create a hashed snapshot in the approved backup directory.",
     options: { config: { type: "string" }, destination: { type: "string" } },
     run: backup,
+  }],
+  ["restore", {
+    usage: restoreUsage,
+    summary: "Verify and restore a snapshot into a new or empty workspace.",
+    options: { snapshot: { type: "string" }, destination: { type: "string" } },
+    run: restore,
   }],
 ]);
 
@@ -316,6 +324,19 @@ async function backup({ config, destination }: OptionValues): Promise<ExitCode> 
     return 1;
   }
   process.stdout.write(`[backup] Created snapshot ${result.value.snapshotId} with ${result.value.fileCount} files.\n`);
+  return 0;
+}
+
+async function restore({ snapshot, destination }: OptionValues): Promise<ExitCode> {
+  if (typeof snapshot !== "string" || !snapshot.trim() || typeof destination !== "string" || !destination.trim()) {
+    return argumentFailure(restoreUsage);
+  }
+  const result = await restoreBackupSnapshot(snapshot, destination);
+  if (!result.ok) {
+    reportFailure(result);
+    return 1;
+  }
+  process.stdout.write(`[restore] Restored ${result.value.fileCount} verified files.\n`);
   return 0;
 }
 

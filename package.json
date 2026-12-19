@@ -29,6 +29,7 @@
     "export": "node packages/cli/dist/cli.js export",
     "check-sources": "node packages/cli/dist/cli.js check-sources",
     "backup": "node packages/cli/dist/cli.js backup",
+    "restore": "node packages/cli/dist/cli.js restore",
     "check": "npm run lint && npm run build && npm run typecheck && npm test"
   },
   "devDependencies": {

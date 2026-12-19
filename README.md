@@ -94,6 +94,17 @@ npm run backup -- --config ./quiz.config.json --destination /approved-backup/qui
 
 The command prints the snapshot ID. Each snapshot includes a SHA-256 manifest, the selected quiz working files, and copies of selected standalone Markdown. See the [deployment runbook](docs/DEPLOYMENT_RUNBOOK.md#backup) for the snapshot layout.
 
+## Restore a workspace
+
+After building, select a finalized snapshot and a new or empty destination with an existing parent directory.
+
+```bash
+npm run restore -- --snapshot /approved-backup/quiz/snapshot-id --destination ./restored-quiz
+npm start -- --published ./restored-quiz/published
+```
+
+Restore verifies the snapshot before writing the workspace. Standalone Markdown copies go under `restored-quiz/recovery/`. The server can load approved packages while the original sources are offline. If you configured a different published directory, use its restored path with `--published`. See the [deployment runbook](docs/DEPLOYMENT_RUNBOOK.md#restore) for the recovery steps.
+
 ## Develop with Codex
 
 From a Codex session opened at the repository root, use the [quiz-mvp-dev skill](.agents/skills/quiz-mvp-dev/SKILL.md) directly or ask Codex to delegate a scoped task to the [quiz_mvp_dev agent](.codex/agents/quiz_mvp_dev.toml).

@@ -86,12 +86,16 @@ Check that the snapshot contains the files you expect. The backup command retain
 ## Restore
 
 1. Stop the local server. Keep the damaged working directory separate until the restore is checked; do not overwrite the only usable copy blindly.
-2. Reinstall the recorded compatible application version and its required runtime. Restore the source selection, manifests, instructions, reviewed JSON, and approved packages into their intended local areas.
-3. Restore locally maintained Markdown sources. For Git sources, use the team's normal Git access to obtain the recorded commit or another version chosen by the engineering reviewer. Restore original paths when possible. If paths change, update configuration and references and validate again.
-4. Run the implemented validation command on the restored package. Check that each quiz has a supported `schemaVersion`, a `contentVersion`, approved questions, and valid references. A source may have changed since the backup; run the source change check and ask engineering to review affected questions.
-5. Start the server on the loopback address. Check the quiz list and one complete quiz attempt in the browser. Confirm the expected content version and source reference display.
+2. Reinstall the recorded compatible application version and its required runtime. Run the restore command with an approved, finalized snapshot and a new or empty workspace. Its parent directory must already exist.
 
-**Restore is complete when:** the app loads the intended approved package and the original source files needed for review can be found. If sources are unavailable, the package may still show questions, but the team cannot verify the evidence or safely export a new revision until those sources are restored or reviewed again.
+   ```bash
+   npm run build
+   npm run restore -- --snapshot /approved-backup/quiz/snapshot-id --destination ./restored-quiz
+   npm start -- --published ./restored-quiz/published
+   ```
+
+3. Use the restored configuration to identify the published directory if it differs from `published/`. Check the quiz list and complete an attempt in the browser. Confirm the expected content version and source reference display. The server validates published packages without opening original sources.
+4. For authoring recovery, compare the saved standalone Markdown under `restored-quiz/recovery/root-N/` with the original locations and place the files explicitly. Use the team's normal Git access to obtain the commits recorded in the snapshot manifest. If source paths change, update the configuration and references, then get a new review. Run `npm run check-sources` and the source-aware validation before exporting a new revision.
 
 ## Common problems
 
