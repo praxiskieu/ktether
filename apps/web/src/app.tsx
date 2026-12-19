@@ -1,5 +1,6 @@
 import type { PublishedQuizPackage, QuizSummary } from "@quiz/core";
 import { useEffect, useRef, useState } from "react";
+import { QuizAttempt } from "./quiz-attempt.js";
 
 const cataloguePath = "/api/v1/quizzes";
 
@@ -70,8 +71,7 @@ export function App() {
         {activeQuiz ? (
           <>
             <button className="text-action" onClick={() => setSelection({ status: "idle" })}>All quizzes</button>
-            <h1>{activeQuiz.quiz.title}</h1>
-            <p>Loaded version {activeQuiz.quiz.contentVersion} · {questionCount(activeQuiz.questions.length)}</p>
+            <QuizAttempt quiz={activeQuiz} />
           </>
         ) : (
           <>

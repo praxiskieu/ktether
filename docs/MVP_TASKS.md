@@ -454,14 +454,14 @@ Continue with **MVP-019** after provider-independent authoring instructions. The
 <a id="mvp-035"></a>
 ### MVP-035 — Render single-answer questions
 
-- [ ] **Status:** To do.
+- [x] **Status:** Complete.
 - **Owner:** Developer
 - **Description:** Render one question at a time with labelled native radio controls and in-memory selections.
 - **DoD:** Question type and “Choose one answer” are visible; only one choice is selected; full-width answer rows use a blue border/pale blue selection fill; prompts and choices render as inert text; answers and explanations stay hidden until submission; navigation preserves selections; no question sidebar appears.
 - **Example:** Selecting choice b replaces choice a for q-1.
 - **Dependencies:** [MVP-034](#mvp-034)
 - **References:** [UI design guide](../assets/ui-reference/README.md), [Question prototype](../assets/ui-reference/prototype.html), [Content model](CONTENT_MODEL.md), [Security policy](../SECURITY.md)
-- **Completion evidence:** Pending.
+- **Completion evidence:** `npm run check` passed all 247 tests. Chromium against the production server verified the published question order, labelled radio selection with Space and arrow keys, exactly one selected choice per question, preservation through Previous and Next, text-only rendering, hidden explanations, the selected row colors, and a full-width answer row at 390 px. The attempt used one package request and sent no answer writes.
 
 <a id="mvp-036"></a>
 ### MVP-036 — Render multiple-answer questions
