@@ -58,7 +58,7 @@ test.each(reviewedQuiz.questions.slice(1))("rejects a question with review state
 
 test("requires approval metadata and rejects an evidence gap", () => {
   const [question, ...otherQuestions] = publishedQuiz.questions;
-  const { reviewedAt, ...incompleteReview } = question.review;
+  const { reviewedAt: _reviewedAt, ...incompleteReview } = question.review;
 
   for (const invalid of [
     { ...question, review: incompleteReview },
@@ -70,7 +70,7 @@ test("requires approval metadata and rejects an evidence gap", () => {
 
 test("requires source-root records, root IDs, and SHA-256 versions", () => {
   const [source] = publishedQuiz.sourceFiles;
-  const { rootId, ...missingRootId } = source;
+  const { rootId: _rootId, ...missingRootId } = source;
   const [root] = publishedQuiz.sourceSet.roots;
   const [question, ...otherQuestions] = publishedQuiz.questions;
 
@@ -91,9 +91,9 @@ test("requires source-root records, root IDs, and SHA-256 versions", () => {
 });
 
 test("requires generation, workflow, and quiz version metadata", () => {
-  const { generationRun, ...missingGeneration } = publishedQuiz;
-  const { contentWorkflow, ...missingWorkflow } = publishedQuiz;
-  const { contentVersion, ...missingVersion } = publishedQuiz.quiz;
+  const { generationRun: _generationRun, ...missingGeneration } = publishedQuiz;
+  const { contentWorkflow: _contentWorkflow, ...missingWorkflow } = publishedQuiz;
+  const { contentVersion: _contentVersion, ...missingVersion } = publishedQuiz.quiz;
 
   expect(validate(missingGeneration)).toBe(false);
   expect(validate(missingWorkflow)).toBe(false);

@@ -38,8 +38,8 @@ test("accepts unresolved evidence with or without candidate references for both 
 });
 
 test("requires the top-level and question structure", () => {
-  const { generationRun, ...missingGenerationRun } = draftQuiz;
-  const { explanation, ...missingExplanation } = draftQuiz.questions[0]!;
+  const { generationRun: _generationRun, ...missingGenerationRun } = draftQuiz;
+  const { explanation: _explanation, ...missingExplanation } = draftQuiz.questions[0]!;
 
   expect(validate(missingGenerationRun)).toBe(false);
   expect(validate({ ...draftQuiz, questions: [missingExplanation] })).toBe(false);

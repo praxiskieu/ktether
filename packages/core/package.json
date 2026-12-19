@@ -7,10 +7,20 @@
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
+  "dependencies": {
+    "canonicalize": "5.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12"
+  },
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
+    },
+    "./review-digest": {
+      "types": "./dist/review-digest.d.ts",
+      "default": "./dist/review-digest.js"
     },
     "./schemas/draft.schema.json": "./schemas/draft.schema.json",
     "./schemas/reviewed.schema.json": "./schemas/reviewed.schema.json",

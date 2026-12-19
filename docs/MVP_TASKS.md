@@ -35,7 +35,7 @@ MVP-061–MVP-064 are small UI tasks added after the reference was approved. Exi
 | M5 — Pilot | MVP-048–MVP-052 | Three teams complete the measured pilot; blocking failures are fixed and retried. |
 | M6 — Release and adoption | MVP-053–MVP-060 | Public v0.1 has license, contribution/reporting paths, release evidence, and a feedback loop. |
 
-Continue with **MVP-008** after relationship validation. The first integrated demonstration is **MVP-041**, after authoring and learner dependencies pass.
+Continue with **MVP-009** after reviewed-content digests. The first integrated demonstration is **MVP-041**, after authoring and learner dependencies pass.
 
 ## M1 — Content core
 
@@ -126,14 +126,14 @@ Continue with **MVP-008** after relationship validation. The first integrated de
 <a id="mvp-008"></a>
 ### MVP-008 — Implement reviewed-content digests
 
-- [ ] **Status:** To do.
+- [x] **Status:** Complete.
 - **Owner:** Developer
 - **Description:** Canonicalize and hash the precise review object from the architecture decisions.
 - **DoD:** RFC 8785 vectors pass; object-key reordering preserves the digest; choice-array changes alter it; linked process and source metadata are included; review metadata is excluded.
 - **Example:** Editing topic.learningGoal changes the digest for affected questions.
 - **Dependencies:** [MVP-006](#mvp-006)
 - **References:** [Review decisions](MVP_REVIEW_DECISIONS.md), [Test plan](TEST_PLAN.md)
-- **Completion evidence:** Pending.
+- **Completion evidence:** On Linux x64, a clean install, workspace builds and type checks, and all 69 Vitest tests passed. RFC 8785 vectors and synthetic digest cases covered UTF-16 key ordering, stable object and source record ordering, changed choice order and reviewed content, linked process evidence, and excluded review metadata. The Node package export returned a candidate digest without mutating the input.
 
 <a id="mvp-009"></a>
 ### MVP-009 — Validate approval integrity

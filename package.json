@@ -15,12 +15,16 @@
   ],
   "scripts": {
     "build": "npm run build --workspaces",
-    "typecheck": "npm run typecheck --workspaces",
-    "test": "vitest run"
+    "lint": "oxlint --deny-warnings apps packages examples tests",
+    "typecheck": "npm run typecheck --workspaces && tsc -p tsconfig.test.json",
+    "test": "vitest run",
+    "check": "npm run lint && npm run build && npm run typecheck && npm test"
   },
   "devDependencies": {
+    "@types/node": "26.6.12",
     "ajv": "8.20.0",
     "ajv-formats": "3.0.1",
+    "oxlint": "1.98.0",
     "typescript": "7.1.2",
     "vite": "8.4.4",
     "vitest": "5.1.2"

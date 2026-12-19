@@ -28,25 +28,23 @@ The open-source ambition is 10,000 GitHub stars. The first delivery goal is a cr
 
 ## Run the developer checks
 
-Use Node.js 26.15.1 and npm 11.21.3, as pinned in [package.json](package.json). Git is required for the synthetic fixture tests. From the repository root, install the locked dependencies and run the checks.
+Use Node.js 26.15.1 and npm 11.21.3, as pinned in [package.json](package.json). Git is required for the synthetic fixture tests. From the repository root, install the locked dependencies and run the shared check after each implementation change.
 
 ```bash
 npm ci
-npm run build
-npm run typecheck
-npm test
+npm run check
 ```
 
-The build compiles core first, then CLI, server, and web. Each workspace emits to its own `dist/` directory. Use `npm run build --workspace @quiz/core` to compile core by itself. The type check covers all four workspaces without emitting files. Vitest checks the TypeScript configuration and the version 1 [draft](docs/CONTENT_MODEL.md#draft-schema-version-1), [reviewed](docs/CONTENT_MODEL.md#reviewed-schema-version-1), and [published](docs/API_AND_DATA_CONTRACTS.md#approved-package-format) schemas. Browser E2E, demo, authoring, and server commands remain planned.
+`npm run check` runs lint, the workspace build, type checking, and Vitest. Run the stages individually with `npm run lint`, `npm run build`, `npm run typecheck`, and `npm test`. Type checking covers all four workspaces and the test suite. Vitest separately verifies that the intentionally invalid TypeScript fixture fails. Use `npm run build --workspace @quiz/core` to compile core by itself. Browser E2E, demo, authoring, and server commands remain planned.
 
 ## Develop with Codex
 
 From a Codex session opened at the repository root, use the [quiz-mvp-dev skill](.agents/skills/quiz-mvp-dev/SKILL.md) directly or ask Codex to delegate a scoped task to the [quiz_mvp_dev agent](.codex/agents/quiz_mvp_dev.toml).
 
 ```text
-Use $quiz-mvp-dev to implement MVP-008 and verify its definition of done.
+Use $quiz-mvp-dev to implement MVP-009 and verify its definition of done.
 ```
 
 ```text
-Delegate MVP-008 to quiz_mvp_dev and report its changes and check results.
+Delegate MVP-009 to quiz_mvp_dev and report its changes and check results.
 ```

@@ -15,6 +15,8 @@ Define the digest as `sha256:` followed by lowercase hexadecimal SHA-256 of the 
 
 Array order within question, topic, and process objects is preserved. An added field in these objects changes the digest. Workflow and generation metadata are outside this digest. Each source reference version must match its source record. This ties approval to prompt, choices, answers, explanation, evidence, and learning context. Edited content requires a new explicit review; export rejects a missing or mismatched digest with `approval_content_changed`. A tool that edits reviewed content clears approval. Validation of a manually edited file fails without silently rewriting it.
 
+Use `computeReviewedContentDigest(document, questionId)` from `@quiz/core/review-digest` in the Node.js CLI or server after schema and relationship validation. It returns the candidate digest using only recorded JSON and leaves the review record untouched. Source IDs are sorted by UTF-16 code units so ordering is independent of the machine's locale.
+
 This is an accidental-edit check. A local user can recompute the digest or change a reviewer name; it is not a signature or proof of an independent reviewer. The MVP does not enforce a second reviewer. For the real-content pilot, the reviewer must be a different engineer from the creator; the pilot coordinator verifies this manually. Self-review is allowed for synthetic examples and personal practice, labelled as such.
 
 ## File identity and freshness
