@@ -31,6 +31,10 @@ The open-source ambition is 10,000 GitHub stars. The first delivery goal is a cr
 
 ## Install and try the demo
 
+![Ktether practice quiz catalogue with three synthetic topics](assets/demo/catalogue.png)
+
+[Watch the synthetic demo](assets/demo/synthetic-demo.webm) or see the [screenshots and walkthrough](assets/demo/README.md).
+
 Install Git and Node.js 26.15.1 with its bundled npm 11.21.3. Run these commands from the root of a clean checkout.
 
 ```bash
@@ -38,7 +42,9 @@ npm ci
 npm run demo
 ```
 
-Open the printed loopback URL. The demo publishes three synthetic quizzes and needs no model credentials. Press Ctrl+C to stop the server and remove its temporary workspace. To practise the full operator workflow, follow the [installation walkthrough through restore](docs/DEPLOYMENT_RUNBOOK.md#exercise-installation-through-restore).
+Open the printed loopback URL. The demo publishes three synthetic quizzes and runs without an AI provider or credentials. Press Ctrl+C to stop the server and remove its temporary workspace. To practise the full operator workflow, follow the [installation walkthrough through restore](docs/DEPLOYMENT_RUNBOOK.md#exercise-installation-through-restore).
+
+You can draft questions manually or use an optional AI tool with selected, staged evidence. For private material, use only a tool and model approved for those sources. A human reviewer checks the evidence before publication. The learner server runs on loopback and serves approved quiz packages and app assets. Original source documents stay outside the learner server. [Security policy](SECURITY.md)
 
 ## Run the developer checks
 

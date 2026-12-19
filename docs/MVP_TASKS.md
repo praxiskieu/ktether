@@ -772,14 +772,14 @@ Continue with **MVP-019** after provider-independent authoring instructions. The
 <a id="mvp-057"></a>
 ### MVP-057 — Record a public synthetic demonstration
 
-- [ ] **Status:** To do.
+- [ ] **Status:** Synthetic screenshots and recording prepared. Native installation evidence from MVP-047 pending.
 - **Owner:** Maintainer
 - **Description:** Produce concise release media from the working sample workflow.
 - **DoD:** Screenshot and short recording show the approved black/white/blue list, question, results/evidence flow, plus review/source-edit/affected-ID steps; visible paths and content are synthetic; no designer-preview selector appears; README explains optional AI and local data boundaries; no announcement is posted by this task.
 - **Example:** The recording changes retry.md and shows q-1 in the impact report.
 - **Dependencies:** [MVP-042](#mvp-042), [MVP-047](#mvp-047)
-- **References:** [Delivery plan](MVP_DELIVERY_PLAN.md), [UI design guide](../assets/ui-reference/README.md), [Security policy](../SECURITY.md)
-- **Completion evidence:** Pending.
+- **References:** [Synthetic demo media](../assets/demo/README.md), [Delivery plan](MVP_DELIVERY_PLAN.md), [UI design guide](../assets/ui-reference/README.md), [Security policy](../SECURITY.md)
+- **Completion evidence:** Three screenshots and a 34-second WebM capture the production catalogue, questions, confirmation, and results with evidence. The recording includes the real `q-2` review preview and a source edit that reports `q-1` and `q-2`. The earlier published package remained unchanged. Visual inspection confirmed synthetic paths and no designer-preview controls. The README explains optional AI and local data boundaries. `npm run check` passed all 276 tests. No announcement was posted. Native installation evidence remains pending under [MVP-047](#mvp-047).
 
 <a id="mvp-058"></a>
 ### MVP-058 — Audit the release candidate and draft its notes
