@@ -45,7 +45,21 @@ npm run restore -- --snapshot /approved-backup/quiz/snapshot-id --destination ./
 
 `demo` prepares the synthetic example in an isolated workspace, validates its reviewed package, and starts the local browser server. It never rewrites user content. The real-content review command displays the exact candidate question, sources, digest, and decision and requires an explicit local confirmation before writing approval. It cannot bulk-approve unseen content. Rejection and edits clear the approval metadata. Noninteractive example setup may use fixture review records labelled synthetic.
 
-Configuration is `quiz.config.json` in the current project. Required fields: `projectId`, `sourceRoots` (ID and absolute local path), `selectedPaths` (root ID plus relative path), `topic`, `requestedQuestionCount`, and `paths` (`inputs`, `drafts`, `published`, relative to the config directory). Optional fields: `collectionConfig` and `server.port` (default 4317). The host is fixed to `127.0.0.1`; a busy port reports an error and suggests `--port`. Generated manifest paths follow `CONTENT_MODEL.md`; resolve selection config into that format rather than mixing the two contracts.
+### Project configuration
+
+`loadProjectConfig(path)` from `@quiz/cli` reads a UTF-8 JSON file, defaulting to `quiz.config.json` in the caller's working directory. It returns validated configuration or a structured failure at the `config` stage. The loader reads only the configuration file. It resolves paths lexically, and collection rechecks the actual filesystem and symlinks.
+
+| Field | Configuration contract |
+| --- | --- |
+| `projectId` | Required nonblank project ID. |
+| `sourceRoots` | Nonempty list of distinct IDs and absolute local paths. Roots can be inside or outside the project. |
+| `selectedPaths` | Nonempty list of `{ rootId, path }` pairs. Each path is relative to its declared root and stays within it. Use `.` to select the root itself. |
+| `topic` and `requestedQuestionCount` | A topic record from the shared content model and a positive integer count. |
+| `paths` | Required `inputs`, `drafts`, and `published` directories. They resolve relative to the config file's directory and must stay beneath it. The directories cannot overlap. |
+| `collectionConfig` | Optional extra extensions, each starting with a dot. The version 1 limits are fixed at 1 MiB per file, 200 files, and 20 MiB total. |
+| `server.port` | Optional integer from 1 to 65535, defaulting to 4317. The host is fixed to `127.0.0.1`. A busy port reports an error and suggests `--port`. |
+
+The collector uses loaded `sourceRoots` for manifest `sourceSet.roots` after checking and canonicalizing each root. Each loaded selection retains its `rootId` and normalized relative `path`, and exposes an `absolutePath` for manifest `sourceSet.selectedPaths`. Resolved collection settings become `sourceSet.collectionConfig`. The collector assigns each file record its root ID and root-relative path, then records fingerprints and Git metadata from the actual filesystem. Topic and requested count supply the generation inputs. See the [content model](CONTENT_MODEL.md) and [synthetic example](../examples/retry-runbook/README.md).
 
 `--stage draft` reports structural failures while permitting unresolved evidence to remain a draft. `--stage reviewed` applies source-aware checks to approved questions. Export filters draft/rejected records and validates the complete resulting package. Server loading applies package-only checks. Commands return 0 on success, 1 on validation or operation failure, and 2 on invalid arguments; `check-sources` returns 1 when evidence changed or disappeared and prints affected IDs. No-content export is a failure. Ctrl+C gracefully stops the foreground server; there is no background daemon in v0.1.
 

@@ -35,16 +35,16 @@ npm ci
 npm run check
 ```
 
-`npm run check` runs lint, the workspace build, type checking, and Vitest. Run the stages individually with `npm run lint`, `npm run build`, `npm run typecheck`, and `npm test`. Type checking covers all four workspaces and the test suite. Vitest separately verifies that the intentionally invalid TypeScript fixture fails. Use `npm run build --workspace @quiz/core` to compile core by itself. Browser E2E, demo, authoring, and server commands remain planned.
+`npm run check` runs lint, the workspace build, type checking, and Vitest. After the workspace builds exist, run the stages individually with `npm run lint`, `npm run build`, `npm run typecheck`, and `npm test`. Type checking covers all four workspaces and the test suite. Vitest separately verifies that the intentionally invalid TypeScript fixture fails. Use `npm run build --workspace @quiz/core` to compile core by itself. Browser E2E, demo, authoring, and server commands remain planned.
 
 ## Develop with Codex
 
 From a Codex session opened at the repository root, use the [quiz-mvp-dev skill](.agents/skills/quiz-mvp-dev/SKILL.md) directly or ask Codex to delegate a scoped task to the [quiz_mvp_dev agent](.codex/agents/quiz_mvp_dev.toml).
 
 ```text
-Use $quiz-mvp-dev to implement MVP-012 and verify its definition of done.
+Use $quiz-mvp-dev to implement MVP-013 and verify its definition of done.
 ```
 
 ```text
-Delegate MVP-012 to quiz_mvp_dev and report its changes and check results.
+Delegate MVP-013 to quiz_mvp_dev and report its changes and check results.
 ```

@@ -1,7 +1,7 @@
-export type ValidationStage = "draft" | "reviewed" | "published";
+export type ValidationStage = "config" | "draft" | "reviewed" | "published";
 
 export type ValidationRecord =
-  | "sourceSet" | "sourceRoot" | "sourceFile" | "topic" | "generationRun"
+  | "project" | "sourceSet" | "sourceRoot" | "sourceFile" | "topic" | "generationRun"
   | "contentWorkflow" | "engineeringProcess" | "quiz" | "question";
 
 export interface ContentRelationshipIssue {
@@ -29,6 +29,7 @@ interface ApprovalIntegrityIssue {
 
 export type ValidationIssue =
   | { code: "invalid_json"; line?: number; column?: number }
+  | { code: "config_unreadable" }
   | SchemaIssue
   | ContentRelationshipIssue
   | ApprovalIntegrityIssue;
@@ -41,6 +42,7 @@ export interface ValidationFailure {
 
 const messages: Record<ValidationIssue["code"], string> = {
   invalid_json: "Fix the JSON syntax and try again.",
+  config_unreadable: "Check that the configuration is a readable UTF-8 file.",
   schema_invalid: "Check the field against the quiz schema.",
   duplicate_id: "Use a unique ID within this record or list.",
   unknown_id: "Update the reference to an ID that exists in the package.",
@@ -73,6 +75,23 @@ export function validationFailure(stage: ValidationStage, issues: ValidationIssu
   };
 }
 
+export type ValidationResult<T> = { ok: true; value: T } | ValidationFailure;
+
+export function parseValidationJson(text: string, stage: ValidationStage): ValidationResult<unknown> {
+  try {
+    return { ok: true, value: JSON.parse(text) as unknown };
+  } catch (error) {
+    // V8 may include input text in the message. Retain only an optional numeric location.
+    const location = error instanceof SyntaxError
+      ? /\(line ([1-9]\d{0,8}) column ([1-9]\d{0,8})\)$/.exec(error.message)
+      : null;
+    const issue: ValidationIssue = location
+      ? { code: "invalid_json", line: Number(location[1]), column: Number(location[2]) }
+      : { code: "invalid_json" };
+    return validationFailure(stage, [issue]);
+  }
+}
+
 /** Formats safe projected diagnostics. Never accepts a raw input document or exception. */
 export function formatValidationErrors({ stage, issues }: ValidationFailure): string {
   return issues.map((issue) => {
@@ -94,6 +113,9 @@ export function formatValidationErrors({ stage, issues }: ValidationFailure): st
       details.push(`related ID ${safeIdentifier(issue.relatedId)}`);
     }
     const context = details.length === 0 ? "" : ` (${details.join(", ")})`;
-    return `[${stage}] ${issue.code}${context} — ${messages[issue.code]}`;
+    const message = stage === "config" && issue.code === "schema_invalid"
+      ? "Check the field against the project configuration contract."
+      : messages[issue.code];
+    return `[${stage}] ${issue.code}${context} — ${message}`;
   }).join("\n");
 }

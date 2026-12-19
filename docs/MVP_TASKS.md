@@ -35,7 +35,7 @@ MVP-061–MVP-064 are small UI tasks added after the reference was approved. Exi
 | M5 — Pilot | MVP-048–MVP-052 | Three teams complete the measured pilot; blocking failures are fixed and retried. |
 | M6 — Release and adoption | MVP-053–MVP-060 | Public v0.1 has license, contribution/reporting paths, release evidence, and a feedback loop. |
 
-Continue with **MVP-012** after the shared validation diagnostics. The first integrated demonstration is **MVP-041**, after authoring and learner dependencies pass.
+Continue with **MVP-013** after project configuration loading. The first integrated demonstration is **MVP-041**, after authoring and learner dependencies pass.
 
 ## M1 — Content core
 
@@ -176,14 +176,14 @@ Continue with **MVP-012** after the shared validation diagnostics. The first int
 <a id="mvp-012"></a>
 ### MVP-012 — Load project configuration
 
-- [ ] **Status:** To do.
+- [x] **Status:** Complete.
 - **Owner:** Developer
 - **Description:** Read and validate quiz.config.json relative to its own directory.
 - **DoD:** Required fields, source roots, selections, output paths, topic, and count are validated; invalid values fail before file collection; config-to-manifest mapping is documented.
 - **Example:** A config loaded from another working directory resolves drafts relative to the config location.
 - **Dependencies:** [MVP-003](#mvp-003), [MVP-011](#mvp-011)
 - **References:** [Delivery plan](MVP_DELIVERY_PLAN.md), [Review decisions](MVP_REVIEW_DECISIONS.md)
-- **Completion evidence:** Pending.
+- **Completion evidence:** `npm run check` passed on Linux x64 with all 120 Vitest tests. Tests loaded the synthetic configuration from another working directory, verified the manifest mapping and defaults, and rejected invalid shapes, unknown roots, traversal, and overlapping output directories before opening sources.
 
 <a id="mvp-013"></a>
 ### MVP-013 — Implement CLI dispatch and exit codes

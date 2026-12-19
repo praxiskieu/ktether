@@ -9,8 +9,9 @@ import type { PublishedQuizPackage } from "./published.js";
 import { computeReviewedContentDigest } from "./review-digest.js";
 import type { ReviewedQuizDocument } from "./reviewed.js";
 import {
+  parseValidationJson,
   validationFailure,
-  type ValidationFailure,
+  type ValidationResult,
   type ValidationIssue,
   type ValidationRecord,
   type ValidationStage,
@@ -18,7 +19,9 @@ import {
 
 export type PackageValidationIssue = ValidationIssue;
 
-export type PackageValidationResult<T> = { ok: true; value: T } | ValidationFailure;
+export type PackageValidationResult<T> = ValidationResult<T>;
+
+type PackageStage = Exclude<ValidationStage, "config">;
 
 const ajv = new Ajv2020({ strict: true, allErrors: true, ownProperties: true });
 formats.default(ajv, ["date-time"]);
@@ -84,7 +87,7 @@ function schemaIssue(error: ErrorObject, input: unknown): ValidationIssue {
 
 function validatePackage<T extends ReviewedQuizDocument>(
   input: unknown,
-  stage: ValidationStage,
+  stage: PackageStage,
   validateSchema: ValidateFunction<T>,
 ): PackageValidationResult<T> {
   if (!validateSchema(input)) {
@@ -128,25 +131,14 @@ export function validatePublishedPackage(input: unknown): PackageValidationResul
 export function validatePackageJson(text: string, stage: "draft"): PackageValidationResult<DraftQuizDocument>;
 export function validatePackageJson(text: string, stage: "reviewed"): PackageValidationResult<ReviewedQuizDocument>;
 export function validatePackageJson(text: string, stage: "published"): PackageValidationResult<PublishedQuizPackage>;
-export function validatePackageJson(text: string, stage: ValidationStage): PackageValidationResult<ReviewedQuizDocument>;
-export function validatePackageJson(text: string, stage: ValidationStage): PackageValidationResult<ReviewedQuizDocument> {
-  let input: unknown;
-  try {
-    input = JSON.parse(text);
-  } catch (error) {
-    // V8 may include input text in the message. Retain only an optional numeric location.
-    const location = error instanceof SyntaxError
-      ? /\(line ([1-9]\d{0,8}) column ([1-9]\d{0,8})\)$/.exec(error.message)
-      : null;
-    const issue: ValidationIssue = location
-      ? { code: "invalid_json", line: Number(location[1]), column: Number(location[2]) }
-      : { code: "invalid_json" };
-    return validationFailure(stage, [issue]);
-  }
+export function validatePackageJson(text: string, stage: PackageStage): PackageValidationResult<ReviewedQuizDocument>;
+export function validatePackageJson(text: string, stage: PackageStage): PackageValidationResult<ReviewedQuizDocument> {
+  const parsed = parseValidationJson(text, stage);
+  if (!parsed.ok) return parsed;
 
   switch (stage) {
-    case "draft": return validateDraftPackage(input);
-    case "reviewed": return validateReviewedPackage(input);
-    case "published": return validatePublishedPackage(input);
+    case "draft": return validateDraftPackage(parsed.value);
+    case "reviewed": return validateReviewedPackage(parsed.value);
+    case "published": return validatePublishedPackage(parsed.value);
   }
 }
