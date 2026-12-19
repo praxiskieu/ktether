@@ -2,7 +2,7 @@
 
 ## Purpose
 
-This plan checks the one-machine quiz MVP in `MVP_SCOPE.md`, `CONTENT_MODEL.md`, `USER_JOURNEYS.md`, `API_AND_DATA_CONTRACTS.md`, and `SECURITY_AND_DATA_HANDLING.md`. It is a plan for implementation and release testing; it does not claim that an application or test suite already exists.
+This plan checks the one-machine quiz MVP in `MVP_SCOPE.md`, `CONTENT_MODEL.md`, `USER_JOURNEYS.md`, `API_AND_DATA_CONTRACTS.md`, and `SECURITY_AND_DATA_HANDLING.md`. The [developer checks](../README.md#run-the-developer-checks) cover workspace compilation, type checking, and the initial Vitest fixture. The application acceptance cases below are planned.
 
 ## What must be proven
 

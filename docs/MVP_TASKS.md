@@ -35,7 +35,7 @@ MVP-061–MVP-064 are small UI tasks added after the reference was approved. Exi
 | M5 — Pilot | MVP-048–MVP-052 | Three teams complete the measured pilot; blocking failures are fixed and retried. |
 | M6 — Release and adoption | MVP-053–MVP-060 | Public v0.1 has license, contribution/reporting paths, release evidence, and a feedback loop. |
 
-Continue with **MVP-002** after the workspace scaffold. The first integrated demonstration is **MVP-041**, after authoring and learner dependencies pass.
+Continue with **MVP-003** after the workspace scaffold and developer checks. The first integrated demonstration is **MVP-041**, after authoring and learner dependencies pass.
 
 ## M1 — Content core
 
@@ -54,14 +54,14 @@ Continue with **MVP-002** after the workspace scaffold. The first integrated dem
 <a id="mvp-002"></a>
 ### MVP-002 — Add shared developer check commands
 
-- [ ] **Status:** To do.
+- [x] **Status:** Complete.
 - **Owner:** Developer
 - **Description:** Wire type checking, build, and Vitest commands for implemented workspaces.
 - **DoD:** Root build, typecheck, and test scripts run real checks; an intentionally invalid TypeScript fixture fails type checking; unfinished commands are documented rather than presented as working.
 - **Example:** npm run build builds core before its consumers.
 - **Dependencies:** [MVP-001](#mvp-001)
 - **References:** [Delivery plan](MVP_DELIVERY_PLAN.md), [Test plan](TEST_PLAN.md)
-- **Completion evidence:** Pending.
+- **Completion evidence:** On Linux x64 with Node.js 26.15.1 and npm 11.21.3, a clean `npm ci` succeeded, `npm run build` compiled core before CLI, server, and web, and `npm run typecheck` checked all four workspaces without emitting files. The Vitest fixture produced TS2322 as expected. Copying it into the web workspace in the temporary checkout also made the root type-check command fail with TS2322.
 
 <a id="mvp-003"></a>
 ### MVP-003 — Define the draft JSON Schema

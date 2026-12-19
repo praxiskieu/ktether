@@ -25,11 +25,12 @@ Node.js 26 is listed as LTS in the [official release table](https://nodejs.org/e
 
 ## Command contract
 
-These are the target acceptance commands. The [workspace scaffold](../README.md#build-the-workspace-scaffold) supports `npm ci` and workspace builds. The remaining root commands are planned. Root npm scripts will dispatch to the CLI and apps; flags after `--` pass to the command. Publish the application quickstart after the clean-checkout acceptance run passes.
+These are the target acceptance commands. The [developer checks](../README.md#run-the-developer-checks) support `npm ci`, `npm run build`, `npm run typecheck`, and `npm test`. The remaining commands are planned. Root npm scripts dispatch to workspaces, and flags after `--` pass to the command. Publish the application quickstart after the clean-checkout acceptance run passes.
 
 ```bash
 npm ci
 npm run build
+npm run typecheck
 npm test
 npm run test:e2e
 npm run demo
