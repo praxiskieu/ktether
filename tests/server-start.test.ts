@@ -42,7 +42,7 @@ test.each(["0", "65536", "4317.5", "0x10"])("rejects an invalid port (%s)", asyn
   });
 });
 
-test("serves the approved catalogue and production page and releases the port on SIGINT", async () => {
+test("serves the quiz APIs and production page and releases the port on SIGINT", async () => {
   const port = await availablePort();
   const directory = await mkdtemp(join(tmpdir(), "quiz-server-"));
   const url = `http://${host}:${port}`;
@@ -53,11 +53,14 @@ test("serves the approved catalogue and production page and releases the port on
   draft.quiz.id = "draft-quiz";
   for (const question of draft.questions) question.quizId = draft.quiz.id;
   await writeFile(join(selected, "draft.json"), JSON.stringify(draft));
+  await writeFile(join(directory, "synthetic-source.json"), '{"marker":"DUMMY-PRIVATE-SOURCE"}');
   const original = structuredClone(publishedQuiz);
   const [question] = original.questions;
+  const quizId = `quiz-${"a".repeat(115)}`;
+  question.quizId = quizId;
   const approved: PublishedQuizPackage = {
     ...original,
-    quiz: { ...original.quiz, questionIds: [question.id] },
+    quiz: { ...original.quiz, id: quizId, questionIds: [question.id] },
     questions: [question],
   };
   // The structural fixture uses a placeholder digest. Record the expected digest for this synthetic case.
@@ -89,7 +92,7 @@ test("serves the approved catalogue and production page and releases the port on
     expect(catalogue.headers.get("content-type")).toMatch(/^application\/json\b/);
     expect(catalogue.headers.get("cache-control")).toBe("no-store");
     expect(await catalogue.json()).toEqual([{
-      id: "quiz-1",
+      id: quizId,
       title: "Retry procedure",
       product: "Synthetic retry service",
       audience: "engineering",
@@ -97,6 +100,20 @@ test("serves the approved catalogue and production page and releases the port on
       contentVersion: "1",
       questionCount: 1,
     }]);
+
+    const detail = await fetch(`${url}/api/v1/quizzes/${quizId}`);
+    expect(detail.status).toBe(200);
+    expect(detail.headers.get("content-type")).toMatch(/^application\/json\b/);
+    expect(detail.headers.get("cache-control")).toBe("no-store");
+    expect(await detail.json()).toEqual(approved);
+
+    for (const unavailableId of ["missing", "draft-quiz", "approved.json", "../synthetic-source.json"]) {
+      const response = await fetch(`${url}/api/v1/quizzes/${encodeURIComponent(unavailableId)}`);
+      expect(response.status).toBe(404);
+      expect(response.headers.get("content-type")).toMatch(/^application\/json\b/);
+      expect(response.headers.get("cache-control")).toBe("no-store");
+      expect(await response.json()).toEqual({ error: "quiz_not_found" });
+    }
 
     const unpublishedRoute = await fetch(`${url}/synthetic-package.json`);
     expect(unpublishedRoute.status).toBe(404);

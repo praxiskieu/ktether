@@ -17,4 +17,12 @@ export async function quizRoutes(server: FastifyInstance) {
 
     return reply.header("Cache-Control", "no-store").send(summaries);
   });
+
+  server.get<{ Params: { quizId: string } }>("/api/v1/quizzes/:quizId", (request, reply) => {
+    const quiz = packages.get(request.params.quizId);
+    reply.header("Cache-Control", "no-store");
+
+    if (!quiz) return reply.code(404).send({ error: "quiz_not_found" });
+    return reply.send(quiz);
+  });
 }

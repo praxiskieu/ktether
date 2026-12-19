@@ -406,14 +406,14 @@ Continue with **MVP-019** after provider-independent authoring instructions. The
 <a id="mvp-031"></a>
 ### MVP-031 — Expose quiz detail by ID
 
-- [ ] **Status:** To do.
+- [x] **Status:** Complete.
 - **Owner:** Developer
 - **Description:** Implement GET /api/v1/quizzes/{quizId} with indexed ID lookup.
 - **DoD:** Known IDs return the validated package; unknown IDs return 404 with quiz_not_found; IDs are never interpreted as paths; encoded traversal attempts cannot expose files.
 - **Example:** GET /api/v1/quizzes/missing returns {"error":"quiz_not_found"}.
 - **Dependencies:** [MVP-029](#mvp-029)
 - **References:** [API and data contracts](API_AND_DATA_CONTRACTS.md), [Test plan](TEST_PLAN.md)
-- **Completion evidence:** Pending.
+- **Completion evidence:** `npm run check` passed all 246 tests. The production server returned the exact validated package for a 120-character quiz ID and returned the documented JSON 404 for an unknown ID, a draft ID, a package filename, and an encoded path to a synthetic file outside the published directory.
 
 <a id="mvp-032"></a>
 ### MVP-032 — Restrict browser-server access

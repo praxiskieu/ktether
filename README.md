@@ -50,7 +50,7 @@ Open `http://127.0.0.1:4317` to see the startup page. Press Ctrl+C to stop the s
 
 At startup the server validates and indexes packages in `./published` by default. Use `--published` to select another directory. The server reports unreadable files, invalid packages, and duplicate quiz IDs in the terminal.
 
-Open `http://127.0.0.1:4317/api/v1/quizzes` to view the JSON catalogue. It returns `[]` when there are no valid published packages. The quiz detail endpoint and learner UI are upcoming work.
+Open `http://127.0.0.1:4317/api/v1/quizzes` to view the JSON catalogue. It returns `[]` when there are no valid published packages. Append a quiz ID from the catalogue to the URL to retrieve its approved package. The learner UI is upcoming work.
 
 ## Collect and stage sources, then validate quiz JSON
 

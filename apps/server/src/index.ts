@@ -49,7 +49,8 @@ async function main() {
     return 1;
   }
 
-  const server = fastify();
+  // Published exports support quiz IDs up to 120 characters.
+  const server = fastify({ routerOptions: { maxParamLength: 120 } });
   server.register(fastifyStatic, { root: webDist, wildcard: false, dotfiles: "ignore" });
   const index = await loadPublishedPackageIndex(values.published);
   server.decorate("publishedPackages", index.packages);
