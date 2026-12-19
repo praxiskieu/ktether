@@ -16,6 +16,7 @@
   "scripts": {
     "build": "npm run build --workspaces",
     "start": "node apps/server/dist/index.js",
+    "demo": "npm run build && node examples/retry-runbook/demo.mjs",
     "lint": "oxlint --deny-warnings apps packages examples tests",
     "typecheck": "npm run typecheck --workspaces && tsc -p tsconfig.test.json",
     "test": "vitest run",

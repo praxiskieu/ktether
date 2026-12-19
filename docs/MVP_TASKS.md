@@ -576,14 +576,14 @@ Continue with **MVP-019** after provider-independent authoring instructions. The
 <a id="mvp-041"></a>
 ### MVP-041 — Create the offline demo command
 
-- [ ] **Status:** To do.
+- [x] **Status:** Complete.
 - **Owner:** Developer
 - **Description:** Prepare an isolated synthetic workspace and launch a ready quiz.
 - **DoD:** npm run demo works with no model credentials or private inputs; starts on the approved Practice quizzes list using real validated synthetic packages; fixture review records are labelled synthetic and runtime hashes are correct; never overwrites user files; prints local URL and stop instructions; no reference-screen selector ships.
 - **Example:** A new contributor completes the retry quiz without configuring an AI tool.
 - **Dependencies:** [MVP-026](#mvp-026), [MVP-027](#mvp-027), [MVP-040](#mvp-040)
 - **References:** [Delivery plan](MVP_DELIVERY_PLAN.md), [Generation workflow](CONTENT_GENERATION_WORKFLOW.md), [UI design guide](../assets/ui-reference/README.md), [Security policy](../SECURITY.md)
-- **Completion evidence:** Pending.
+- **Completion evidence:** `npm run check` passed all 248 tests. The demo integration test verified the approved synthetic packages, current source hashes, and workspace cleanup on SIGINT while preserving an existing configuration file. `npm run demo` also ran with npm offline mode and a credential-free environment. Chromium completed both question types with a 2/2 score using only loopback requests, and Ctrl+C removed the demo workspace.
 
 <a id="mvp-042"></a>
 ### MVP-042 — Add two more synthetic quiz topics

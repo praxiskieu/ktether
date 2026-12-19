@@ -29,6 +29,10 @@ The source repository is already available locally through the team's normal Git
 
 **Setup is complete when:** the application can read only the selected input paths, the server can read `published/`, and the browser can reach the local server address. The server must not listen on a network address accessible from another machine.
 
+## Try the offline demo
+
+With dependencies installed and Git available, run `npm run demo` and open the printed URL. Start **Retry procedure**, complete both question types, and open the recorded evidence in **Quiz results**. The demo uses synthetic inputs and review records. Its temporary source files are available while it is running. Press Ctrl+C to stop the server and clean up the workspace.
+
 ## First local deployment
 
 1. Select the local repository and Markdown files needed for one engineering quiz. Inspect the selection for secrets and unrelated private data.

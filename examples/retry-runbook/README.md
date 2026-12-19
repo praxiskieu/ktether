@@ -1,5 +1,7 @@
 # Synthetic retry-runbook fixtures
 
+Use `npm run demo` from the repository root to try the published quiz. The demo computes the synthetic review digests and runs the reviewed fixture through the production exporter in a temporary workspace.
+
 From the repository root, run this command with the pinned Node.js version and Git available.
 
 ```bash

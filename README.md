@@ -48,6 +48,8 @@ The suite builds the app and starts isolated loopback servers with synthetic pac
 
 ## Start the local server
 
+To try the offline demo, run `npm ci` once, then run `npm run demo` with Git available. The demo builds the app, validates and publishes the synthetic retry quiz, and prints its loopback URL. Open that URL to practise both question types. No model credentials are required. Press Ctrl+C to stop the server and remove its temporary workspace. If port 4317 is busy, run `npm run demo -- --port 4318`.
+
 From the repository root, build the workspaces and start the production server.
 
 ```bash

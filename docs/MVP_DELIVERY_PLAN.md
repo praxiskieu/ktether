@@ -61,15 +61,14 @@ After `npm run build`, `npm start` serves **Practice quizzes** at `http://127.0.
 
 Run `npx playwright install chromium` and `npm run test:e2e` to build the workspaces and exercise the production browser flow with synthetic packages.
 
+After installing dependencies, run `npm run demo` to build the app, prepare an isolated synthetic workspace, validate its reviewed quiz against the copied sources, and publish it through the production exporter. The demo prints the loopback URL and removes its temporary workspace on shutdown. It runs offline and uses fixture review records labelled synthetic. Use `--port` to override port 4317.
+
 The remaining target commands are planned.
 
 ```bash
-npm run demo
 npm run backup -- --config ./quiz.config.json --destination /approved-backup/quiz
 npm run restore -- --snapshot /approved-backup/quiz/snapshot-id --destination ./restored-quiz
 ```
-
-`demo` will prepare the synthetic example in an isolated workspace, validate its reviewed package, and start the local browser server. Noninteractive example setup may use fixture review records labelled synthetic.
 
 ### Project configuration
 

@@ -1,6 +1,6 @@
 import { execFile, spawn } from "node:child_process";
 import { once } from "node:events";
-import { mkdir, mkdtemp, rename, rm, symlink, unlink, writeFile } from "node:fs/promises";
+import { lstat, mkdir, mkdtemp, readFile, realpath, rename, rm, symlink, unlink, writeFile } from "node:fs/promises";
 import { get, type IncomingMessage } from "node:http";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
@@ -8,6 +8,7 @@ import { join } from "node:path";
 import { text } from "node:stream/consumers";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
+import { checkPublishedSources } from "@quiz/cli";
 import type { PublishedQuizPackage } from "@quiz/core";
 import { computeReviewedContentDigest } from "@quiz/core/review-digest";
 import fastify from "fastify";
@@ -20,6 +21,7 @@ import { publishedQuiz } from "./fixtures/published-quiz.js";
 
 const run = promisify(execFile);
 const entry = fileURLToPath(new URL("../apps/server/dist/index.js", import.meta.url));
+const demo = fileURLToPath(new URL("../examples/retry-runbook/demo.mjs", import.meta.url));
 const host = "127.0.0.1";
 
 async function availablePort() {
@@ -44,6 +46,62 @@ test.each(["0", "65536", "4317.5", "0x10"])("rejects an invalid port (%s)", asyn
     stderr: "Invalid --port. Enter a whole number from 1 to 65535.\n",
   });
 });
+
+test("starts the demo with only synthetic input and removes its workspace on SIGINT", async () => {
+  const directory = await mkdtemp(join(await realpath(tmpdir()), "quiz-demo-test-"));
+  const port = await availablePort();
+  const url = `http://${host}:${port}`;
+  const sentinel = join(directory, "quiz.config.json");
+  await writeFile(sentinel, "existing user file");
+  const child = spawn(process.execPath, [demo, "--port", port], {
+    cwd: directory,
+    env: { PATH: process.env.PATH, TMPDIR: directory },
+    stdio: ["ignore", "pipe", "pipe"],
+  });
+  let output = "";
+  let diagnostics = "";
+  child.stderr.setEncoding("utf8").on("data", (chunk: string) => { diagnostics += chunk; });
+  const stopped = once(child, "close");
+  const ready = new Promise<void>((resolve) => {
+    child.stdout.setEncoding("utf8").on("data", (chunk: string) => {
+      output += chunk;
+      if (output.includes(`Quiz server listening at ${url}`)) resolve();
+    });
+  });
+
+  try {
+    await Promise.race([
+      ready,
+      stopped.then(([code]) => { throw new Error(`Demo exited during startup (${code}). ${diagnostics}`); }),
+      new Promise<never>((_, reject) => {
+        const timeout = AbortSignal.timeout(7000);
+        timeout.addEventListener("abort", () => reject(new Error("Demo did not start.")), { once: true });
+      }),
+    ]);
+    expect(output).toContain("Press Ctrl+C to stop the demo.");
+    const catalogue = await fetch(`${url}/api/v1/quizzes`);
+    expect(catalogue.status).toBe(200);
+    expect(await catalogue.json()).toMatchObject([{ id: "retry-quiz", questionCount: 2 }]);
+    const response = await fetch(`${url}/api/v1/quizzes/retry-quiz`);
+    const published: PublishedQuizPackage = await response.json();
+    expect(response.status).toBe(200);
+    expect(published.questions.map((question) => question.type)).toEqual(["single_answer", "multiple_answer"]);
+    expect(published.questions.every((question) => question.review.reviewerName === "Synthetic schema fixture")).toBe(true);
+    const workspace = output.match(/^Synthetic demo workspace: (.+)$/m)?.[1];
+    if (!workspace) throw new Error("Expected a synthetic demo workspace.");
+    expect(workspace.startsWith(join(directory, "quiz-retry-runbook-"))).toBe(true);
+    await expect(checkPublishedSources(published, join(workspace, "quiz.config.json"))).resolves.toMatchObject({ ok: true });
+
+    expect(child.kill("SIGINT")).toBe(true);
+    await expect(stopped).resolves.toEqual([0, null]);
+    await expect(lstat(workspace)).rejects.toMatchObject({ code: "ENOENT" });
+    expect(await readFile(sentinel, "utf8")).toBe("existing user file");
+  } finally {
+    child.kill("SIGTERM");
+    await stopped;
+    await rm(directory, { recursive: true, force: true });
+  }
+}, 15000);
 
 test("serves the quiz APIs and production page and releases the port on SIGINT", async () => {
   const port = await availablePort();

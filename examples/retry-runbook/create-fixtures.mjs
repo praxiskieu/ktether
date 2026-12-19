@@ -17,7 +17,7 @@ async function writeJson(directory, path, value) {
   await writeFile(join(directory, path), JSON.stringify(value, null, 2) + "\n");
 }
 
-export async function createRetryRunbookFixtures() {
+export async function createRetryRunbookFixtures({ includeContractFixtures = true } = {}) {
   const directory = await mkdtemp(join(await realpath(tmpdir()), "quiz-retry-runbook-"));
 
   try {
@@ -80,32 +80,38 @@ export async function createRetryRunbookFixtures() {
       paths,
     };
 
-    for (const folder of [...Object.values(paths), "invalid"]) {
+    for (const folder of Object.values(paths)) {
       await mkdir(join(directory, folder));
     }
 
-    const [single, multiple] = published.questions;
     const files = {
       "quiz.config.json": config,
       "inputs/source-manifest.json": manifest,
       "drafts/retry.draft.json": draft,
       "drafts/retry.reviewed.json": reviewed,
       "drafts/handoff.draft.json": handoffDraft,
-      "published/retry.json": published,
-      "invalid/unsupported-version.json": { ...published, schemaVersion: "2" },
-      "invalid/draft-in-published.json": { ...published, questions: [draft.questions[0], multiple] },
-      "invalid/dangling-choice.json": {
-        ...published,
-        questions: [{ ...single, correctChoiceIds: ["missing-choice"] }, multiple],
-      },
-      "invalid/unknown-source.json": {
-        ...published,
-        questions: [{
-          ...single,
-          sourceRefs: [{ ...single.sourceRefs[0], sourceFileId: "missing-source" }],
-        }, multiple],
-      },
     };
+
+    if (includeContractFixtures) {
+      await mkdir(join(directory, "invalid"));
+      const [single, multiple] = published.questions;
+      Object.assign(files, {
+        "published/retry.json": published,
+        "invalid/unsupported-version.json": { ...published, schemaVersion: "2" },
+        "invalid/draft-in-published.json": { ...published, questions: [draft.questions[0], multiple] },
+        "invalid/dangling-choice.json": {
+          ...published,
+          questions: [{ ...single, correctChoiceIds: ["missing-choice"] }, multiple],
+        },
+        "invalid/unknown-source.json": {
+          ...published,
+          questions: [{
+            ...single,
+            sourceRefs: [{ ...single.sourceRefs[0], sourceFileId: "missing-source" }],
+          }, multiple],
+        },
+      });
+    }
 
     for (const [path, value] of Object.entries(files)) {
       await writeJson(directory, path, value);
