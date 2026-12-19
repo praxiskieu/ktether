@@ -662,14 +662,14 @@ Continue with **MVP-019** after provider-independent authoring instructions. The
 <a id="mvp-048"></a>
 ### MVP-048 — Prepare the pilot protocol and private results template
 
-- [ ] **Status:** To do.
+- [ ] **Status:** Protocol and template prepared. MVP-047 release-target walkthroughs pending.
 - **Owner:** Pilot coordinator
 - **Description:** Create a repeatable two-week trial script and measurement sheet.
 - **DoD:** Template captures installation/generation time, review minutes, rejected/accepted counts, completion, evidence finding, and safety failures; defines six learner sessions and median calculation; script follows Practice quizzes → Start quiz → answers → confirmation → results/evidence with desktop and phone-width observation; contains no real source bodies.
 - **Example:** A session records whether a learner located evidence without assistance.
 - **Dependencies:** [MVP-047](#mvp-047)
 - **References:** [Review decisions](MVP_REVIEW_DECISIONS.md), [Test plan](TEST_PLAN.md), [UI design guide](../assets/ui-reference/README.md)
-- **Completion evidence:** Pending.
+- **Completion evidence:** The [pilot protocol](PILOT_PROTOCOL.md) and [blank private results template](PILOT_RESULTS_TEMPLATE.md) define the two-week schedule, six same-machine learner sessions across desktop and phone widths, timing and review counts, safety checks, and release criteria. A synthetic data dry run verified the separate completion and evidence denominators and the median calculation. All 274 repository tests and 14 Chromium tests passed. The artifacts contain no real trial records. The pilot remains gated by [MVP-047](#mvp-047).
 
 <a id="mvp-049"></a>
 ### MVP-049 — Confirm three pilot teams and reviewers

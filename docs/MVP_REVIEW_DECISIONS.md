@@ -71,3 +71,5 @@ Run a two-week pilot after the synthetic acceptance flow passes: three engineeri
 Targets are delivery hypotheses, not measured results: all three teams finish authoring and review; at least five of six learners complete without maintainer intervention; at least five of six locate evidence for an answer; median review time is at most three minutes per accepted question; every changed-file fixture reports all dependent questions; no draft, rejected, stale-at-export, or digest-mismatched question is published. Record installation and generation time separately. Any unsafe publication blocks release. Missed usability targets require fixes and another trial; they do not justify hiding failed observations.
 
 These selected targets replace the earlier plan to wait until after the first trial to set numbers. Reassess them using recorded trial results.
+
+Use the [pilot protocol](PILOT_PROTOCOL.md) to run the trial and complete a private copy of the [blank results template](PILOT_RESULTS_TEMPLATE.md).

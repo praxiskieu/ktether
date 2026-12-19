@@ -139,4 +139,4 @@ Tests for Confluence tokens, shared accounts, authenticated reviewer identity, m
 | R8 | Run the digest calculation on JSON objects with reordered keys, then reordered answer choices. | Object-key order preserves digest; choice-array order changes it. Use shared canonicalization fixtures in CLI and server. |
 | R9 | Use a published package after its source changes, then remove the package and reload. | Recorded-evidence notice is visible; removal withdraws it from subsequent list/detail requests. An already loaded attempt retains its package. |
 
-The internal trial also requires the executable setup guide and synthetic workflow listed in `MVP_REVIEW_DECISIONS.md`. Record pilot measurements against the selected targets in `MVP_REVIEW_DECISIONS.md`, including misses and resulting fixes.
+The internal trial also requires the executable setup guide and synthetic workflow listed in `MVP_REVIEW_DECISIONS.md`. Follow the [pilot protocol](PILOT_PROTOCOL.md) and record measurements, misses, and resulting fixes in a private copy of the [results template](PILOT_RESULTS_TEMPLATE.md).
