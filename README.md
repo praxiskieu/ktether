@@ -49,7 +49,9 @@ npm run --silent stage -- --config "$fixture_dir/quiz.config.json"
 npm run --silent validate -- --stage draft --input "$fixture_dir/drafts/retry.draft.json"
 ```
 
-Collection writes `source-manifest.json` under the configured inputs directory. Staging checks the current selection against that manifest, copies the matching bytes into a run-specific input directory, and creates a separate directory for drafts. See the [generation workflow](docs/CONTENT_GENERATION_WORKFLOW.md#3-create-a-draft-with-an-ai-agent) for the run layout.
+Collection writes `source-manifest.json` under the configured inputs directory. Staging checks the current selection against that manifest, copies the matching bytes into a run-specific input directory, and creates a separate directory for drafts. See the [generation workflow](docs/CONTENT_GENERATION_WORKFLOW.md#3-create-a-draft) for the run layout.
+
+Follow the [v1 authoring instructions](instructions/authoring-v1.md) to write a draft by hand or with an external agent. Try the [manual walkthrough](examples/retry-runbook/README.md#edit-and-validate-a-draft-by-hand) with synthetic evidence.
 
 The validator accepts `draft` and `reviewed` stages. Reviewed validation checks recorded evidence versions and existing approvals using the JSON document. See the [CLI command contract](docs/MVP_DELIVERY_PLAN.md#command-contract) for exit codes and planned authoring commands.
 

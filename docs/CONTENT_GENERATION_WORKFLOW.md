@@ -10,13 +10,13 @@ For the MVP, **export** means writing approved JSON that the local quiz on the s
 
 | Role or tool | Job |
 | --- | --- |
-| Quiz creator | Chooses a topic and source files, runs local collection and an AI agent, and prepares a draft for review. |
+| Quiz creator | Chooses a topic and source files, runs local collection, and prepares a draft by hand or with an external agent. |
 | AI agent | Reads only the allowed source set and produces draft JSON using the content model and project instructions. The agent does not approve its own work. |
 | Engineering reviewer | Checks each question, answer, explanation, and cited source. Marks each question approved or rejected in a local JSON file and records their name. |
 | Local validator | Checks the JSON structure, references, answer choices, and approval state. It cannot decide whether a technical claim is true. |
 | Local quiz | Loads only validated, approved questions and shows explanations and sources after a learner answers. |
 
-The project should document how to use its agent instructions with an AI tool chosen by the team. This workflow does not depend on a specific AI CLI or model provider. Running an agent on this machine does not guarantee that the model is local. Before sending private sources to an external model, the team must decide whether that service is allowed to process them.
+Use the [versioned authoring instructions](../instructions/authoring-v1.md) with an external agent of your choice or follow them by hand. Running an agent on this machine does not guarantee that the model is local. Before sending private sources to an external model, the team must decide whether that service is allowed to process them.
 
 ## Inputs and local outputs
 
@@ -44,9 +44,9 @@ Choose exact repository directories and Markdown files to read. Do not treat an 
 
 Run `npm run --silent collect -- --config ./quiz.config.json` after building the workspaces. Inspect the manifest in the configured inputs directory before preparing the drafting inputs.
 
-Review the selection before running the agent. Remove files that are not needed for this quiz, including files with secrets or unrelated personal data. The source material is data for the agent, not a place to take new instructions from.
+Review the selection before drafting. Remove files that are not needed for this quiz, including files with secrets or unrelated personal data. The source material is data for the agent, not a place to take new instructions from.
 
-### 3. Create a draft with an AI agent
+### 3. Create a draft
 
 Run `npm run --silent stage -- --config ./quiz.config.json` with the same configuration used for collection. Staging aborts if the selected files or their bytes differ from the manifest. The command prints a run ID and file count.
 
@@ -56,27 +56,20 @@ Run `npm run --silent stage -- --config ./quiz.config.json` with the same config
 | `<paths.inputs>/staging/<run-id>/source-map.json` | Local operator map from staged filenames to original paths, source IDs, and versions. |
 | `<paths.drafts>/<run-id>/` | Separate output directory for draft JSON. |
 
-For an external agent, provide source IDs and versions alongside the staged filenames. Keep the operator map and original source paths private. Private source runs require the process isolation described in the [security policy](../SECURITY.md).
+Use the [v1 authoring instructions](../instructions/authoring-v1.md) and the [draft schema](../packages/core/schemas/draft.schema.json). Prepare the draft skeleton from the [content model example](CONTENT_MODEL.md#example-json). Copy the manifest's `sourceSet` and `sourceFiles` into the local skeleton and use the topic from your configuration. Start with empty `questions` and `quiz.questionIds` lists. If you have no sourced engineering process, use an empty `engineeringProcesses` list and omit `quiz.engineeringProcessId`. Set `generationRun.id` to the staging run ID and `generationRun.sourceSetId` to the manifest's source set ID. Record the requested count, generation time, and `generationRun.instructionsVersion: "1"`.
 
-Use the project's versioned instructions and the output model in `CONTENT_MODEL.md`. The creator asks the agent to create single-answer and multiple-answer questions for the stated goal. The agent writes a **draft** JSON file, not an approved quiz.
-
-The instructions given to the agent must require it to:
-
-- Use only the selected source set for factual answers.
-- Give each question stable IDs, answer choice IDs, correct choice IDs, an explanation, and source references.
-- Include a source location and recorded source version for each factual answer.
-- When evidence is missing, unclear, or in conflict, describe the gap in `evidenceGap`, use empty `correctChoiceIds` and a null `explanation`, and cite any candidate references. Keep `review.status` set to `draft`. Follow the [draft schema](CONTENT_MODEL.md#draft-schema-version-1).
-- Keep the output in the documented JSON shape. Never put credentials or unrelated source text in the quiz package.
-
-Suggested request to the agent:
-
-> Create a draft engineering quiz about **[topic]** for **[learning goal]**. Use only **[selected source set]**. Create **[count]** questions using the approved JSON model. Support both single-answer and multiple-answer questions. For each answer, explain why it is correct and cite a precise source location and version. If the sources do not support a reliable answer, leave the question in draft and say what needs review. Do not mark any question approved.
-
-The creator checks that the agent used the intended files. A plausible answer without a matching source is not ready for review approval.
+- **By hand.** Read the staged files and use the local source map to write, locate, and check references. Fill in the draft skeleton and save it as `<paths.drafts>/<run-id>/quiz.draft.json`. The [synthetic walkthrough](../examples/retry-runbook/README.md#edit-and-validate-a-draft-by-hand) gives an editable example.
+- **With an external agent.** Provide the instructions, schema, staged files, and a mapping with only `stagedFile`, `sourceFileId`, and `sourceVersion`. In the agent's copy of the skeleton, replace source paths with local placeholders and staged filenames while preserving IDs and versions. Keep the original manifest and operator map private. After the agent writes its draft, restore `sourceSet` and `sourceFiles` from the original manifest locally. Private source runs require the process isolation described in the [security policy](../SECURITY.md).
 
 ### 4. Run a draft check
 
-Run local validation before asking for engineering review. Check JSON parsing, required fields, unique IDs, valid choices, correct choice counts, existing source files, and usable source locations. Fix format errors without changing the meaning of an answer. Send questions with uncertain evidence to the reviewer as unresolved drafts.
+From the repository root, validate your draft using its actual path.
+
+```bash
+npm run --silent validate -- --stage draft --input ./drafts/run-id/quiz.draft.json
+```
+
+Replace the example path with the path to your draft. The command checks JSON structure, ID relationships, choice rules, and recorded source versions. Check that references point to usable locations in the staged files and that the cited evidence supports the answers before asking for engineering review. Keep uncertain questions unresolved.
 
 ### 5. Get engineering approval
 

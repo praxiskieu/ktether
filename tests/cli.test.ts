@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, expect, test } from "vitest";
 import { createRetryRunbookFixtures } from "../examples/retry-runbook/create-fixtures.mjs";
+import type { DraftQuizDocument } from "../packages/core/src/index.js";
 import { draftQuiz } from "./fixtures/draft-quiz.js";
 import { reviewedQuiz } from "./fixtures/reviewed-quiz.js";
 
@@ -146,6 +147,26 @@ test("forwards stage config options and reports the run without paths or content
     expect(result).toMatchObject({ code: 0, stderr: "" });
     expect(result.stdout).toMatch(/^\[stage\] Staged 2 files for run [a-f0-9-]{36}\.\n$/);
     expect(result.stdout).not.toContain(fixture);
+  } finally {
+    await rm(fixture, { recursive: true, force: true });
+  }
+});
+
+test("validates a manually edited retry draft with the v1 instructions and unresolved evidence", async () => {
+  const fixture = await createRetryRunbookFixtures();
+  try {
+    const input = join(fixture, "drafts", "retry.manual.draft.json");
+    const draft: DraftQuizDocument = JSON.parse(await readFile(join(fixture, "drafts", "retry.draft.json"), "utf8"));
+    expect(draft.generationRun.instructionsVersion).toBe("1");
+    const conflict = draft.questions.find(({ id }) => id === "q-3")!;
+    expect(conflict).toMatchObject({
+      correctChoiceIds: [], explanation: null, review: { status: "draft" },
+    });
+    conflict.evidenceGap = "Which source governs the retry limit, the runbook or the Git policy?";
+    await writeFile(input, JSON.stringify(draft));
+
+    const result = await runCli("validate", "--stage", "draft", "--input", input);
+    expect(result).toEqual({ code: 0, stdout: "[draft] Validation passed.\n", stderr: "" });
   } finally {
     await rm(fixture, { recursive: true, force: true });
   }

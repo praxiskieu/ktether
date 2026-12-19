@@ -35,7 +35,7 @@ MVP-061–MVP-064 are small UI tasks added after the reference was approved. Exi
 | M5 — Pilot | MVP-048–MVP-052 | Three teams complete the measured pilot; blocking failures are fixed and retried. |
 | M6 — Release and adoption | MVP-053–MVP-060 | Public v0.1 has license, contribution/reporting paths, release evidence, and a feedback loop. |
 
-Continue with **MVP-018** after verified source staging. The first integrated demonstration is **MVP-041**, after authoring and learner dependencies pass.
+Continue with **MVP-019** after provider-independent authoring instructions. The first integrated demonstration is **MVP-041**, after authoring and learner dependencies pass.
 
 ## M1 — Content core
 
@@ -248,14 +248,14 @@ Continue with **MVP-018** after verified source staging. The first integrated de
 <a id="mvp-018"></a>
 ### MVP-018 — Write provider-independent authoring instructions
 
-- [ ] **Status:** To do.
+- [x] **Status:** Complete.
 - **Owner:** Developer
 - **Description:** Add versioned instructions and a manual draft path without an AI SDK.
 - **DoD:** Instructions require evidence, stable IDs, both question types, and draft-only output; instruction version is recorded; unsupported/conflicting facts remain unresolved; a human-written draft can enter validation.
 - **Example:** A conflicting retry policy produces a draft evidence-gap note rather than an invented answer.
 - **Dependencies:** [MVP-006](#mvp-006), [MVP-017](#mvp-017)
 - **References:** [Generation workflow](CONTENT_GENERATION_WORKFLOW.md), [Security policy](../SECURITY.md)
-- **Completion evidence:** Pending.
+- **Completion evidence:** Added the [v1 authoring instructions](../instructions/authoring-v1.md) and verified the [manual draft walkthrough](../examples/retry-runbook/README.md#edit-and-validate-a-draft-by-hand). Draft validation accepted the synthetic edit with both question types and an unresolved retry-limit conflict. `npm run check` passed on Linux x64 with all 174 Vitest tests.
 
 <a id="mvp-019"></a>
 ### MVP-019 — Verify the restricted AI setup on Ubuntu

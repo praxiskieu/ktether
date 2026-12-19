@@ -20,3 +20,21 @@ The command prints the path to a new temporary workspace. It copies only the two
 | `invalid/dangling-choice.json`, `invalid/unknown-source.json` | Schema-valid packages with broken references for semantic validation tests. |
 
 The synthetic approval records use placeholder review digests for schema tests. The published sample is for structural validation until the reviewed-content digest and verification tasks are implemented.
+
+## Edit and validate a draft by hand
+
+Build the workspaces with `npm run build`, then create a synthetic workspace and copy the draft to a new file. This walkthrough uses the fixture's own manifest and source IDs.
+
+```bash
+fixture_dir=$(node examples/retry-runbook/create-fixtures.mjs)
+manual_draft="$fixture_dir/drafts/retry.manual.draft.json"
+cp "$fixture_dir/drafts/retry.draft.json" "$manual_draft"
+```
+
+Open `$manual_draft` in a text editor and follow the [v1 authoring instructions](../../instructions/authoring-v1.md). Compare `q-3` with the `Retry limit` heading in the synthetic runbook and line 2 of the Git policy. Rewrite its `evidenceGap` to ask which source governs the retry limit. Keep both references, `correctChoiceIds: []`, `explanation: null`, and `review.status: "draft"`. Confirm `generationRun.instructionsVersion` is `"1"`. Keep the existing single-answer and multiple-answer questions.
+
+```bash
+npm run --silent validate -- --stage draft --input "$manual_draft"
+```
+
+Expect `[draft] Validation passed.` The draft still records the retry-limit conflict for human review.
