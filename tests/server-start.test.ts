@@ -81,16 +81,32 @@ test("starts the demo with only synthetic input and removes its workspace on SIG
     expect(output).toContain("Press Ctrl+C to stop the demo.");
     const catalogue = await fetch(`${url}/api/v1/quizzes`);
     expect(catalogue.status).toBe(200);
-    expect(await catalogue.json()).toMatchObject([{ id: "retry-quiz", questionCount: 2 }]);
-    const response = await fetch(`${url}/api/v1/quizzes/retry-quiz`);
-    const published: PublishedQuizPackage = await response.json();
-    expect(response.status).toBe(200);
-    expect(published.questions.map((question) => question.type)).toEqual(["single_answer", "multiple_answer"]);
-    expect(published.questions.every((question) => question.review.reviewerName === "Synthetic schema fixture")).toBe(true);
+    expect(await catalogue.json()).toMatchObject([
+      { id: "deployment-rollback", questionCount: 2 },
+      { id: "incident-handoff", questionCount: 2 },
+      { id: "retry-quiz", questionCount: 2 },
+    ]);
     const workspace = output.match(/^Synthetic demo workspace: (.+)$/m)?.[1];
     if (!workspace) throw new Error("Expected a synthetic demo workspace.");
     expect(workspace.startsWith(join(directory, "quiz-retry-runbook-"))).toBe(true);
-    await expect(checkPublishedSources(published, join(workspace, "quiz.config.json"))).resolves.toMatchObject({ ok: true });
+    for (const [quizId, configFile] of [
+      ["deployment-rollback", "deployment-rollback.config.json"],
+      ["incident-handoff", "incident-handoff.config.json"],
+      ["retry-quiz", "quiz.config.json"],
+    ]) {
+      const response = await fetch(`${url}/api/v1/quizzes/${quizId}`);
+      const published: PublishedQuizPackage = await response.json();
+      expect(response.status).toBe(200);
+      expect(published.questions.map((question) => question.type)).toEqual(["single_answer", "multiple_answer"]);
+      for (const question of published.questions) {
+        expect(question.review.reviewerName).toBe("Synthetic schema fixture");
+        expect(question.sourceRefs.length).toBeGreaterThan(0);
+      }
+      for (const root of published.sourceSet.roots) {
+        expect(root.path.startsWith(join(workspace, "sources") + "/")).toBe(true);
+      }
+      await expect(checkPublishedSources(published, join(workspace, configFile))).resolves.toMatchObject({ ok: true });
+    }
 
     expect(child.kill("SIGINT")).toBe(true);
     await expect(stopped).resolves.toEqual([0, null]);

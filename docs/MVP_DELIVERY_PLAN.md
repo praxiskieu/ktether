@@ -16,7 +16,7 @@ Use a single repository with npm workspaces:
 | `packages/cli` | Collection, manifest checks, candidate review digest, explicit review decisions, export, change reports, backup and restore |
 | `apps/server` | Fastify, static production UI, two existing read-only API endpoints, package-only validation, loopback and host checks |
 | `apps/web` | React/Vite quiz catalogue, question navigation, answer selection, submission, result, explanations, evidence-version notice |
-| `examples/retry-runbook` | Synthetic source tree, source selection config, draft, reviewed and published samples with both question types |
+| `examples/retry-runbook` and `examples/synthetic-topics` | Synthetic sources, regeneration, and published demo topics with both question types |
 | `instructions` | Versioned provider-independent drafting instructions and restricted-input setup |
 
 Keep collection and authoring modules out of the server runtime dependency graph. Do not expose review or filesystem mutation endpoints. Schema version 1 has no released consumers yet: finalize the contracts before tagging v0.1. Share validation code rather than maintaining parallel CLI and API rules.
@@ -61,7 +61,7 @@ After `npm run build`, `npm start` serves **Practice quizzes** at `http://127.0.
 
 Run `npx playwright install chromium` and `npm run test:e2e` to build the workspaces and exercise the production browser flow with synthetic packages.
 
-After installing dependencies, run `npm run demo` to build the app, prepare an isolated synthetic workspace, validate its reviewed quiz against the copied sources, and publish it through the production exporter. The demo prints the loopback URL and removes its temporary workspace on shutdown. It runs offline and uses fixture review records labelled synthetic. Use `--port` to override port 4317.
+After installing dependencies, run `npm run demo` to build the app, prepare an isolated synthetic workspace, and publish the three reviewed quizzes through the production exporter after validating them against the copied sources. The demo prints the loopback URL and removes its temporary workspace on shutdown. It runs offline and uses fixture review records labelled synthetic. Use `--port` to override port 4317.
 
 The remaining target commands are planned.
 

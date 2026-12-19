@@ -16,6 +16,8 @@ This plan checks the one-machine quiz MVP in `MVP_SCOPE.md`, `CONTENT_MODEL.md`,
 
 Use the [synthetic retry-runbook fixtures](../examples/retry-runbook/README.md) for repeatable contract checks. They include a Git policy, a standalone Markdown runbook, two quiz topics, both question types, conflicting evidence, and unreviewed and rejected questions. Use dummy markers instead of real credentials in boundary tests.
 
+Use `npm run demo` for the [three published synthetic topics](../examples/synthetic-topics/README.md). The demo startup test checks both question types and current recorded evidence for every topic in a temporary workspace.
+
 For the final pilot, also use one real engineering source set approved for the team's chosen AI model. The engineering reviewer checks **every** question intended for the learner, not just a sample. Keep real source text out of shared test reports.
 
 ## Test levels and ownership

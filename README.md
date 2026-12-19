@@ -18,7 +18,7 @@ The TypeScript workspace scaffold, developer checks, and version 1 draft, review
 - [Deployment design runbook](docs/DEPLOYMENT_RUNBOOK.md)
 - [Test plan](docs/TEST_PLAN.md)
 
-The [synthetic retry-runbook example](examples/retry-runbook/README.md) provides both question types, recorded evidence, and invalid contract fixtures.
+The [synthetic quiz library](examples/synthetic-topics/README.md) covers retry procedure, deployment rollback, and incident handoff. The [retry-runbook example](examples/retry-runbook/README.md) also provides invalid contract fixtures.
 
 The selected implementation uses TypeScript, Node.js 26 LTS, npm workspaces, a local Fastify server, and React. Ubuntu 24.04 and macOS 14+ are initial release targets, subject to the documented acceptance checks. The delivery plan defines commands that still need implementation; they are not a working quickstart yet.
 
@@ -48,7 +48,7 @@ The suite builds the app and starts isolated loopback servers with synthetic pac
 
 ## Start the local server
 
-To try the offline demo, run `npm ci` once, then run `npm run demo` with Git available. The demo builds the app, validates and publishes the synthetic retry quiz, and prints its loopback URL. Open that URL to practise both question types. No model credentials are required. Press Ctrl+C to stop the server and remove its temporary workspace. If port 4317 is busy, run `npm run demo -- --port 4318`.
+To try the offline demo, run `npm ci` once, then run `npm run demo` with Git available. The demo builds the app, validates and publishes all three synthetic quizzes, and prints its loopback URL. Open that URL to practise both question types. No model credentials are required. Press Ctrl+C to stop the server and remove its temporary workspace. If port 4317 is busy, run `npm run demo -- --port 4318`.
 
 From the repository root, build the workspaces and start the production server.
 

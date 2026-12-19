@@ -31,7 +31,7 @@ The source repository is already available locally through the team's normal Git
 
 ## Try the offline demo
 
-With dependencies installed and Git available, run `npm run demo` and open the printed URL. Start **Retry procedure**, complete both question types, and open the recorded evidence in **Quiz results**. The demo uses synthetic inputs and review records. Its temporary source files are available while it is running. Press Ctrl+C to stop the server and clean up the workspace.
+With dependencies installed and Git available, run `npm run demo` and open the printed URL. Pick **Retry procedure**, **Deployment rollback**, or **Incident handoff**. Complete both question types and open the recorded evidence in **Quiz results**. The demo uses synthetic inputs and review records. Its temporary source files are available while it is running. Press Ctrl+C to stop the server and clean up the workspace.
 
 ## First local deployment
 

@@ -588,14 +588,14 @@ Continue with **MVP-019** after provider-independent authoring instructions. The
 <a id="mvp-042"></a>
 ### MVP-042 — Add two more synthetic quiz topics
 
-- [ ] **Status:** To do.
+- [x] **Status:** Complete.
 - **Owner:** Developer
 - **Description:** Extend the sample library with two independent engineering learning goals.
 - **DoD:** Together with retry-runbook there are three documented synthetic topics; each has both question types and validated evidence; fixture regeneration preserves portability of the checkout.
 - **Example:** A deployment rollback quiz and an incident handoff quiz appear beside retry-runbook.
 - **Dependencies:** [MVP-041](#mvp-041)
 - **References:** [Delivery plan](MVP_DELIVERY_PLAN.md), [Test plan](TEST_PLAN.md)
-- **Completion evidence:** Pending.
+- **Completion evidence:** `npm run check` passed all 248 tests. Demo startup verified both question types, synthetic review labels, and current recorded evidence for all three packages. Chromium completed all three quizzes at 2/2 and opened their evidence in two independently generated offline workspaces. The [topic library](../examples/synthetic-topics/README.md) documents each learning goal and source.
 
 <a id="mvp-043"></a>
 ### MVP-043 — Create hashed backup snapshots

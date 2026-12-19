@@ -7,6 +7,7 @@ import { parseArgs } from "node:util";
 import { publishApprovedPackage } from "@quiz/cli";
 import { formatValidationErrors } from "@quiz/core";
 import { computeReviewedContentDigest } from "@quiz/core/review-digest";
+import { createAdditionalTopicFixtures } from "../synthetic-topics/create-fixtures.mjs";
 import { createRetryRunbookFixtures } from "./create-fixtures.mjs";
 
 const entry = fileURLToPath(new URL("../../apps/server/dist/index.js", import.meta.url));
@@ -50,21 +51,33 @@ async function main() {
     directory = await createRetryRunbookFixtures({ includeContractFixtures: false });
     const reviewedPath = join(directory, "drafts", "retry.reviewed.json");
     const reviewed = JSON.parse(await readFile(reviewedPath, "utf8"));
-    // Complete the placeholders in the generated synthetic review fixture only.
-    for (const question of reviewed.questions) {
-      if (question.review.status !== "approved") continue;
-      if (question.review.reviewerName !== "Synthetic schema fixture") {
-        throw new Error("Expected a synthetic approval fixture.");
-      }
-      question.review.contentDigest = computeReviewedContentDigest(reviewed, question.id);
-    }
-
-    const exported = await publishApprovedPackage(reviewed, { configPath: join(directory, "quiz.config.json") });
-    if (!exported.ok) {
-      console.error(formatValidationErrors(exported));
+    const additional = await createAdditionalTopicFixtures(directory);
+    if (!additional.ok) {
+      console.error(formatValidationErrors(additional));
       return 1;
     }
-    await writeFile(reviewedPath, JSON.stringify(reviewed, null, 2) + "\n");
+    const fixtures = [
+      { configPath: join(directory, "quiz.config.json"), reviewedPath, reviewed },
+      ...additional.value,
+    ];
+
+    for (const fixture of fixtures) {
+      // Compute approval digests only for the demo's generated synthetic review records.
+      for (const question of fixture.reviewed.questions) {
+        if (question.review.status !== "approved") continue;
+        if (question.review.reviewerName !== "Synthetic schema fixture") {
+          throw new Error("Expected a synthetic approval fixture.");
+        }
+        question.review.contentDigest = computeReviewedContentDigest(fixture.reviewed, question.id);
+      }
+
+      const exported = await publishApprovedPackage(fixture.reviewed, { configPath: fixture.configPath });
+      if (!exported.ok) {
+        console.error(formatValidationErrors(exported));
+        return 1;
+      }
+      await writeFile(fixture.reviewedPath, JSON.stringify(fixture.reviewed, null, 2) + "\n");
+    }
     if (stopping) return 0;
 
     console.log(`Synthetic demo workspace: ${directory}`);
