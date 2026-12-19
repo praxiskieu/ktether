@@ -80,7 +80,9 @@ npm run --silent review -- --input ./drafts/quiz.json --question q-1 \
   --decision approved --reviewer "Reviewer" --config ./quiz.config.json
 ```
 
-The preview shows the candidate digest and cited lines from verified bytes. A changed source blocks the preview. An approval preview also requires the evidence gap to be resolved. Use `--decision rejected` to preview rejection. The preview leaves the recorded review untouched. See the [reviewed schema](CONTENT_MODEL.md#reviewed-schema-version-1) and [MVP review decisions](MVP_REVIEW_DECISIONS.md).
+The preview shows the candidate digest and cited lines from verified bytes. A changed source blocks the preview. An approval preview also requires the evidence gap to be resolved.
+
+Add `--apply` to display the candidate and record the decision after confirmation. Use a working file under the configured drafts directory. Type `approve` for `--decision approved` with a named reviewer, or `reject` for `--decision rejected`. Press Enter to cancel. After confirmation the CLI rechecks the file and current evidence. It replaces the working file atomically if the candidate is unchanged. Approval records the reviewer, UTC timestamp, and candidate digest. Rejection removes the approval fields. See the [reviewed schema](CONTENT_MODEL.md#reviewed-schema-version-1) and [MVP review decisions](MVP_REVIEW_DECISIONS.md).
 
 Rejected questions stay out of the learner package. A question that needs changes remains a draft until it is corrected and reviewed again. If an approved question's answer, explanation, or evidence changes, clear its approval and request engineering review again.
 

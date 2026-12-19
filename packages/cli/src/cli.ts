@@ -1,10 +1,12 @@
 import { readFile } from "node:fs/promises";
+import { createInterface } from "node:readline";
 import { parseArgs, type ParseArgsOptionsConfig } from "node:util";
 import { formatValidationErrors, validationFailure, type ValidationFailure } from "@quiz/core";
 import { validatePackageJson } from "@quiz/core/package-validation";
 import { validateAuthoringEvidence } from "./authoring-validation.js";
 import { loadProjectConfig } from "./project-config.js";
 import { formatReviewCandidate, prepareReviewCandidate } from "./review-candidate.js";
+import { persistReviewDecision, readReviewSnapshot } from "./review-decision.js";
 import { collectSourceManifest } from "./source-manifest.js";
 import { stageSourceInputs } from "./source-staging.js";
 
@@ -21,7 +23,7 @@ interface Command {
 const validationUsage = "Usage: npm run validate -- --stage <draft|reviewed> --input <file> [--config <file>]";
 const collectUsage = "Usage: npm run collect -- [--config <file>]";
 const stageUsage = "Usage: npm run stage -- [--config <file>]";
-const reviewUsage = "Usage: npm run review -- --input <file> --question <id> --decision <approved|rejected> [--reviewer <name>] [--config <file>]";
+const reviewUsage = "Usage: npm run review -- --input <file> --question <id> --decision <approved|rejected> [--reviewer <name>] [--config <file>] [--apply]";
 const commands = new Map<string, Command>([
   ["collect", {
     usage: collectUsage,
@@ -43,10 +45,10 @@ const commands = new Map<string, Command>([
   }],
   ["review", {
     usage: reviewUsage,
-    summary: "Display one review candidate in an interactive terminal.",
+    summary: "Preview one review candidate or confirm a decision with --apply.",
     options: {
       input: { type: "string" }, question: { type: "string" }, decision: { type: "string" },
-      reviewer: { type: "string" }, config: { type: "string" },
+      reviewer: { type: "string" }, config: { type: "string" }, apply: { type: "boolean" },
     },
     run: review,
   }],
@@ -149,11 +151,26 @@ async function validate({ stage, input, config }: OptionValues): Promise<ExitCod
   return 0;
 }
 
-async function review({ input, question, decision, reviewer, config }: OptionValues): Promise<ExitCode> {
+function confirmReview(token: "approve" | "reject"): Promise<boolean> {
+  const terminal = createInterface({ input: process.stdin, output: process.stdout, terminal: true });
+  return new Promise((resolve) => {
+    terminal.once("close", () => resolve(false));
+    terminal.once("SIGINT", () => terminal.close());
+    terminal.once("line", (answer) => {
+      resolve(answer.trim() === token);
+      terminal.close();
+    });
+    terminal.setPrompt(`Type ${token} to record the decision, or press Enter to cancel: `);
+    terminal.prompt();
+  });
+}
+
+async function review({ input, question, decision, reviewer, config, apply }: OptionValues): Promise<ExitCode> {
   if (typeof input !== "string" || !input.trim() || typeof question !== "string" || !question.trim()
     || (decision !== "approved" && decision !== "rejected")
     || (reviewer !== undefined && (typeof reviewer !== "string" || !reviewer.trim()))
-    || (config !== undefined && (typeof config !== "string" || !config.trim()))) {
+    || (config !== undefined && (typeof config !== "string" || !config.trim()))
+    || (apply === true && decision === "approved" && reviewer === undefined)) {
     return argumentFailure(reviewUsage);
   }
   if (!process.stdin.isTTY || !process.stdout.isTTY) {
@@ -161,25 +178,49 @@ async function review({ input, question, decision, reviewer, config }: OptionVal
     return 1;
   }
 
-  let text: string;
-  try {
-    text = new TextDecoder("utf-8", { fatal: true }).decode(await readFile(input));
-  } catch {
-    reportFailure(validationFailure("review", [{ code: "input_unreadable" }]));
-    return 1;
-  }
-  const document = validatePackageJson(text, "reviewed");
-  if (!document.ok) {
-    reportFailure(document);
-    return 1;
+  const snapshot = apply === true ? await readReviewSnapshot(input, config) : undefined;
+  let document;
+  if (snapshot) {
+    if (!snapshot.ok) {
+      reportFailure(snapshot);
+      return 1;
+    }
+    document = snapshot.value.document;
+  } else {
+    let text: string;
+    try {
+      text = new TextDecoder("utf-8", { fatal: true }).decode(await readFile(input));
+    } catch {
+      reportFailure(validationFailure("review", [{ code: "input_unreadable" }]));
+      return 1;
+    }
+    const parsed = validatePackageJson(text, "reviewed");
+    if (!parsed.ok) {
+      reportFailure(parsed);
+      return 1;
+    }
+    document = parsed.value;
   }
 
-  const candidate = await prepareReviewCandidate(document.value, question, decision, config, reviewer);
+  const candidate = await prepareReviewCandidate(document, question, decision, config,
+    apply === true ? reviewer?.trim() : reviewer);
   if (!candidate.ok) {
     reportFailure(candidate);
     return 1;
   }
   process.stdout.write(`${formatReviewCandidate(candidate.value)}\n`);
+  if (snapshot?.ok) {
+    if (!await confirmReview(decision === "approved" ? "approve" : "reject")) {
+      process.stdout.write("[review] Decision cancelled.\n");
+      return 0;
+    }
+    const saved = await persistReviewDecision(snapshot.value, candidate.value, config);
+    if (!saved.ok) {
+      reportFailure(saved);
+      return 1;
+    }
+    process.stdout.write("[review] Decision saved.\n");
+  }
   return 0;
 }
 

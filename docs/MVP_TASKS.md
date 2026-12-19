@@ -320,14 +320,14 @@ Continue with **MVP-019** after provider-independent authoring instructions. The
 <a id="mvp-024"></a>
 ### MVP-024 — Persist an explicit human review decision
 
-- [ ] **Status:** To do.
+- [x] **Status:** Complete.
 - **Owner:** Developer
 - **Description:** Add single-question approval/rejection with local confirmation.
 - **DoD:** Approval requires named reviewer confirmation and unchanged candidate content; writes timestamp/digest atomically; cancellation leaves file unchanged; rejection clears active approval fields; no unseen bulk approval.
 - **Example:** Declining the q-1 approval prompt preserves its draft state.
 - **Dependencies:** [MVP-023](#mvp-023)
 - **References:** [Delivery plan](MVP_DELIVERY_PLAN.md), [Review decisions](MVP_REVIEW_DECISIONS.md), [Security policy](../SECURITY.md)
-- **Completion evidence:** Pending.
+- **Completion evidence:** `npm run check` passed all 211 tests. Synthetic terminal checks recorded one approval with the displayed digest and confirmed that rejection cleared it. Enter, an incorrect token, EOF, and Ctrl-C each preserved the draft. An intervening edit blocked the write. Tests also covered changed evidence, competing write locks, atomic replacement, and working-directory containment.
 
 <a id="mvp-025"></a>
 ### MVP-025 — Build the approved export projection

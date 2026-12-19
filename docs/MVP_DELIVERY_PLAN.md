@@ -34,6 +34,7 @@ npm run stage -- --config ./quiz.config.json
 npm run validate -- --stage draft --input ./drafts/quiz.json --config ./quiz.config.json
 npm run validate -- --stage reviewed --input ./drafts/quiz.json --config ./quiz.config.json
 npm run --silent review -- --input ./drafts/quiz.json --question q-1 --reviewer "Reviewer" --decision approved --config ./quiz.config.json
+npm run --silent review -- --input ./drafts/quiz.json --question q-1 --reviewer "Reviewer" --decision approved --config ./quiz.config.json --apply
 ```
 
 Collection reads the configured selection and writes `source-manifest.json` under `paths.inputs`. Omit `--config` to use `quiz.config.json` in the current directory. The command prints file, byte, and skipped-entry counts. A failed collection or write preserves the previous manifest.
@@ -42,7 +43,7 @@ Staging uses the same configuration and reads the existing manifest. It checks t
 
 Validation reads the requested UTF-8 JSON file and checks the package before opening sources. For cited evidence it uses the configuration and its existing source manifest. Omit `--config` to use `quiz.config.json` in the current directory. Draft validation checks all cited locations and prints unresolved question IDs as warnings. An evidence gap alone still returns exit code 0. Reviewed validation verifies approval digests and checks current bytes and locations for approved questions and their linked engineering process. A missing, changed, or invalid cited source returns exit code 1. A reviewed document with zero approvals can pass validation. Export requires approved content.
 
-The `review` command previews one question in an interactive terminal. Choose `--decision approved` or `--decision rejected`. The preview includes the intended decision, candidate digest, learning context, source versions, and exact cited lines after verifying current evidence. `--reviewer` is optional for a preview. The command leaves existing files untouched.
+The `review` command previews one question in an interactive terminal. Choose `--decision approved` or `--decision rejected`. The preview includes the intended decision, candidate digest, learning context, source versions, and exact cited lines after verifying current evidence. To record the decision, add `--apply` and type the requested confirmation token. Approval requires `--reviewer`. The command rechecks the evidence and uses an atomic replacement of the working file under the configured drafts directory. Rejection clears the approval metadata. Cancelling leaves the file untouched and returns exit code 0.
 
 | Exit code | Meaning |
 | --- | --- |
@@ -62,7 +63,7 @@ npm run backup -- --config ./quiz.config.json --destination /approved-backup/qui
 npm run restore -- --snapshot /approved-backup/quiz/snapshot-id --destination ./restored-quiz
 ```
 
-`demo` will prepare the synthetic example in an isolated workspace, validate its reviewed package, and start the local browser server. MVP-024 will add explicit local confirmation and persistence of a single review decision. Noninteractive example setup may use fixture review records labelled synthetic.
+`demo` will prepare the synthetic example in an isolated workspace, validate its reviewed package, and start the local browser server. Noninteractive example setup may use fixture review records labelled synthetic.
 
 ### Project configuration
 

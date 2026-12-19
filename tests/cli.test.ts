@@ -104,6 +104,7 @@ test.each([
   ["review", "--input", "draft.json", "--question", "q-1"],
   ["review", "--input", "draft.json", "--question", "q-1", "--decision", "draft"],
   ["review", "--input", "draft.json", "--question", "q-1", "--decision", "approved", "--reviewer", ""],
+  ["review", "--input", "draft.json", "--question", "q-1", "--decision", "approved", "--apply"],
 ])("returns exit 2 for invalid arguments: %j", async (...args) => {
   const result = await runCli(...args);
   expect(result).toMatchObject({ code: 2, stdout: "" });
@@ -117,6 +118,16 @@ test("review requires an interactive terminal before displaying any candidate co
   expect(result).toMatchObject({ code: 1, stdout: "" });
   expect(result.stderr).toContain("[review] review_terminal_required");
   expect(result.stderr).not.toContain(retryFixture);
+});
+
+test("applying a named review still requires a terminal and leaves the draft unchanged", async () => {
+  const input = join(retryFixture, "drafts", "retry.draft.json");
+  const before = await readFile(input);
+  const result = await runCli("review", "--input", input, "--question", "q-1", "--decision", "approved",
+    "--reviewer", "Synthetic reviewer", "--apply", "--config", join(retryFixture, "quiz.config.json"));
+  expect(result).toMatchObject({ code: 1, stdout: "" });
+  expect(result.stderr).toContain("[review] review_terminal_required");
+  expect(await readFile(input)).toEqual(before);
 });
 
 test.each(["missing.json", "bad-utf8.json"])("returns exit 1 for unreadable input %s", async (input) => {

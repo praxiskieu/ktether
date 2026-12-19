@@ -17,6 +17,8 @@ Array order within question, topic, and process objects is preserved. An added f
 
 Use `computeReviewedContentDigest(document, questionId)` from `@quiz/core/review-digest` in the Node.js CLI or server after schema and relationship validation. It returns the candidate digest using only recorded JSON and leaves the review record untouched. Source IDs are sorted by UTF-16 code units so ordering is independent of the machine's locale. Use the [package-only gate](API_AND_DATA_CONTRACTS.md#package-only-server-validation) to verify existing approvals.
 
+The interactive `review --apply` command records one decision after the operator enters the confirmation token. It acquires a per-file lock, compares the current working file with the previewed revision, and revalidates cited evidence before replacing the file. A concurrent write or intervening edit requires a new preview and confirmation.
+
 This is an accidental-edit check. A local user can recompute the digest or change a reviewer name; it is not a signature or proof of an independent reviewer. The MVP does not enforce a second reviewer. For the real-content pilot, the reviewer must be a different engineer from the creator; the pilot coordinator verifies this manually. Self-review is allowed for synthetic examples and personal practice, labelled as such.
 
 ## File identity and freshness

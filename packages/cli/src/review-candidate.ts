@@ -7,7 +7,7 @@ import { resolveAuthoringEvidence, type EvidenceOwner } from "./authoring-valida
 
 export type ReviewDecision = "approved" | "rejected";
 
-interface ReviewCandidate extends ReturnType<typeof getReviewedContent> {
+export interface ReviewCandidate extends ReturnType<typeof getReviewedContent> {
   decision: ReviewDecision;
   reviewer?: string;
   currentStatus: ReviewedQuizDocument["questions"][number]["review"]["status"];

@@ -52,7 +52,8 @@ export type ValidationIssue =
   | { code: "review_question_missing" | "review_candidate_invalid"; record: "question"; id: string }
   | { code: "config_unreadable" | "input_unreadable" | "invalid_arguments" | "source_workspace_unreadable" | "source_manifest_write_failed"
     | "source_manifest_unreadable" | "source_manifest_invalid" | "stage_source_changed" | "stage_write_failed"
-    | "review_terminal_required" }
+    | "review_terminal_required" | "review_input_outside_drafts" | "review_input_changed"
+    | "review_write_conflict" | "review_write_failed" }
   | SourcePathIssue
   | EvidenceLocationIssue
   | SchemaIssue
@@ -73,6 +74,10 @@ const messages: Record<ValidationIssue["code"], string> = {
   review_question_missing: "Choose a question ID from the review document.",
   review_candidate_invalid: "Check that the question and its review context contain valid JSON values.",
   review_terminal_required: "Open a local terminal to display a review candidate.",
+  review_input_outside_drafts: "Choose a review file in the configured drafts directory.",
+  review_input_changed: "The review file or candidate changed. Display it again before recording a decision.",
+  review_write_conflict: "Another review write holds the lock for this file. Retry after it finishes.",
+  review_write_failed: "The review decision could not be saved. Check write access to the draft directory.",
   source_outside_root: "Select a relative path within the configured source root.",
   source_symlink: "Use the original path for the source root or selection.",
   source_not_regular: "Use a directory for a source root and a regular file or directory for a selection.",
