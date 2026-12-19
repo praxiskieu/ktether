@@ -17,6 +17,7 @@ The local application includes source collection, draft validation, review, expo
 - [Security and data handling](docs/SECURITY_AND_DATA_HANDLING.md)
 - [Installation and deployment runbook](docs/DEPLOYMENT_RUNBOOK.md)
 - [Test plan](docs/TEST_PLAN.md)
+- [Contributor guide and first contribution](CONTRIBUTING.md)
 
 The [synthetic quiz library](examples/synthetic-topics/README.md) covers retry procedure, deployment rollback, and incident handoff. The [retry-runbook example](examples/retry-runbook/README.md) also provides invalid contract fixtures.
 

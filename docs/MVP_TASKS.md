@@ -736,14 +736,14 @@ Continue with **MVP-019** after provider-independent authoring instructions. The
 <a id="mvp-054"></a>
 ### MVP-054 — Write a contributor walkthrough
 
-- [ ] **Status:** To do.
+- [ ] **Status:** Contributor guide written. Native installation evidence from MVP-047 pending.
 - **Owner:** Maintainer
 - **Description:** Make one small improvement reproducible for an outside contributor.
 - **DoD:** CONTRIBUTING explains setup, checks, schema compatibility, and PR expectations; one end-to-end task adds a synthetic question through validation; no private content or provider subscription is required.
 - **Example:** A contributor adds q-3 and runs the fixture validation commands.
 - **Dependencies:** [MVP-047](#mvp-047)
-- **References:** [Delivery plan](MVP_DELIVERY_PLAN.md), [Security policy](../SECURITY.md)
-- **Completion evidence:** Pending.
+- **References:** [Contributor guide](../CONTRIBUTING.md), [Delivery plan](MVP_DELIVERY_PLAN.md), [Security policy](../SECURITY.md)
+- **Completion evidence:** A clean Debian 12 checkout at `3d504fa` followed the contributor guide, added the synthetic `handoff-q-2` draft question, and passed source-aware validation and all 13 fixture tests. Changing its heading to a nonexistent location correctly failed validation. `npm run check` passed all 276 tests in both the patched clean checkout and the shared workspace. The native installation walkthroughs tracked in MVP-047 are still pending.
 
 <a id="mvp-055"></a>
 ### MVP-055 — Add issue and pull-request templates
