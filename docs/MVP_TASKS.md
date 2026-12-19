@@ -35,7 +35,7 @@ MVP-061–MVP-064 are small UI tasks added after the reference was approved. Exi
 | M5 — Pilot | MVP-048–MVP-052 | Three teams complete the measured pilot; blocking failures are fixed and retried. |
 | M6 — Release and adoption | MVP-053–MVP-060 | Public v0.1 has license, contribution/reporting paths, release evidence, and a feedback loop. |
 
-Continue with **MVP-007** after the synthetic contract fixtures. The first integrated demonstration is **MVP-041**, after authoring and learner dependencies pass.
+Continue with **MVP-008** after relationship validation. The first integrated demonstration is **MVP-041**, after authoring and learner dependencies pass.
 
 ## M1 — Content core
 
@@ -114,14 +114,14 @@ Continue with **MVP-007** after the synthetic contract fixtures. The first integ
 <a id="mvp-007"></a>
 ### MVP-007 — Validate IDs and content relationships
 
-- [ ] **Status:** To do.
+- [x] **Status:** Complete.
 - **Owner:** Developer
 - **Description:** Implement shared semantic checks beyond schema structure.
 - **DoD:** Duplicate record IDs, missing choice/source IDs, cross-topic process links, and inconsistent quiz.questionIds fail with affected IDs; choice IDs may repeat in different questions.
 - **Example:** Choice a may exist in q-1 and q-2 but cannot occur twice in q-1.
 - **Dependencies:** [MVP-006](#mvp-006)
 - **References:** [Content model](CONTENT_MODEL.md), [API and data contracts](API_AND_DATA_CONTRACTS.md), [Test plan](TEST_PLAN.md)
-- **Completion evidence:** Pending.
+- **Completion evidence:** On Linux x64, a clean install, workspace builds and type checks, and all 58 Vitest tests passed. Synthetic tests covered all three document stages, duplicate IDs, broken links, cross-topic processes, quiz membership, and recorded source versions. The validator accepted intact package relationships with unavailable source paths.
 
 <a id="mvp-008"></a>
 ### MVP-008 — Implement reviewed-content digests

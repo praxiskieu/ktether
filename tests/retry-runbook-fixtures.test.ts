@@ -10,7 +10,12 @@ import draftSchema from "@quiz/core/schemas/draft.schema.json";
 import reviewedSchema from "@quiz/core/schemas/reviewed.schema.json";
 import publishedSchema from "@quiz/core/schemas/published.schema.json";
 import { createRetryRunbookFixtures } from "../examples/retry-runbook/create-fixtures.mjs";
-import type { DraftQuizDocument, PublishedQuizPackage, ReviewedQuizDocument } from "../packages/core/src/index.js";
+import {
+  validateContentRelationships,
+  type DraftQuizDocument,
+  type PublishedQuizPackage,
+  type ReviewedQuizDocument,
+} from "../packages/core/src/index.js";
 
 const run = promisify(execFile);
 const ajv = new Ajv2020({ strict: true, allErrors: true });
@@ -35,7 +40,9 @@ test.each([
   ["drafts/retry.reviewed.json", reviewedSchema],
   ["published/retry.json", publishedSchema],
 ] as const)("%s passes its schema", async (path, schema) => {
-  expect(ajv.validate(schema, await readJson(path)), ajv.errorsText(ajv.errors)).toBe(true);
+  const input = await readJson<ReviewedQuizDocument>(path);
+  expect(ajv.validate(schema, input), ajv.errorsText(ajv.errors)).toBe(true);
+  expect(validateContentRelationships(input)).toEqual([]);
 });
 
 test("source selections resolve to the recorded bytes in both roots", async () => {
@@ -113,15 +120,93 @@ test.each([
   expect(ajv.errors).toContainEqual(expect.objectContaining({ instancePath }));
 });
 
-test("relationship variants pass the schema but contain deliberately broken references", async () => {
+test("relationship variants pass the schema and report the owning question and missing ID", async () => {
   const dangling = await readJson<PublishedQuizPackage>("invalid/dangling-choice.json");
   const unknown = await readJson<PublishedQuizPackage>("invalid/unknown-source.json");
   for (const input of [dangling, unknown]) {
     expect(ajv.validate(publishedSchema, input), ajv.errorsText(ajv.errors)).toBe(true);
   }
 
-  const [question] = dangling.questions;
-  expect(question.choices.map(({ id }) => id)).not.toContain(question.correctChoiceIds[0]);
-  expect(unknown.sourceFiles.map(({ id }) => id))
-    .not.toContain(unknown.questions[0].sourceRefs[0].sourceFileId);
+  expect(validateContentRelationships(dangling)).toEqual([{
+    code: "unknown_id", record: "question", id: "q-1", field: "correctChoiceIds", relatedId: "missing-choice",
+  }]);
+  expect(validateContentRelationships(unknown)).toEqual([{
+    code: "unknown_id", record: "question", id: "q-1", field: "sourceRefs.sourceFileId", relatedId: "missing-source",
+  }]);
+});
+
+test("flags duplicate IDs within each record type and scopes choice IDs to a question", async () => {
+  const input = await readJson<PublishedQuizPackage>("published/retry.json");
+  const [question] = input.questions;
+  const [source] = input.sourceFiles;
+  input.sourceFiles.push(source);
+  input.sourceSet.roots.push(input.sourceSet.roots[0]);
+  input.engineeringProcesses.push(input.engineeringProcesses[0]!);
+  input.questions.push(structuredClone(question));
+  question.choices.push(question.choices[0]);
+
+  expect(validateContentRelationships(input)).toEqual([
+    { code: "duplicate_id", record: "sourceRoot", id: "policy-repo", field: "id" },
+    { code: "duplicate_id", record: "sourceFile", id: "retry-policy", field: "id" },
+    { code: "duplicate_id", record: "engineeringProcess", id: "retry-process", field: "id" },
+    { code: "duplicate_id", record: "question", id: "q-1", field: "id" },
+    { code: "duplicate_id", record: "question", id: "q-1", field: "choices", relatedId: "a" },
+  ]);
+});
+
+test("checks quiz membership in both directions and identifies cross-topic links", async () => {
+  const input = await readJson<PublishedQuizPackage>("published/retry.json");
+  input.quiz.questionIds = ["q-1", "missing-question"];
+  input.engineeringProcesses[0]!.topicId = "other-topic";
+  input.questions[0].quizId = "other-quiz";
+
+  expect(validateContentRelationships(input)).toEqual([
+    { code: "unknown_id", record: "engineeringProcess", id: "retry-process", field: "topicId", relatedId: "other-topic" },
+    { code: "cross_topic_process", record: "quiz", id: "retry-quiz", field: "engineeringProcessId", relatedId: "retry-process" },
+    { code: "unknown_id", record: "quiz", id: "retry-quiz", field: "questionIds", relatedId: "missing-question" },
+    { code: "unknown_id", record: "question", id: "q-1", field: "quizId", relatedId: "other-quiz" },
+    { code: "unlisted_question", record: "quiz", id: "retry-quiz", field: "questionIds", relatedId: "q-2" },
+  ]);
+});
+
+test("checks source-set, root, topic, workflow, and process references", async () => {
+  const input = await readJson<PublishedQuizPackage>("published/retry.json");
+  input.sourceFiles[0].sourceSetId = "other-set";
+  input.sourceFiles[0].rootId = "other-root";
+  input.generationRun.sourceSetId = "other-set";
+  input.generationRun.topicId = "other-topic";
+  input.generationRun.contentWorkflowId = "other-workflow";
+  input.quiz.topicId = "other-topic";
+  input.quiz.engineeringProcessId = "other-process";
+
+  expect(validateContentRelationships(input)).toEqual([
+    { code: "unknown_id", record: "sourceFile", id: "retry-policy", field: "sourceSetId", relatedId: "other-set" },
+    { code: "unknown_id", record: "sourceFile", id: "retry-policy", field: "rootId", relatedId: "other-root" },
+    { code: "unknown_id", record: "generationRun", id: "synthetic-retry-run", field: "sourceSetId", relatedId: "other-set" },
+    { code: "unknown_id", record: "generationRun", id: "synthetic-retry-run", field: "topicId", relatedId: "other-topic" },
+    { code: "unknown_id", record: "generationRun", id: "synthetic-retry-run", field: "contentWorkflowId", relatedId: "other-workflow" },
+    { code: "unknown_id", record: "quiz", id: "retry-quiz", field: "topicId", relatedId: "other-topic" },
+    { code: "unknown_id", record: "quiz", id: "retry-quiz", field: "engineeringProcessId", relatedId: "other-process" },
+  ]);
+});
+
+test("compares recorded evidence versions for questions and processes with no source files on disk", async () => {
+  const input = await readJson<PublishedQuizPackage>("published/retry.json");
+  for (const root of input.sourceSet.roots) {
+    root.path = join(directory, "missing", root.id);
+  }
+  expect(validateContentRelationships(input)).toEqual([]);
+
+  const version = `sha256:${"0".repeat(64)}`;
+  input.questions[0].sourceRefs[0].sourceVersion = version;
+  input.engineeringProcesses[0]!.sourceRefs[0].sourceVersion = version;
+  const original = structuredClone(input);
+
+  expect(validateContentRelationships(input)).toEqual([
+    { code: "source_version_mismatch", record: "engineeringProcess", id: "retry-process",
+      field: "sourceRefs.sourceVersion", relatedId: "retry-policy" },
+    { code: "source_version_mismatch", record: "question", id: "q-1",
+      field: "sourceRefs.sourceVersion", relatedId: "retry-policy" },
+  ]);
+  expect(input).toEqual(original);
 });

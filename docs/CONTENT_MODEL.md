@@ -57,7 +57,7 @@ Every question has `review.status: "draft"`. The draft schema rejects `reviewerN
 
 When evidence is missing, unclear, or conflicting, set `evidenceGap` to a nonblank description of what needs review. Keep the question type and choices, set `correctChoiceIds` to `[]` and `explanation` to `null`, and use `sourceRefs` for any candidate references. An empty reference list is valid for an evidence gap. To prepare the question for human review, resolve the gap, remove `evidenceGap`, and supply the supported answer IDs, explanation, and at least one reference.
 
-The schema checks record structure and field constraints. Later validation checks ID relationships, actual source paths and locations, and evidence freshness.
+The schema checks record structure and field constraints. The shared relationship validator checks IDs and recorded source versions after schema validation.
 
 ### Reviewed schema version 1
 
@@ -77,6 +77,8 @@ The schema checks the digest format. Approval still requires a human decision, a
 The generation run records which source versions and instruction version were used to create its draft. An approved quiz keeps the versions it was reviewed against. This lets a change check list questions that cite updated sources.
 
 ## Validation rules
+
+Call `validateContentRelationships` from `@quiz/core` after validating the draft, reviewed, or published schema. It returns an array of issues with a code, record type, owning ID, field, and related ID when applicable. An empty array means the ID links, quiz membership, and recorded reference versions are consistent. It uses only the document in memory. Source paths, evidence locations, current file bytes, and approval digests have their own validation steps.
 
 1. Record IDs are unique within their record type in a package; choice IDs are unique within their question. Every referenced ID exists.
 2. A source reference points to a selected file and a readable location. A missing file or source reference is an authoring/export error. Serving checks the recorded references without opening original files.

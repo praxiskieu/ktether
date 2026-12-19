@@ -44,7 +44,7 @@ The exporter writes **one UTF-8 JSON file per quiz**. Use the [published JSON Sc
 
 A question has `id`, `quizId`, `prompt`, `type`, `choices`, `correctChoiceIds`, `explanation`, `sourceRefs`, and `review`. Each choice has an ID and text. Each source reference has a `sourceFileId`, a readable location such as `heading` or line range, and `sourceVersion`. The exact reviewed decision is preserved as `review.status: "approved"` and a nonempty `review.reviewerName`, UTC `review.reviewedAt`, and matching `review.contentDigest`. The digest algorithm and source selection rules are defined in [MVP review decisions](MVP_REVIEW_DECISIONS.md).
 
-The schema validates the package's structure from JSON alone. Relationship, recorded evidence consistency, and digest checks belong to the package validation step.
+The schema validates the package's structure from JSON alone. The shared [relationship validator](CONTENT_MODEL.md#validation-rules) checks IDs and recorded reference versions from the package. Digest checks are a separate validation step.
 
 Source paths are local paths interpreted on the same machine; the browser may display them to help the learner open the original document outside the quiz. The server does not provide a route that reads an arbitrary path from the browser. The package contains source metadata, not raw repository content.
 
