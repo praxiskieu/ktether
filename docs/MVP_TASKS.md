@@ -394,14 +394,14 @@ Continue with **MVP-019** after provider-independent authoring instructions. The
 <a id="mvp-030"></a>
 ### MVP-030 — Expose the quiz catalogue API
 
-- [ ] **Status:** To do.
+- [x] **Status:** Complete.
 - **Owner:** Developer
 - **Description:** Implement GET /api/v1/quizzes from the package index.
 - **DoD:** Each summary returns the documented fields and approved question count; no drafts appear; an empty published directory returns an empty list; responses use JSON.
 - **Example:** A one-question export reports questionCount: 1.
 - **Dependencies:** [MVP-029](#mvp-029)
 - **References:** [API and data contracts](API_AND_DATA_CONTRACTS.md), [Test plan](TEST_PLAN.md)
-- **Completion evidence:** Pending.
+- **Completion evidence:** `npm run check` passed all 246 tests. The production server returned the seven documented fields with `questionCount: 1` for a one-question package and excluded draft and malformed files. An HTTP request through `npm start` with an empty published directory returned `200`, JSON `[]`, and `Cache-Control: no-store`.
 
 <a id="mvp-031"></a>
 ### MVP-031 — Expose quiz detail by ID

@@ -6,7 +6,14 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
+import type { PublishedQuizPackage } from "@quiz/core";
+import { computeReviewedContentDigest } from "@quiz/core/review-digest";
+import fastify from "fastify";
 import { expect, test } from "vitest";
+import { loadPublishedPackageIndex } from "../apps/server/src/published-package-index.js";
+import { quizRoutes } from "../apps/server/src/quiz-routes.js";
+import { draftQuiz } from "./fixtures/draft-quiz.js";
+import { publishedQuiz } from "./fixtures/published-quiz.js";
 
 const run = promisify(execFile);
 const entry = fileURLToPath(new URL("../apps/server/dist/index.js", import.meta.url));
@@ -35,12 +42,27 @@ test.each(["0", "65536", "4317.5", "0x10"])("rejects an invalid port (%s)", asyn
   });
 });
 
-test("loads the selected published directory, serves the production page, and releases the port on SIGINT", async () => {
+test("serves the approved catalogue and production page and releases the port on SIGINT", async () => {
   const port = await availablePort();
   const directory = await mkdtemp(join(tmpdir(), "quiz-server-"));
   const url = `http://${host}:${port}`;
-  await mkdir(join(directory, "selected"));
-  await writeFile(join(directory, "selected", "synthetic-package.json"), 'malformed "DUMMY-SECRET-BODY"');
+  const selected = join(directory, "selected");
+  await mkdir(selected);
+  await writeFile(join(selected, "synthetic-package.json"), 'malformed "DUMMY-SECRET-BODY"');
+  const draft = structuredClone(draftQuiz);
+  draft.quiz.id = "draft-quiz";
+  for (const question of draft.questions) question.quizId = draft.quiz.id;
+  await writeFile(join(selected, "draft.json"), JSON.stringify(draft));
+  const original = structuredClone(publishedQuiz);
+  const [question] = original.questions;
+  const approved: PublishedQuizPackage = {
+    ...original,
+    quiz: { ...original.quiz, questionIds: [question.id] },
+    questions: [question],
+  };
+  // The structural fixture uses a placeholder digest. Record the expected digest for this synthetic case.
+  question.review.contentDigest = computeReviewedContentDigest(approved, question.id);
+  await writeFile(join(selected, "approved.json"), JSON.stringify(approved));
   const server = spawn(process.execPath, [entry, "--published", "./selected", "--port", port], {
     cwd: directory,
     stdio: ["ignore", "pipe", "pipe"],
@@ -61,6 +83,21 @@ test("loads the selected published directory, serves the production page, and re
     expect(page.status).toBe(200);
     expect(page.headers.get("content-type")).toContain("text/html");
     expect(await page.text()).toContain("<h1>Quiz</h1>");
+
+    const catalogue = await fetch(`${url}/api/v1/quizzes`);
+    expect(catalogue.status).toBe(200);
+    expect(catalogue.headers.get("content-type")).toMatch(/^application\/json\b/);
+    expect(catalogue.headers.get("cache-control")).toBe("no-store");
+    expect(await catalogue.json()).toEqual([{
+      id: "quiz-1",
+      title: "Retry procedure",
+      product: "Synthetic retry service",
+      audience: "engineering",
+      learningGoal: "Identify steps to take before a retry",
+      contentVersion: "1",
+      questionCount: 1,
+    }]);
+
     const unpublishedRoute = await fetch(`${url}/synthetic-package.json`);
     expect(unpublishedRoute.status).toBe(404);
     await unpublishedRoute.text();
@@ -87,3 +124,21 @@ test("loads the selected published directory, serves the production page, and re
     await rm(directory, { recursive: true, force: true });
   }
 }, 15000);
+
+test("returns an empty JSON list for an empty published directory", async () => {
+  const directory = await mkdtemp(join(tmpdir(), "quiz-empty-catalogue-"));
+  const server = fastify();
+  try {
+    const index = await loadPublishedPackageIndex(directory);
+    server.decorate("publishedPackages", index.packages);
+    await server.register(quizRoutes);
+
+    const response = await server.inject({ method: "GET", url: "/api/v1/quizzes" });
+    expect(response.statusCode).toBe(200);
+    expect(response.headers["content-type"]).toMatch(/^application\/json\b/);
+    expect(response.json()).toEqual([]);
+  } finally {
+    await server.close();
+    await rm(directory, { recursive: true, force: true });
+  }
+});

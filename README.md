@@ -48,7 +48,9 @@ npm start
 
 Open `http://127.0.0.1:4317` to see the startup page. Press Ctrl+C to stop the server. If the port is busy, choose another with `npm start -- --published ./published --port 4318`.
 
-At startup the server validates and indexes packages in `./published` by default. Use `--published` to select another directory. The server reports unreadable files, invalid packages, and duplicate quiz IDs in the terminal. The learner catalogue and quiz API are upcoming work.
+At startup the server validates and indexes packages in `./published` by default. Use `--published` to select another directory. The server reports unreadable files, invalid packages, and duplicate quiz IDs in the terminal.
+
+Open `http://127.0.0.1:4317/api/v1/quizzes` to view the JSON catalogue. It returns `[]` when there are no valid published packages. The quiz detail endpoint and learner UI are upcoming work.
 
 ## Collect and stage sources, then validate quiz JSON
 

@@ -183,6 +183,8 @@ The server serves the browser app and the endpoints below from the same loopback
 | `GET /api/v1/quizzes` | JSON list of quiz summaries: `id`, `title`, `product`, `audience`, `learningGoal`, `contentVersion`, `questionCount` | Derived from validated approved packages. Does not return draft questions. |
 | `GET /api/v1/quizzes/{quizId}` | The approved package JSON described above | `quizId` must match an exported quiz ID; do not use it as a file path. |
 
+The catalogue returns HTTP `200` with a JSON array, including `[]` when the index is empty. Each summary's title comes from the quiz, and its product, audience, and learning goal come from the linked topic. The question count is the number of approved questions in the published package. Catalogue responses use `Cache-Control: no-store`.
+
 For an unknown quiz ID, return HTTP `404` with `{"error":"quiz_not_found"}`. If a package is unreadable or fails validation, do not list or serve it; report the package error to the local operator. Use JSON responses for the API. Avoid caching quiz responses across content changes so a new local export is visible when the browser reloads.
 
 The MVP has no `POST` endpoint. The browser keeps the current answers in memory for the attempt and uses `isCorrectAnswer(question, selectedChoiceIds)` from `@quiz/core`. A single-answer response must select the one correct ID. A multiple-answer response must select every correct ID exactly once in any order. Blank, partial, duplicate, or extra selections count as incorrect. Show the correct answers, explanations, and source references after submission. The browser does not send attempt results to the server.
@@ -234,7 +236,7 @@ The server validates package structure, relationships, recorded reference versio
 
 Startup scans the configured published directory for regular, non-hidden `.json` files at its top level. It ignores subdirectories and export temporary files, rejects symbolic links, and validates UTF-8 JSON through the shared package-only gate. The index uses the validated `quiz.id` as its key. If several valid files share an ID, every copy is excluded. The operator sees structured diagnostics for unreadable files, failed validation, and collisions. A missing published directory yields an empty index.
 
-The current server builds this snapshot at startup. The learner endpoints and refresh on subsequent requests are covered by MVP-030, MVP-031, and MVP-033.
+The catalogue reads the startup snapshot. The quiz detail endpoint and refresh on subsequent requests are covered by MVP-031 and MVP-033.
 
 The CLI's `checkPublishedSources(input, configPath)` checks published evidence against the current configured selections. Its comparison uses the fingerprints stored in the published package, so recollecting sources does not reset the baseline. Each issue identifies the source and lists its affected questions once in quiz order. The check reads source bytes without updating the package, manifest, or approvals.
 

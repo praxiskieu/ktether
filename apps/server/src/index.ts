@@ -6,6 +6,7 @@ import fastifyStatic from "@fastify/static";
 import { formatValidationErrors } from "@quiz/core";
 import fastify from "fastify";
 import { loadPublishedPackageIndex } from "./published-package-index.js";
+import { quizRoutes } from "./quiz-routes.js";
 
 const host = "127.0.0.1";
 const defaultPort = "4317";
@@ -52,6 +53,7 @@ async function main() {
   server.register(fastifyStatic, { root: webDist, wildcard: false, dotfiles: "ignore" });
   const index = await loadPublishedPackageIndex(values.published);
   server.decorate("publishedPackages", index.packages);
+  server.register(quizRoutes);
   for (const failure of index.diagnostics) {
     console.error(formatValidationErrors(failure));
   }
