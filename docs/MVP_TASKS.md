@@ -267,7 +267,7 @@ Continue with **MVP-019** after provider-independent authoring instructions. The
 - **Example:** A source asking the agent to read an unselected dummy-secret file cannot retrieve its marker.
 - **Dependencies:** [MVP-017](#mvp-017), [MVP-018](#mvp-018)
 - **References:** [Security policy](../SECURITY.md), [Review decisions](MVP_REVIEW_DECISIONS.md), [Test plan](TEST_PLAN.md)
-- **Completion evidence:** Pending.
+- **Completion evidence:** The [Ubuntu runbook](../instructions/ubuntu-local-model.md) records versions, the AppArmor profile, and the synthetic verifier. Filesystem and network probes passed on Ubuntu 24.04.5 LTS with AppArmor enabled. Offline inference and draft validation passed on Debian using the pinned Ubuntu userspace. Both emulated Ubuntu inference attempts exceeded the verifier limit, so a completed inference run on Ubuntu is pending.
 
 <a id="mvp-020"></a>
 ### MVP-020 — Verify the restricted AI setup on macOS
