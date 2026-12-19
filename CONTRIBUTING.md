@@ -80,6 +80,7 @@ The [retry runbook](examples/retry-runbook/sources/markdown/retry-runbook.md#ret
 
 ## Prepare your pull request
 
+- Use the [bug report](.github/ISSUE_TEMPLATE/bug-report.yml) or [feature request](.github/ISSUE_TEMPLATE/feature-request.yml) form for issues, and the [pull request template](.github/pull_request_template.md) for changes.
 - Keep the diff scoped to one change. Describe the problem, the change, and the verification commands with their results. Link the matching issue or MVP task when one exists.
 - Include a synthetic reproduction or fixture for behavior changes. State any schema or API compatibility impact and update the affected docs.
 - Run `npm run check` from the repository root. For learner-facing changes, install Chromium with `npx playwright install chromium` and run `npm run test:e2e`. On Ubuntu, add `--with-deps` if browser system libraries are missing. Include the platform and note any checks you could not run. [Developer checks](README.md#run-the-developer-checks)

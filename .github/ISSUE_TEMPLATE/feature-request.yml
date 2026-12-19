@@ -1,0 +1,30 @@
+name: Feature request
+description: Describe a concrete need in the Ktether workflow.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use synthetic examples. Leave out credentials, private evidence, internal links, and real learner data.
+
+  - type: textarea
+    id: need
+    attributes:
+      label: Who needs this and what are they trying to do?
+      description: Describe who is affected, the step they are trying to complete, and what makes it difficult today.
+      placeholder: A reviewer wants to identify which questions cite a changed runbook before opening each question.
+    validations:
+      required: true
+
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What would a useful result look like?
+      description: Describe the smallest change that would help and how a contributor could verify it using a synthetic example.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Workarounds or alternatives
+      description: If you tried a workaround or considered another approach, describe where it fell short.

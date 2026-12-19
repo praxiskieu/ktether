@@ -748,14 +748,14 @@ Continue with **MVP-019** after provider-independent authoring instructions. The
 <a id="mvp-055"></a>
 ### MVP-055 — Add issue and pull-request templates
 
-- [ ] **Status:** To do.
+- [ ] **Status:** Templates implemented. GitHub rendering and MVP-054 prerequisite pending.
 - **Owner:** Maintainer
 - **Description:** Capture enough context for actionable bug reports and changes.
 - **DoD:** Bug form requests version, OS, expected/actual behavior and synthetic reproduction; feature form asks for a concrete need; PR template requests relevant validation; all discourage secrets/private evidence.
 - **Example:** A scoring bug report includes a synthetic answer set instead of a company quiz.
 - **Dependencies:** [MVP-054](#mvp-054)
-- **References:** [Delivery plan](MVP_DELIVERY_PLAN.md), [Security policy](../SECURITY.md)
-- **Completion evidence:** Pending.
+- **References:** [Bug form](../.github/ISSUE_TEMPLATE/bug-report.yml), [Feature form](../.github/ISSUE_TEMPLATE/feature-request.yml), [Pull request template](../.github/pull_request_template.md), [Security policy](../SECURITY.md)
+- **Completion evidence:** Both issue forms passed local validation against the SchemaStore GitHub issue forms schema. Required fields, contributor links, and the pull request validation section were checked. The bug form's example scored one of two using the synthetic retry quiz and production scoring. `npm run check` passed all 276 tests. Hosted rendering remains to be verified on GitHub's default branch.
 
 <a id="mvp-056"></a>
 ### MVP-056 — Verify a private vulnerability-reporting route

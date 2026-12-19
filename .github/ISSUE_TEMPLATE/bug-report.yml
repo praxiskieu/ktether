@@ -1,0 +1,54 @@
+name: Bug report
+description: Report a reproducible problem in Ktether.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use synthetic quiz data. Leave out credentials, private sources, local paths, and raw logs.
+        For a suspected vulnerability, follow the [security policy](https://github.com/praxiskieu/ktether/security/policy).
+
+  - type: input
+    id: version
+    attributes:
+      label: Ktether version or commit
+      description: Share the release version or the output of `git rev-parse --short HEAD`.
+    validations:
+      required: true
+
+  - type: input
+    id: environment
+    attributes:
+      label: Operating system and runtime
+      description: Include the OS version and architecture. Add Node.js, npm, or browser versions when relevant.
+      placeholder: Ubuntu 24.04 x64, Node.js 26.15.1, npm 11.21.3
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Synthetic reproduction
+      description: Give the smallest set of steps, commands, and synthetic inputs needed to reproduce the bug.
+      placeholder: |
+        1. Start the built-in demo with npm run demo.
+        2. Open the synthetic Retry procedure quiz.
+          3. Choose "30 seconds" for q-1. For q-2, select "Check the previous attempt" and "Discard the incident notes."
+          4. Submit the attempt and record the score shown.
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      description: Describe the result you expected. For example, the result should show one of two questions correct.
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      description: Describe what happened. Include a sanitized diagnostic ID or error code if available.
+    validations:
+      required: true
