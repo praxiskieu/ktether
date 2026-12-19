@@ -35,7 +35,7 @@ MVP-061–MVP-064 are small UI tasks added after the reference was approved. Exi
 | M5 — Pilot | MVP-048–MVP-052 | Three teams complete the measured pilot; blocking failures are fixed and retried. |
 | M6 — Release and adoption | MVP-053–MVP-060 | Public v0.1 has license, contribution/reporting paths, release evidence, and a feedback loop. |
 
-Continue with **MVP-010** after approval integrity validation. The first integrated demonstration is **MVP-041**, after authoring and learner dependencies pass.
+Continue with **MVP-011** after exact-set scoring. The first integrated demonstration is **MVP-041**, after authoring and learner dependencies pass.
 
 ## M1 — Content core
 
@@ -150,14 +150,14 @@ Continue with **MVP-010** after approval integrity validation. The first integra
 <a id="mvp-010"></a>
 ### MVP-010 — Implement exact-set scoring
 
-- [ ] **Status:** To do.
+- [x] **Status:** Complete.
 - **Owner:** Developer
 - **Description:** Provide a pure scoring function shared with the browser.
 - **DoD:** Single-answer correctness and multiple-answer exact sets are covered; partial or extra selections fail; selected order does not matter; input arrays are not mutated.
 - **Example:** Correct [a,c] matches selected [c,a] but not [a].
 - **Dependencies:** [MVP-007](#mvp-007)
 - **References:** [Content model](CONTENT_MODEL.md), [API and data contracts](API_AND_DATA_CONTRACTS.md), [Test plan](TEST_PLAN.md)
-- **Completion evidence:** Pending.
+- **Completion evidence:** `npm run check` passed on Linux x64, including all 95 Vitest tests. Scoring tests covered both question types, reordered exact sets, blank, partial, extra, wrong and duplicate selections, and frozen input arrays.
 
 <a id="mvp-011"></a>
 ### MVP-011 — Standardize safe validation errors

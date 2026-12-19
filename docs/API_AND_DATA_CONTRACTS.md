@@ -185,7 +185,7 @@ The server serves the browser app and the endpoints below from the same loopback
 
 For an unknown quiz ID, return HTTP `404` with `{"error":"quiz_not_found"}`. If a package is unreadable or fails validation, do not list or serve it; report the package error to the local operator. Use JSON responses for the API. Avoid caching quiz responses across content changes so a new local export is visible when the browser reloads.
 
-The MVP has no `POST` endpoint. The browser keeps the current answers in memory for the attempt and compares selected choice IDs to `correctChoiceIds`: one correct ID for `single_answer`, and an exact set match for `multiple_answer`. Show the correct answers, explanations, and source references after submission. The browser does not send attempt results to the server.
+The MVP has no `POST` endpoint. The browser keeps the current answers in memory for the attempt and uses `isCorrectAnswer(question, selectedChoiceIds)` from `@quiz/core`. A single-answer response must select the one correct ID. A multiple-answer response must select every correct ID exactly once in any order. Blank, partial, duplicate, or extra selections count as incorrect. Show the correct answers, explanations, and source references after submission. The browser does not send attempt results to the server.
 
 ## Validation before export
 
