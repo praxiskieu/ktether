@@ -19,7 +19,7 @@ interface LearnerFixture {
 const entry = fileURLToPath(new URL("../../apps/server/dist/index.js", import.meta.url));
 const host = "127.0.0.1";
 
-async function availablePort() {
+export async function availablePort() {
   const probe = createServer();
   probe.listen(0, host);
   await once(probe, "listening");

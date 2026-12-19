@@ -66,15 +66,28 @@ test("reports all changed and missing files without consulting the current manif
   expect(published).toEqual(snapshot);
 });
 
-test("lists the approved question when only its linked process cites the changed file", async () => {
-  const { package: published } = await publish((document) => {
+test("reports the exact dependent question through the CLI for a process-only evidence edit", async () => {
+  const { package: published, packagePath } = await publish((document) => {
     document.questions.find(({ id }) => id === "q-2")!.review = { status: "draft" };
   });
-  await appendFile(runbook, "\nSynthetic process edit.\n");
+  const [question] = published.questions;
+  expect(published.questions.map(({ id }) => id)).toEqual(["q-1"]);
+  expect(question!.sourceRefs.map(({ sourceFileId }) => sourceFileId)).not.toContain("retry-runbook");
+  expect(published.engineeringProcesses[0]!.sourceRefs.map(({ sourceFileId }) => sourceFileId)).toContain("retry-runbook");
+  const previous = await readFile(packagePath);
+  const marker = "SYNTHETIC-PROCESS-EVIDENCE-EDIT";
+  await appendFile(runbook, `\n${marker}\n`);
 
   expect(await checkPublishedSources(published, configPath)).toMatchObject({
     ok: false, issues: [{ code: "source_content_changed", id: "retry-runbook", affectedQuestionIds: ["q-1"] }],
   });
+  const expected = "[check-sources] source_content_changed (sourceFile retry-runbook, affected question IDs q-1)";
+  const outcome = await run("npm", ["run", "--silent", "check-sources", "--", "--input", packagePath, "--config", configPath])
+    .catch((error: unknown) => error);
+  expect(outcome).toMatchObject({ code: 1, stdout: "", stderr: expect.stringContaining(expected) });
+  expect(outcome).not.toMatchObject({ stderr: expect.stringContaining(marker) });
+  expect(outcome).not.toMatchObject({ stderr: expect.stringContaining(fixture) });
+  expect(await readFile(packagePath)).toEqual(previous);
 });
 
 test("treats a symlink replacement as unreadable and continues checking the other file", async () => {

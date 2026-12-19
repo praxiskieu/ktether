@@ -53,6 +53,22 @@ Use disposable synthetic copies and the [regression cases](TEST_PLAN.md#architec
 
 Exercise export with draft and rejected questions, stale evidence, and a mismatched approval digest. Confirm drafts and rejected questions are excluded, stale or digest-mismatched exports fail, and the last valid package is preserved. Record the observed outcome and diagnostic codes. If an unsafe package is served, stop the pilot session, withdraw it, and block release. Keep incident details in the approved private reporting route. [Security policy](../SECURITY.md#reporting-vulnerabilities)
 
+## Run the synthetic rehearsal
+
+After installing the dependencies and Chromium, run these commands from the repository root.
+
+```bash
+npm run build
+npm test -- tests/source-changes.test.ts tests/cli.test.ts tests/export-projection.test.ts tests/publish-package.test.ts
+npm run test:e2e -- pilot-rehearsal.e2e.mts
+```
+
+The browser checks use the existing published demo fixtures. They map Retry procedure to Technical, Deployment rollback to Sales, and Incident handoff to Training. Playwright runs one attempt for each team on desktop and one at 390 CSS px. Each attempt checks question controls, submit confirmation, results, evidence location, and the freshness notice.
+
+The CLI checks cover a changed runbook cited by a question and its linked process, plus a fixture in which the changed runbook is cited only through the process. They verify the reported question IDs and preserve the published package. The export tests verify exclusion of draft and rejected candidates, refusal of stale evidence and mismatched approvals, and preservation of the previous package.
+
+Keep automated results separate from the live baseline. Browser assertions show that the flow works on synthetic fixtures. Unassisted learner outcomes and review time require observation and private records during the live pilot.
+
 ## Calculate and decide
 
 - **Team completion** counts completed teams out of three. **Learner completion** counts unassisted result screens out of six baseline sessions. **Evidence lookup** counts unassisted source-and-location lookups out of the same six sessions.

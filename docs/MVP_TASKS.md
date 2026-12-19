@@ -698,14 +698,14 @@ Continue with **MVP-019** after provider-independent authoring instructions. The
 <a id="mvp-051"></a>
 ### MVP-051 — Execute pilot sessions and source-change checks
 
-- [ ] **Status:** To do.
+- [ ] **Status:** Synthetic rehearsal implemented. Live pilot sessions pending.
 - **Owner:** Pilot coordinator
 - **Description:** Observe learners and run the agreed changed-source scenarios.
 - **DoD:** At least six learner sessions are recorded; all dependent fixture questions are reported after evidence edits; approval/export safety gates are checked; no private material enters public reports.
 - **Example:** A learner completes the quiz, locates evidence, and the creator identifies questions affected by a subsequent edit.
 - **Dependencies:** [MVP-050](#mvp-050)
-- **References:** [Review decisions](MVP_REVIEW_DECISIONS.md), [Test plan](TEST_PLAN.md)
-- **Completion evidence:** Pending.
+- **References:** [Synthetic rehearsal](PILOT_PROTOCOL.md#run-the-synthetic-rehearsal), [Review decisions](MVP_REVIEW_DECISIONS.md), [Test plan](TEST_PLAN.md)
+- **Completion evidence:** All six synthetic attempts passed on desktop and at 390 CSS px using the existing published demo topics. Each attempt verified answer controls, submission, results, and evidence location. Source checks reported `q-1` and `q-2` for the changed runbook cited directly and through the linked process, and exactly `q-1` when the changed file was cited only through the linked process. The export safety checks confirmed draft and rejected question exclusion, blocked stale evidence and mismatched approvals, and preserved the previous valid package on failure. All 275 repository tests and 20 Chromium tests passed. No human learner results were recorded. The live pilot remains blocked on [MVP-050](#mvp-050).
 
 <a id="mvp-052"></a>
 ### MVP-052 — Record the pilot release decision
