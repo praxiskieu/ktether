@@ -11,6 +11,7 @@ The local application includes source collection, draft validation, review, expo
 - [API and data contracts](docs/API_AND_DATA_CONTRACTS.md)
 - [Resolved architecture and pilot decisions](docs/MVP_REVIEW_DECISIONS.md)
 - [MVP delivery and adoption plan](docs/MVP_DELIVERY_PLAN.md)
+- [Draft v0.1 changelog](CHANGELOG.md)
 - [Content generation workflow](docs/CONTENT_GENERATION_WORKFLOW.md)
 - [Agent instructions](AGENTS.md)
 - [Security policy and AI use](SECURITY.md)

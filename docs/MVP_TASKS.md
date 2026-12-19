@@ -784,14 +784,14 @@ Continue with **MVP-019** after provider-independent authoring instructions. The
 <a id="mvp-058"></a>
 ### MVP-058 — Audit the release candidate and draft its notes
 
-- [ ] **Status:** To do.
+- [ ] **Status:** Candidate audited and notes drafted. Public release remains on hold.
 - **Owner:** Release owner
 - **Description:** Assemble evidence for v0.1 without publishing.
 - **DoD:** Changelog states implemented features and known limits; fresh checkout passes documented commands; public samples and artifacts are checked for sensitive data; M1–M5 gates and reporting/license/contribution checks are linked; unresolved blockers prevent release.
 - **Example:** Release notes state that scores are self-check results and Windows is not yet supported.
 - **Dependencies:** [MVP-052](#mvp-052), [MVP-053](#mvp-053), [MVP-055](#mvp-055), [MVP-056](#mvp-056), [MVP-057](#mvp-057)
-- **References:** [Delivery plan](MVP_DELIVERY_PLAN.md), [Test plan](TEST_PLAN.md), [Security policy](../SECURITY.md)
-- **Completion evidence:** Pending.
+- **References:** [Draft changelog](../CHANGELOG.md), [Release-candidate audit](RELEASE_CANDIDATE_AUDIT.md), [Delivery plan](MVP_DELIVERY_PLAN.md), [Security policy](../SECURITY.md)
+- **Completion evidence:** Clean Debian 12 checkout `5b92358` passed the locked install, all 276 repository tests, all 20 Chromium tests, and the synthetic authoring, export, source-change, backup, and restore walkthrough. Review of public samples identified four missing temporary source-root entries across the three checked-in synthetic packages. The audit records that finding and the unresolved native, pilot, ownership, reporting, and hosted verification gates. No release was published.
 
 <a id="mvp-059"></a>
 ### MVP-059 — Publish the reviewed v0.1 release
