@@ -48,7 +48,7 @@ Check the server terminal for published-package diagnostics. The browser quiz fl
 1. Run the local source change check. Record which approved question IDs cite changed files.
 2. Ask the engineering team to review affected questions. If a question's answer, explanation, or evidence is edited, clear its prior approval. Use a new quiz `contentVersion` for changed quiz content.
 3. Run final validation and export again. The exporter must finish writing a valid temporary file before it replaces a published package.
-4. Reload the quiz in the browser. Confirm that the API returns the new `contentVersion` and expected question IDs. A quiz attempt already open should finish with the package loaded when that attempt started.
+4. Request the catalogue and quiz detail again. Confirm that the API returns the new `contentVersion` and expected question IDs without restarting the server. An open attempt uses the package loaded when that attempt started.
 
 If the new package is invalid, do not replace the previous valid package. If the original source file is missing, restore the file or correct its reference and get engineering review before exporting a new package.
 

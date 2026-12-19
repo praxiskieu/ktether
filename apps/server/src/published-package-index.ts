@@ -2,6 +2,7 @@ import { constants, type BigIntStats } from "node:fs";
 import { lstat, open, readdir, realpath } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import {
+  formatValidationErrors,
   validationFailure,
   type PublishedQuizPackage,
   type ValidationFailure,
@@ -33,7 +34,7 @@ async function readPackage(directory: string, identity: BigIntStats, filename: s
   }
 }
 
-/** Builds a startup snapshot using only the files in the configured published directory. */
+/** Builds a snapshot using only the files in the configured published directory. */
 export async function loadPublishedPackageIndex(publishedDirectory: string): Promise<PublishedPackageIndex> {
   const path = resolve(publishedDirectory);
   const packages = new Map<string, PublishedQuizPackage>();
@@ -102,4 +103,23 @@ export async function loadPublishedPackageIndex(publishedDirectory: string): Pro
   } catch {
     return directoryFailure();
   }
+}
+
+/** Loads a fresh snapshot on every call and reports new or recurring validation failures. */
+export function createPublishedPackageReader(
+  publishedDirectory: string,
+  report: (diagnostic: string) => void,
+) {
+  const path = resolve(publishedDirectory);
+  let previousDiagnostics = new Set<string>();
+
+  return async function readPublishedPackages(): Promise<PublishedPackageIndex["packages"]> {
+    const index = await loadPublishedPackageIndex(path);
+    const diagnostics = new Set(index.diagnostics.map(formatValidationErrors));
+    for (const diagnostic of diagnostics) {
+      if (!previousDiagnostics.has(diagnostic)) report(diagnostic);
+    }
+    previousDiagnostics = diagnostics;
+    return index.packages;
+  };
 }

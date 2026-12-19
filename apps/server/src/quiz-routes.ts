@@ -1,10 +1,13 @@
 import type { FastifyInstance } from "fastify";
 import type { PublishedPackageIndex } from "./published-package-index.js";
 
-export async function quizRoutes(server: FastifyInstance) {
-  const packages = server.getDecorator<PublishedPackageIndex["packages"]>("publishedPackages");
+interface QuizRouteOptions {
+  readPublishedPackages: () => Promise<PublishedPackageIndex["packages"]>;
+}
 
-  server.get("/api/v1/quizzes", (_request, reply) => {
+export async function quizRoutes(server: FastifyInstance, { readPublishedPackages }: QuizRouteOptions) {
+  server.get("/api/v1/quizzes", async (_request, reply) => {
+    const packages = await readPublishedPackages();
     const summaries = Array.from(packages.values(), ({ quiz, topic, questions }) => ({
       id: quiz.id,
       title: quiz.title,
@@ -18,7 +21,8 @@ export async function quizRoutes(server: FastifyInstance) {
     return reply.header("Cache-Control", "no-store").send(summaries);
   });
 
-  server.get<{ Params: { quizId: string } }>("/api/v1/quizzes/:quizId", (request, reply) => {
+  server.get<{ Params: { quizId: string } }>("/api/v1/quizzes/:quizId", async (request, reply) => {
+    const packages = await readPublishedPackages();
     const quiz = packages.get(request.params.quizId);
     reply.header("Cache-Control", "no-store");
 

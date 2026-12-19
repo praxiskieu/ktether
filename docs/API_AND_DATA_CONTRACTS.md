@@ -236,9 +236,9 @@ The server validates package structure, relationships, recorded reference versio
 
 ### Published-package index
 
-Startup scans the configured published directory for regular, non-hidden `.json` files at its top level. It ignores subdirectories and export temporary files, rejects symbolic links, and validates UTF-8 JSON through the shared package-only gate. The index uses the validated `quiz.id` as its key. If several valid files share an ID, every copy is excluded. The operator sees structured diagnostics for unreadable files, failed validation, and collisions. A missing published directory yields an empty index.
+The server scans the configured published directory at startup and for each catalogue or detail request. It reads regular, non-hidden `.json` files at the top level, ignores subdirectories and export temporary files, and rejects symbolic links. It validates UTF-8 JSON through the shared package-only gate and indexes packages by the validated `quiz.id`. If several valid files share an ID, every copy is excluded. The operator sees structured diagnostics for unreadable files, failed validation, and collisions. A missing published directory yields an empty index.
 
-Both endpoints read the startup snapshot. Refresh on subsequent requests is covered by MVP-033.
+Each API request uses its own snapshot of the validated packages. After an atomic export replaces a package, the next request sees the new version. After a package is removed, the next catalogue omits it and detail returns `quiz_not_found`. Both responses use `Cache-Control: no-store`. A client keeps the package it downloaded at the start of an attempt until that attempt ends.
 
 The CLI's `checkPublishedSources(input, configPath)` checks published evidence against the current configured selections. Its comparison uses the fingerprints stored in the published package, so recollecting sources does not reset the baseline. Each issue identifies the source and lists its affected questions once in quiz order. The check reads source bytes without updating the package, manifest, or approvals.
 

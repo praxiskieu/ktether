@@ -1,9 +1,8 @@
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
-import { formatValidationErrors } from "@quiz/core";
 import fastify from "fastify";
 import { findBrowserBuild, registerBrowserAssets } from "./browser-assets.js";
-import { loadPublishedPackageIndex } from "./published-package-index.js";
+import { createPublishedPackageReader } from "./published-package-index.js";
 import { quizRoutes } from "./quiz-routes.js";
 
 const host = "127.0.0.1";
@@ -56,12 +55,9 @@ async function main() {
     return reply.code(400).send({ error: "invalid_host" });
   });
   registerBrowserAssets(server, browserBuild);
-  const index = await loadPublishedPackageIndex(values.published);
-  server.decorate("publishedPackages", index.packages);
-  server.register(quizRoutes);
-  for (const failure of index.diagnostics) {
-    console.error(formatValidationErrors(failure));
-  }
+  const readPublishedPackages = createPublishedPackageReader(values.published, console.error);
+  await readPublishedPackages();
+  server.register(quizRoutes, { readPublishedPackages });
 
   let address: string;
   try {

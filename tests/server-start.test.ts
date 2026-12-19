@@ -1,6 +1,6 @@
 import { execFile, spawn } from "node:child_process";
 import { once } from "node:events";
-import { mkdir, mkdtemp, rm, symlink, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, rename, rm, symlink, unlink, writeFile } from "node:fs/promises";
 import { get, type IncomingMessage } from "node:http";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
@@ -13,7 +13,7 @@ import { computeReviewedContentDigest } from "@quiz/core/review-digest";
 import fastify from "fastify";
 import { expect, test } from "vitest";
 import { findBrowserBuild, registerBrowserAssets } from "../apps/server/src/browser-assets.js";
-import { loadPublishedPackageIndex } from "../apps/server/src/published-package-index.js";
+import { createPublishedPackageReader } from "../apps/server/src/published-package-index.js";
 import { quizRoutes } from "../apps/server/src/quiz-routes.js";
 import { draftQuiz } from "./fixtures/draft-quiz.js";
 import { publishedQuiz } from "./fixtures/published-quiz.js";
@@ -68,7 +68,8 @@ test("serves the quiz APIs and production page and releases the port on SIGINT",
   };
   // The structural fixture uses a placeholder digest. Record the expected digest for this synthetic case.
   question.review.contentDigest = computeReviewedContentDigest(approved, question.id);
-  await writeFile(join(selected, "approved.json"), JSON.stringify(approved));
+  const packageFile = join(selected, "approved.json");
+  await writeFile(packageFile, JSON.stringify(approved));
   const server = spawn(process.execPath, [entry, "--published", "./selected", "--port", port], {
     cwd: directory,
     stdio: ["ignore", "pipe", "pipe"],
@@ -137,7 +138,8 @@ test("serves the quiz APIs and production page and releases the port on SIGINT",
     expect(detail.status).toBe(200);
     expect(detail.headers.get("content-type")).toMatch(/^application\/json\b/);
     expect(detail.headers.get("cache-control")).toBe("no-store");
-    expect(await detail.json()).toEqual(approved);
+    const loadedAttempt = await detail.json();
+    expect(loadedAttempt).toEqual(approved);
 
     for (const unavailableId of ["missing", "draft-quiz", "approved.json", "../synthetic-source.json"]) {
       const response = await fetch(`${url}/api/v1/quizzes/${encodeURIComponent(unavailableId)}`);
@@ -162,6 +164,31 @@ test("serves the quiz APIs and production page and releases the port on SIGINT",
       await response.text();
     }
 
+    const updated = structuredClone(approved);
+    updated.quiz.contentVersion = "2";
+    updated.questions[0].prompt = "Which document contains the updated retry steps?";
+    updated.questions[0].review.contentDigest = computeReviewedContentDigest(updated, updated.questions[0].id);
+    const pending = join(selected, "package.tmp");
+    await writeFile(pending, JSON.stringify(updated));
+    const detailUrl = `${url}/api/v1/quizzes/${quizId}`;
+    expect(await (await fetch(detailUrl)).json()).toEqual(approved);
+
+    await rename(pending, packageFile);
+    const [newCatalogue, newDetail] = await Promise.all([fetch(`${url}/api/v1/quizzes`), fetch(detailUrl)]);
+    expect(newCatalogue.headers.get("cache-control")).toBe("no-store");
+    expect(newDetail.headers.get("cache-control")).toBe("no-store");
+    expect(await newCatalogue.json()).toMatchObject([{ id: quizId, contentVersion: "2" }]);
+    expect(await newDetail.json()).toEqual(updated);
+
+    await unlink(packageFile);
+    const [emptyCatalogue, withdrawn] = await Promise.all([fetch(`${url}/api/v1/quizzes`), fetch(detailUrl)]);
+    expect(emptyCatalogue.status).toBe(200);
+    expect(await emptyCatalogue.json()).toEqual([]);
+    expect(withdrawn.status).toBe(404);
+    expect(withdrawn.headers.get("cache-control")).toBe("no-store");
+    expect(await withdrawn.json()).toEqual({ error: "quiz_not_found" });
+    expect(loadedAttempt).toEqual(approved);
+
     await expect(run(process.execPath, [entry, "--port", port], { timeout: 5000 })).rejects.toMatchObject({
       code: 1,
       stderr: `Port ${port} is already in use on ${host}. Stop the other process or choose a different --port.\n`,
@@ -170,7 +197,7 @@ test("serves the quiz APIs and production page and releases the port on SIGINT",
     const closed = once(server, "close", { signal: AbortSignal.timeout(5000) });
     expect(server.kill("SIGINT")).toBe(true);
     await expect(closed).resolves.toEqual([0, null]);
-    expect(diagnostics).toContain("published_file_invalid (publishedFile synthetic-package.json)");
+    expect(diagnostics.match(/published_file_invalid \(publishedFile synthetic-package\.json\)/g)).toHaveLength(1);
     expect(diagnostics).toContain("invalid_json");
     expect(diagnostics).not.toContain("DUMMY-SECRET-BODY");
     expect(output + diagnostics).not.toContain("DUMMY-CREDENTIAL-MARKER");
@@ -191,9 +218,7 @@ test("returns an empty JSON list for an empty published directory", async () => 
   const directory = await mkdtemp(join(tmpdir(), "quiz-empty-catalogue-"));
   const server = fastify();
   try {
-    const index = await loadPublishedPackageIndex(directory);
-    server.decorate("publishedPackages", index.packages);
-    await server.register(quizRoutes);
+    await server.register(quizRoutes, { readPublishedPackages: createPublishedPackageReader(directory, console.error) });
 
     const response = await server.inject({ method: "GET", url: "/api/v1/quizzes" });
     expect(response.statusCode).toBe(200);

@@ -430,14 +430,14 @@ Continue with **MVP-019** after provider-independent authoring instructions. The
 <a id="mvp-033"></a>
 ### MVP-033 — Refresh packages on new requests
 
-- [ ] **Status:** To do.
+- [x] **Status:** Complete.
 - **Owner:** Developer
 - **Description:** Make new exports and withdrawals visible without mixing attempt versions.
 - **DoD:** Reloading reflects an atomic replacement; removing a package removes it from list/detail; API responses prevent stale cross-version caching; already downloaded packages remain immutable in browser state.
 - **Example:** Version 2 appears after reload while an open version 1 attempt retains version 1.
 - **Dependencies:** [MVP-030](#mvp-030), [MVP-031](#mvp-031)
 - **References:** [API and data contracts](API_AND_DATA_CONTRACTS.md), [Review decisions](MVP_REVIEW_DECISIONS.md), [Test plan](TEST_PLAN.md)
-- **Completion evidence:** Pending.
+- **Completion evidence:** `npm run check` passed all 247 tests. The production API continued to serve version 1 while an export was staged, returned version 2 from catalogue and detail after atomic replacement, and returned an empty catalogue and a detail 404 after withdrawal. Tested no-store headers and verified that a client retaining the original response kept the complete version 1 package.
 
 <a id="mvp-034"></a>
 ### MVP-034 — Show the plain quiz list
