@@ -382,14 +382,14 @@ Continue with **MVP-019** after provider-independent authoring instructions. The
 <a id="mvp-029"></a>
 ### MVP-029 — Build a validated published-package index
 
-- [ ] **Status:** To do.
+- [x] **Status:** Complete.
 - **Owner:** Developer
 - **Description:** Load eligible JSON files from the configured published directory.
 - **DoD:** Only package-valid files are indexed; unreadable/invalid/duplicate quiz IDs produce safe errors and cannot ambiguously resolve; symlink escapes and temporary files are not served; original source folders are never opened.
 - **Example:** A valid package remains usable after its original source directory is removed.
 - **Dependencies:** [MVP-009](#mvp-009), [MVP-026](#mvp-026), [MVP-028](#mvp-028)
 - **References:** [API and data contracts](API_AND_DATA_CONTRACTS.md), [Review decisions](MVP_REVIEW_DECISIONS.md), [Test plan](TEST_PLAN.md)
-- **Completion evidence:** Pending.
+- **Completion evidence:** `npm run check` passed all 245 tests. Synthetic cases exercised index loading after original sources were removed, exclusion of all copies of a duplicate quiz ID, symlink and temporary-file handling, and safe diagnostics through the startup command. A Linux permissions check verified unreadable files and directories. The server's production dependencies include the shared core validator and exclude the authoring workspace.
 
 <a id="mvp-030"></a>
 ### MVP-030 — Expose the quiz catalogue API

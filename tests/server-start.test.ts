@@ -1,6 +1,6 @@
 import { execFile, spawn } from "node:child_process";
 import { once } from "node:events";
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -35,18 +35,21 @@ test.each(["0", "65536", "4317.5", "0x10"])("rejects an invalid port (%s)", asyn
   });
 });
 
-test("serves the production page on the selected port and releases it on SIGINT", async () => {
+test("loads the selected published directory, serves the production page, and releases the port on SIGINT", async () => {
   const port = await availablePort();
   const directory = await mkdtemp(join(tmpdir(), "quiz-server-"));
   const url = `http://${host}:${port}`;
-  const server = spawn(process.execPath, [entry, "--published", ".", "--port", port], {
+  await mkdir(join(directory, "selected"));
+  await writeFile(join(directory, "selected", "synthetic-package.json"), 'malformed "DUMMY-SECRET-BODY"');
+  const server = spawn(process.execPath, [entry, "--published", "./selected", "--port", port], {
     cwd: directory,
     stdio: ["ignore", "pipe", "pipe"],
   });
   const stopped = once(server, "close");
+  let diagnostics = "";
+  server.stderr.setEncoding("utf8").on("data", (chunk: string) => { diagnostics += chunk; });
 
   try {
-    await writeFile(join(directory, "synthetic-package.json"), '{"synthetic":true}');
     const started = once(server.stdout, "data", { signal: AbortSignal.timeout(5000) });
     const message = await Promise.race([
       started.then(([chunk]) => String(chunk)),
@@ -70,6 +73,9 @@ test("serves the production page on the selected port and releases it on SIGINT"
     const closed = once(server, "close", { signal: AbortSignal.timeout(5000) });
     expect(server.kill("SIGINT")).toBe(true);
     await expect(closed).resolves.toEqual([0, null]);
+    expect(diagnostics).toContain("published_file_invalid (publishedFile synthetic-package.json)");
+    expect(diagnostics).toContain("invalid_json");
+    expect(diagnostics).not.toContain("DUMMY-SECRET-BODY");
 
     const rebound = createServer();
     rebound.listen(Number(port), host);

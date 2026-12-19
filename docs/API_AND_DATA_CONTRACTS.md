@@ -230,6 +230,12 @@ The Node.js entry point `@quiz/core/package-validation` exports `validatePublish
 
 The server validates package structure, relationships, recorded reference versions, scoring rules, and approval digests without opening source paths. Source existence, locations, and freshness are checked only during authoring/export. A valid published package can load when its original sources are unavailable. The UI labels evidence as the recorded version, with current freshness unchecked. Existing packages are retained after a source change; the operator may withdraw one by removing its published file. A subsequent reload updates the quiz index. See `MVP_REVIEW_DECISIONS.md` for details.
 
+### Published-package index
+
+Startup scans the configured published directory for regular, non-hidden `.json` files at its top level. It ignores subdirectories and export temporary files, rejects symbolic links, and validates UTF-8 JSON through the shared package-only gate. The index uses the validated `quiz.id` as its key. If several valid files share an ID, every copy is excluded. The operator sees structured diagnostics for unreadable files, failed validation, and collisions. A missing published directory yields an empty index.
+
+The current server builds this snapshot at startup. The learner endpoints and refresh on subsequent requests are covered by MVP-030, MVP-031, and MVP-033.
+
 The CLI's `checkPublishedSources(input, configPath)` checks published evidence against the current configured selections. Its comparison uses the fingerprints stored in the published package, so recollecting sources does not reset the baseline. Each issue identifies the source and lists its affected questions once in quiz order. The check reads source bytes without updating the package, manifest, or approvals.
 
 ## Validation diagnostics

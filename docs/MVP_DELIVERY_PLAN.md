@@ -57,7 +57,7 @@ Export publishes `<quiz-id>.json` under the configured `paths.published` directo
 | `1` | The operation or validation failed. |
 | `2` | The command or its arguments were invalid. |
 
-After `npm run build`, `npm start` serves the Vite production page at `http://127.0.0.1:4317`. To choose a different port, run `npm start -- --published ./published --port 4318`. A busy port causes startup to fail and the command reports how to choose another. Press Ctrl+C to close the server. The `--published` argument is reserved for the upcoming package index.
+After `npm run build`, `npm start` serves the Vite production page at `http://127.0.0.1:4317`. To choose a different port, run `npm start -- --published ./published --port 4318`. A busy port causes startup to fail and the command reports how to choose another. Press Ctrl+C to close the server. At startup the server validates and indexes packages in `./published` or the directory supplied with `--published`. See the [published-package index contract](API_AND_DATA_CONTRACTS.md#published-package-index).
 
 The remaining target commands are planned.
 

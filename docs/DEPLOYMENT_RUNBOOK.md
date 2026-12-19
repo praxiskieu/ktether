@@ -40,7 +40,7 @@ The source repository is already available locally through the team's normal Git
 7. Run `npm run build` and then `npm start -- --published ./published --port 4317`. Open `http://127.0.0.1:4317` in a browser. Press Ctrl+C to stop the server.
 8. Check `GET /api/v1/quizzes`: the quiz appears with the expected ID, title, content version, and approved question count. Open the quiz and check both question types, submit a sample attempt, and view explanations and source references.
 
-Step 7 currently serves the startup page. The published package index, read-only API, and browser quiz flow for step 8 are planned. In the MVP, the browser will score answers in memory. There is no account, remote deployment, server-side attempt store, or database in the MVP.
+Step 7 builds the package index and serves the startup page. Check the server terminal for published-package diagnostics. The read-only API and browser quiz flow for step 8 are planned. In the MVP, the browser will score answers in memory. There is no account, remote deployment, server-side attempt store, or database in the MVP.
 
 ## Loading an updated content package
 

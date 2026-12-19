@@ -3,7 +3,9 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import fastifyStatic from "@fastify/static";
+import { formatValidationErrors } from "@quiz/core";
 import fastify from "fastify";
+import { loadPublishedPackageIndex } from "./published-package-index.js";
 
 const host = "127.0.0.1";
 const defaultPort = "4317";
@@ -17,7 +19,7 @@ async function main() {
       options: {
         help: { type: "boolean", short: "h" },
         port: { type: "string", default: defaultPort },
-        published: { type: "string" },
+        published: { type: "string", default: "./published" },
       },
     }));
   } catch {
@@ -35,12 +37,11 @@ async function main() {
     console.error("Invalid --port. Enter a whole number from 1 to 65535.");
     return 2;
   }
-  if (values.published?.trim() === "") {
+  if (values.published.trim() === "") {
     console.error("Invalid --published. Enter a directory path.");
     return 2;
   }
 
-  // The published directory is reserved for the package index. Static files come from the web build.
   const entry = await stat(join(webDist, "index.html")).catch(() => undefined);
   if (!entry?.isFile()) {
     console.error("Browser build is unavailable. Run npm run build and try again.");
@@ -49,6 +50,11 @@ async function main() {
 
   const server = fastify();
   server.register(fastifyStatic, { root: webDist, wildcard: false, dotfiles: "ignore" });
+  const index = await loadPublishedPackageIndex(values.published);
+  server.decorate("publishedPackages", index.packages);
+  for (const failure of index.diagnostics) {
+    console.error(formatValidationErrors(failure));
+  }
 
   let address: string;
   try {

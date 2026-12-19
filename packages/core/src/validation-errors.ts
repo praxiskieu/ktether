@@ -3,7 +3,7 @@ export type ValidationStage =
 
 export type ValidationRecord =
   | "project" | "sourceSet" | "sourceRoot" | "sourceFile" | "topic" | "generationRun"
-  | "contentWorkflow" | "engineeringProcess" | "quiz" | "question";
+  | "contentWorkflow" | "engineeringProcess" | "quiz" | "question" | "publishedFile";
 
 export interface ContentRelationshipIssue {
   code: "duplicate_id" | "unknown_id" | "unlisted_question" | "cross_topic_process" | "source_version_mismatch";
@@ -56,6 +56,9 @@ export interface EvidenceLocationIssue {
 
 export type ValidationIssue =
   | { code: "invalid_json"; line?: number; column?: number }
+  | { code: "published_directory_unreadable" }
+  | { code: "published_file_unreadable" | "published_file_invalid"; record: "publishedFile"; id: string }
+  | { code: "published_quiz_duplicate"; record: "quiz"; id: string }
   | { code: "evidence_unresolved"; record: "question"; id: string; field: "evidenceGap" }
   | { code: "review_question_missing" | "review_candidate_invalid"; record: "question"; id: string }
   | { code: "export_no_approved_questions" | "export_previous_quiz_mismatch" | "export_content_version_required";
@@ -81,6 +84,10 @@ export interface ValidationFailure {
 
 const messages: Record<ValidationIssue["code"], string> = {
   invalid_json: "Fix the JSON syntax and try again.",
+  published_directory_unreadable: "Check that --published points to a readable directory and is not a symbolic link.",
+  published_file_unreadable: "Use a readable, regular UTF-8 JSON file in the published directory.",
+  published_file_invalid: "Replace this file with a valid approved export.",
+  published_quiz_duplicate: "Keep one valid published package for this quiz ID.",
   config_unreadable: "Check that the configuration is a readable UTF-8 file.",
   input_unreadable: "Check that --input points to a readable UTF-8 JSON file.",
   invalid_arguments: "Use the command and options shown in the usage text.",
