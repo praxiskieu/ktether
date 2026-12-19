@@ -29,14 +29,16 @@ interface ApprovalIntegrityIssue {
 
 export interface SourcePathIssue {
   code: "source_outside_root" | "source_symlink" | "source_not_regular"
-    | "source_path_changed" | "source_unreadable" | "source_open_unsupported";
+    | "source_path_changed" | "source_unreadable" | "source_open_unsupported"
+    | "source_excluded" | "source_unsupported" | "source_git_ignore_failed"
+    | "source_file_too_large" | "source_count_limit" | "source_total_limit";
   record: "sourceRoot";
   id: string;
 }
 
 export type ValidationIssue =
   | { code: "invalid_json"; line?: number; column?: number }
-  | { code: "config_unreadable" | "input_unreadable" | "invalid_arguments" }
+  | { code: "config_unreadable" | "input_unreadable" | "invalid_arguments" | "source_workspace_unreadable" }
   | SourcePathIssue
   | SchemaIssue
   | ContentRelationshipIssue
@@ -59,6 +61,13 @@ const messages: Record<ValidationIssue["code"], string> = {
   source_path_changed: "Resolve the source selections again after the filesystem change.",
   source_unreadable: "Check that the selected source exists and is readable.",
   source_open_unsupported: "Use a platform that supports no-follow, nonblocking source opens.",
+  source_excluded: "Choose a source outside the excluded paths and Git ignore rules.",
+  source_unsupported: "Choose a UTF-8 text file with an allowed extension.",
+  source_git_ignore_failed: "Check that Git is installed and can read the repository ignore rules.",
+  source_file_too_large: "Choose source files no larger than 1 MiB each.",
+  source_count_limit: "Reduce the selection to 200 files or fewer.",
+  source_total_limit: "Reduce the selection to 20 MiB or fewer.",
+  source_workspace_unreadable: "Check access to the project and its quiz output directories.",
   schema_invalid: "Check the field against the quiz schema.",
   duplicate_id: "Use a unique ID within this record or list.",
   unknown_id: "Update the reference to an ID that exists in the package.",

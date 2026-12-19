@@ -54,9 +54,9 @@ The validator accepts `draft` and `reviewed` stages. Reviewed validation checks 
 From a Codex session opened at the repository root, use the [quiz-mvp-dev skill](.agents/skills/quiz-mvp-dev/SKILL.md) directly or ask Codex to delegate a scoped task to the [quiz_mvp_dev agent](.codex/agents/quiz_mvp_dev.toml).
 
 ```text
-Use $quiz-mvp-dev to implement MVP-015 and verify its definition of done.
+Use $quiz-mvp-dev to implement MVP-016 and verify its definition of done.
 ```
 
 ```text
-Delegate MVP-015 to quiz_mvp_dev and report its changes and check results.
+Delegate MVP-016 to quiz_mvp_dev and report its changes and check results.
 ```

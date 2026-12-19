@@ -35,7 +35,7 @@ MVP-061–MVP-064 are small UI tasks added after the reference was approved. Exi
 | M5 — Pilot | MVP-048–MVP-052 | Three teams complete the measured pilot; blocking failures are fixed and retried. |
 | M6 — Release and adoption | MVP-053–MVP-060 | Public v0.1 has license, contribution/reporting paths, release evidence, and a feedback loop. |
 
-Continue with **MVP-015** after source path containment. The first integrated demonstration is **MVP-041**, after authoring and learner dependencies pass.
+Continue with **MVP-016** after source exclusions and input limits. The first integrated demonstration is **MVP-041**, after authoring and learner dependencies pass.
 
 ## M1 — Content core
 
@@ -212,14 +212,14 @@ Continue with **MVP-015** after source path containment. The first integrated de
 <a id="mvp-015"></a>
 ### MVP-015 — Apply source exclusions and input limits
 
-- [ ] **Status:** To do.
+- [x] **Status:** Complete.
 - **Owner:** Developer
 - **Description:** Filter selections using the agreed extensions, exclusions, Git ignores, and byte limits.
 - **DoD:** UTF-8 is required; excluded explicit files fail; directory scans skip excluded files; 1 MiB/file, 200 files, and 20 MiB total limits fail without truncation; counts are reported safely.
 - **Example:** An explicitly selected .env is rejected and its contents are never printed.
 - **Dependencies:** [MVP-014](#mvp-014)
 - **References:** [Review decisions](MVP_REVIEW_DECISIONS.md), [Test plan](TEST_PLAN.md)
-- **Completion evidence:** Pending.
+- **Completion evidence:** `npm run check` passed on Linux x64 with all 158 Vitest tests. Synthetic cases covered protected paths, Git ignore rules and negation, invalid UTF-8 and binary data, extra extensions, exact bytes, safe skipped counts, and the boundary and first failure for each collection limit.
 
 <a id="mvp-016"></a>
 ### MVP-016 — Write fingerprinted source manifests

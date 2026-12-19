@@ -22,12 +22,12 @@ export interface ResolvedSourceSelection {
 interface RootState {
   root: SourceRoot;
   identity: BigIntStats;
-  visited: Set<string>;
+  visited: Map<string, SourcePathCode | null>;
 }
 
 type SourcePathCode = SourcePathIssue["code"];
 
-class SourcePathError extends Error {
+export class SourcePathError extends Error {
   constructor(readonly code: SourcePathCode) {
     super(code);
   }
@@ -57,7 +57,7 @@ async function resolveRoot(configured: SourceRoot): Promise<RootState> {
     || !sameEntry(initial, identity) || !sameEntry(identity, configuredNow)) {
     throw new SourcePathError("source_path_changed");
   }
-  return { root: { id: configured.id, path: canonical }, identity, visited: new Set() };
+  return { root: { id: configured.id, path: canonical }, identity, visited: new Map() };
 }
 
 /** Checks each descendant component, since lstat alone only protects the final component. */
@@ -82,68 +82,93 @@ async function inspect(root: RootState, absolute: string): Promise<BigIntStats> 
   return stats;
 }
 
-function resolvedFile(root: RootState, absolute: string, selected: BigIntStats): ResolvedSourceFile {
-  return {
-    rootId: root.root.id,
-    path: relative(root.root.path, absolute),
-    async open() {
-      let handle: FileHandle | undefined;
-      try {
-        const before = await inspect(root, absolute);
-        if (!before.isFile() || !sameEntry(selected, before)) throw new SourcePathError("source_path_changed");
-        const { O_RDONLY, O_NOFOLLOW, O_NONBLOCK } = constants;
-        if (!O_NOFOLLOW || !O_NONBLOCK) throw new SourcePathError("source_open_unsupported");
-        handle = await open(absolute, O_RDONLY | O_NOFOLLOW | O_NONBLOCK);
-        const opened = await handle.stat({ bigint: true });
-        const after = await inspect(root, absolute);
-        if (!opened.isFile() || !sameEntry(selected, opened) || !sameEntry(opened, after)) {
-          throw new SourcePathError("source_path_changed");
-        }
-        return { ok: true, value: handle };
-      } catch (error) {
-        await handle?.close().catch(() => undefined);
-        return sourceFailure(root.root.id, error);
-      }
-    },
-  };
+async function openCheckedFile(root: RootState, absolute: string, selected: BigIntStats): Promise<FileHandle> {
+  const before = await inspect(root, absolute);
+  if (!before.isFile() || !sameEntry(selected, before)) throw new SourcePathError("source_path_changed");
+  const { O_RDONLY, O_NOFOLLOW, O_NONBLOCK } = constants;
+  if (!O_NOFOLLOW || !O_NONBLOCK) throw new SourcePathError("source_open_unsupported");
+  const handle = await open(absolute, O_RDONLY | O_NOFOLLOW | O_NONBLOCK);
+  try {
+    const opened = await handle.stat({ bigint: true });
+    const after = await inspect(root, absolute);
+    if (!opened.isFile() || !sameEntry(selected, opened) || !sameEntry(opened, after)) {
+      throw new SourcePathError("source_path_changed");
+    }
+    return handle;
+  } catch (error) {
+    await handle.close().catch(() => undefined);
+    throw error;
+  }
 }
 
+interface SourceSelectionPolicy {
+  checkPath(absolute: string, directory: boolean): Promise<void>;
+  acceptFile(rootId: string, path: string, openFile: () => Promise<FileHandle>): Promise<void>;
+}
+
+const skippable = new Set<SourcePathCode>(["source_symlink", "source_not_regular", "source_excluded", "source_unsupported"]);
+
 async function walk(
-  root: RootState, absolute: string, explicit: boolean, result: ResolvedSourceSelection,
+  root: RootState,
+  absolute: string,
+  explicit: boolean,
+  result: ResolvedSourceSelection,
+  policy?: SourceSelectionPolicy,
 ): Promise<void> {
-  // Inspect explicit selections even if they also appeared under a selected directory.
-  if (!explicit && root.visited.has(absolute)) return;
+  const previous = root.visited.get(absolute);
+  if (!explicit && previous !== undefined) return;
+  if (explicit && previous) throw new SourcePathError(previous);
+
   let stats: BigIntStats;
   try {
     stats = await inspect(root, absolute);
+    await policy?.checkPath(absolute, stats.isDirectory());
+    if (previous === null) return;
+    if (stats.isFile()) {
+      const path = relative(root.root.path, absolute);
+      const openFile = () => openCheckedFile(root, absolute, stats);
+      await policy?.acceptFile(root.root.id, path, openFile);
+      result.files.push({
+        rootId: root.root.id,
+        path,
+        async open() {
+          try {
+            return { ok: true, value: await openFile() };
+          } catch (error) {
+            return sourceFailure(root.root.id, error);
+          }
+        },
+      });
+    }
+    root.visited.set(absolute, null);
   } catch (error) {
-    if (!explicit && error instanceof SourcePathError
-      && (error.code === "source_symlink" || error.code === "source_not_regular")) {
-      root.visited.add(absolute);
+    if (!explicit && error instanceof SourcePathError && skippable.has(error.code)) {
+      root.visited.set(absolute, error.code);
       result.skippedEntries++;
       return;
     }
     throw error;
   }
-  if (root.visited.has(absolute)) return;
-  root.visited.add(absolute);
 
-  if (stats.isFile()) {
-    result.files.push(resolvedFile(root, absolute, stats));
-    return;
-  }
-
+  if (stats.isFile()) return;
   const names = await readdir(absolute);
   const after = await inspect(root, absolute);
   if (!after.isDirectory() || !sameEntry(stats, after)) throw new SourcePathError("source_path_changed");
   for (const name of names.sort()) {
-    await walk(root, join(absolute, name), false, result);
+    await walk(root, join(absolute, name), false, result, policy);
   }
 }
 
+type SelectionConfig = Pick<ProjectConfig, "projectId" | "sourceRoots" | "selectedPaths">;
+
 /** Resolves configured selections by root ID and inspects metadata without reading source bytes. */
-export async function resolveSourceSelection(
-  config: Pick<ProjectConfig, "projectId" | "sourceRoots" | "selectedPaths">,
+export function resolveSourceSelection(config: SelectionConfig): Promise<ValidationResult<ResolvedSourceSelection>> {
+  return walkSourceSelection(config);
+}
+
+export async function walkSourceSelection(
+  config: SelectionConfig,
+  policy?: SourceSelectionPolicy,
 ): Promise<ValidationResult<ResolvedSourceSelection>> {
   const roots = new Map<string, RootState>();
   const result: ResolvedSourceSelection = { roots: [], selectedPaths: [], files: [], skippedEntries: 0 };
@@ -172,7 +197,7 @@ export async function resolveSourceSelection(
     try {
       const absolute = scopedPath(root.root.path, selection.path);
       if (absolute === undefined) throw new SourcePathError("source_outside_root");
-      await walk(root, absolute, true, result);
+      await walk(root, absolute, true, result, policy);
       selectedPaths.add(absolute);
     } catch (error) {
       return sourceFailure(selection.rootId, error);

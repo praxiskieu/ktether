@@ -92,7 +92,9 @@ Remote Git and Confluence tokens, access rules for multiple people, server authe
 
 Apply the canonical-root, symlink, exclusions, UTF-8, and size rules in [MVP review decisions](MVP_REVIEW_DECISIONS.md) to collection and agent input.
 
-`resolveSourceSelection` in `@quiz/cli` checks configured roots and walks only selected directories. It rejects explicitly selected symlinks and special files and skips those entries during directory walks. Each resolved regular file has a root ID, a relative path, and an `open()` method. The method checks containment before and after opening, compares the opened file's identity to the selected entry, and returns a read-only handle that the caller closes. Collection filters and byte limits apply before production use of this primitive.
+`resolveSourceSelection` in `@quiz/cli` checks configured roots and walks only selected directories. It rejects explicitly selected symlinks and special files and skips those entries during directory walks. Each resolved regular file has a root ID, a relative path, and an `open()` method. The method checks containment before and after opening, compares the opened file's identity to the selected entry, and returns a read-only handle that the caller closes. Use `collectSourceInputs(config)` from `@quiz/cli` to apply the collection rules to these checked handles. It prunes excluded and Git-ignored entries before reading source bytes. Git ignore patterns also apply to tracked files. Explicit exclusions and unsupported files produce errors; directory walks count skipped entries without listing the contents of pruned directories.
+
+The collector preserves exact UTF-8 text bytes and rejects binary control characters. It checks the 1 MiB per-file, 200-file, and 20 MiB aggregate limits across admitted sources and returns no partial collection when a limit fails. A successful result includes total bytes and skipped-entry counts.
 
 These path and identity checks protect local collection against unexpected filesystem changes. On a filesystem subject to concurrent hostile changes, use OS-level isolation to enforce the selected-input boundary.
 
