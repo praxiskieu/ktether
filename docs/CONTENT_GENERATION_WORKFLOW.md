@@ -73,7 +73,14 @@ Replace the example path with the path to your draft. Use the same configuration
 
 ### 5. Get engineering approval
 
-An engineering reviewer opens the draft JSON and the original Git or Markdown documents. For **each** question, the reviewer checks the answer, explanation, learning goal, and cited source at the recorded version. For approval, the reviewer records their name, UTC review time, and the digest of the exact reviewed content. Rejection clears those approval fields. The local review tool prepares the candidate digest before approval and preserves the recorded digest after approval. See the [reviewed schema](CONTENT_MODEL.md#reviewed-schema-version-1) and [MVP review decisions](MVP_REVIEW_DECISIONS.md).
+An engineering reviewer checks each answer, explanation, learning goal, and cited source at the recorded version. In an interactive terminal, preview one proposed decision using the same configuration as validation.
+
+```bash
+npm run --silent review -- --input ./drafts/quiz.json --question q-1 \
+  --decision approved --reviewer "Reviewer" --config ./quiz.config.json
+```
+
+The preview shows the candidate digest and cited lines from verified bytes. A changed source blocks the preview. An approval preview also requires the evidence gap to be resolved. Use `--decision rejected` to preview rejection. The preview leaves the recorded review untouched. See the [reviewed schema](CONTENT_MODEL.md#reviewed-schema-version-1) and [MVP review decisions](MVP_REVIEW_DECISIONS.md).
 
 Rejected questions stay out of the learner package. A question that needs changes remains a draft until it is corrected and reviewed again. If an approved question's answer, explanation, or evidence changes, clear its approval and request engineering review again.
 

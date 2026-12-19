@@ -308,14 +308,14 @@ Continue with **MVP-019** after provider-independent authoring instructions. The
 <a id="mvp-023"></a>
 ### MVP-023 — Display a review candidate
 
-- [ ] **Status:** To do.
+- [x] **Status:** Complete.
 - **Owner:** Developer
 - **Description:** Show one question, its learning context, evidence, candidate digest, and intended decision.
 - **DoD:** Human sees exact current content and source versions; changed evidence blocks candidate preparation; no approval is written while displaying; output is limited to the explicit local review interaction.
 - **Example:** review for q-1 shows choices, explanation, cited lines, and the candidate digest.
 - **Dependencies:** [MVP-008](#mvp-008), [MVP-022](#mvp-022)
 - **References:** [Generation workflow](CONTENT_GENERATION_WORKFLOW.md), [Delivery plan](MVP_DELIVERY_PLAN.md), [Security and data handling](SECURITY_AND_DATA_HANDLING.md)
-- **Completion evidence:** Pending.
+- **Completion evidence:** `npm run check` passed all 203 tests. In a synthetic terminal run, the review command displayed the selected question, learning context, exact cited lines, source versions, proposed decision, and candidate digest. The draft and manifest stayed byte-identical. Changed linked evidence blocked the preview. Tests also covered unresolved questions, terminal-only output, and escaping untrusted terminal controls.
 
 <a id="mvp-024"></a>
 ### MVP-024 — Persist an explicit human review decision

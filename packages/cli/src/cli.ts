@@ -4,6 +4,7 @@ import { formatValidationErrors, validationFailure, type ValidationFailure } fro
 import { validatePackageJson } from "@quiz/core/package-validation";
 import { validateAuthoringEvidence } from "./authoring-validation.js";
 import { loadProjectConfig } from "./project-config.js";
+import { formatReviewCandidate, prepareReviewCandidate } from "./review-candidate.js";
 import { collectSourceManifest } from "./source-manifest.js";
 import { stageSourceInputs } from "./source-staging.js";
 
@@ -20,6 +21,7 @@ interface Command {
 const validationUsage = "Usage: npm run validate -- --stage <draft|reviewed> --input <file> [--config <file>]";
 const collectUsage = "Usage: npm run collect -- [--config <file>]";
 const stageUsage = "Usage: npm run stage -- [--config <file>]";
+const reviewUsage = "Usage: npm run review -- --input <file> --question <id> --decision <approved|rejected> [--reviewer <name>] [--config <file>]";
 const commands = new Map<string, Command>([
   ["collect", {
     usage: collectUsage,
@@ -38,6 +40,15 @@ const commands = new Map<string, Command>([
     summary: "Validate a draft or reviewed quiz against its recorded and current evidence.",
     options: { stage: { type: "string" }, input: { type: "string" }, config: { type: "string" } },
     run: validate,
+  }],
+  ["review", {
+    usage: reviewUsage,
+    summary: "Display one review candidate in an interactive terminal.",
+    options: {
+      input: { type: "string" }, question: { type: "string" }, decision: { type: "string" },
+      reviewer: { type: "string" }, config: { type: "string" },
+    },
+    run: review,
   }],
 ]);
 
@@ -135,6 +146,40 @@ async function validate({ stage, input, config }: OptionValues): Promise<ExitCod
   }
 
   process.stdout.write(`[${stage}] Validation passed.\n`);
+  return 0;
+}
+
+async function review({ input, question, decision, reviewer, config }: OptionValues): Promise<ExitCode> {
+  if (typeof input !== "string" || !input.trim() || typeof question !== "string" || !question.trim()
+    || (decision !== "approved" && decision !== "rejected")
+    || (reviewer !== undefined && (typeof reviewer !== "string" || !reviewer.trim()))
+    || (config !== undefined && (typeof config !== "string" || !config.trim()))) {
+    return argumentFailure(reviewUsage);
+  }
+  if (!process.stdin.isTTY || !process.stdout.isTTY) {
+    reportFailure(validationFailure("review", [{ code: "review_terminal_required" }]));
+    return 1;
+  }
+
+  let text: string;
+  try {
+    text = new TextDecoder("utf-8", { fatal: true }).decode(await readFile(input));
+  } catch {
+    reportFailure(validationFailure("review", [{ code: "input_unreadable" }]));
+    return 1;
+  }
+  const document = validatePackageJson(text, "reviewed");
+  if (!document.ok) {
+    reportFailure(document);
+    return 1;
+  }
+
+  const candidate = await prepareReviewCandidate(document.value, question, decision, config, reviewer);
+  if (!candidate.ok) {
+    reportFailure(candidate);
+    return 1;
+  }
+  process.stdout.write(`${formatReviewCandidate(candidate.value)}\n`);
   return 0;
 }
 

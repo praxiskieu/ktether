@@ -1,4 +1,4 @@
-export type ValidationStage = "cli" | "config" | "collect" | "stage" | "draft" | "reviewed" | "published";
+export type ValidationStage = "cli" | "config" | "collect" | "stage" | "draft" | "review" | "reviewed" | "published";
 
 export type ValidationRecord =
   | "project" | "sourceSet" | "sourceRoot" | "sourceFile" | "topic" | "generationRun"
@@ -49,8 +49,10 @@ export interface EvidenceLocationIssue {
 export type ValidationIssue =
   | { code: "invalid_json"; line?: number; column?: number }
   | { code: "evidence_unresolved"; record: "question"; id: string; field: "evidenceGap" }
+  | { code: "review_question_missing" | "review_candidate_invalid"; record: "question"; id: string }
   | { code: "config_unreadable" | "input_unreadable" | "invalid_arguments" | "source_workspace_unreadable" | "source_manifest_write_failed"
-    | "source_manifest_unreadable" | "source_manifest_invalid" | "stage_source_changed" | "stage_write_failed" }
+    | "source_manifest_unreadable" | "source_manifest_invalid" | "stage_source_changed" | "stage_write_failed"
+    | "review_terminal_required" }
   | SourcePathIssue
   | EvidenceLocationIssue
   | SchemaIssue
@@ -68,6 +70,9 @@ const messages: Record<ValidationIssue["code"], string> = {
   config_unreadable: "Check that the configuration is a readable UTF-8 file.",
   input_unreadable: "Check that --input points to a readable UTF-8 JSON file.",
   invalid_arguments: "Use the command and options shown in the usage text.",
+  review_question_missing: "Choose a question ID from the review document.",
+  review_candidate_invalid: "Check that the question and its review context contain valid JSON values.",
+  review_terminal_required: "Open a local terminal to display a review candidate.",
   source_outside_root: "Select a relative path within the configured source root.",
   source_symlink: "Use the original path for the source root or selection.",
   source_not_regular: "Use a directory for a source root and a regular file or directory for a selection.",

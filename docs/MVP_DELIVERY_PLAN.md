@@ -33,6 +33,7 @@ npm run collect -- --config ./quiz.config.json
 npm run stage -- --config ./quiz.config.json
 npm run validate -- --stage draft --input ./drafts/quiz.json --config ./quiz.config.json
 npm run validate -- --stage reviewed --input ./drafts/quiz.json --config ./quiz.config.json
+npm run --silent review -- --input ./drafts/quiz.json --question q-1 --reviewer "Reviewer" --decision approved --config ./quiz.config.json
 ```
 
 Collection reads the configured selection and writes `source-manifest.json` under `paths.inputs`. Omit `--config` to use `quiz.config.json` in the current directory. The command prints file, byte, and skipped-entry counts. A failed collection or write preserves the previous manifest.
@@ -40,6 +41,8 @@ Collection reads the configured selection and writes `source-manifest.json` unde
 Staging uses the same configuration and reads the existing manifest. It checks the current selection and exact file bytes before creating a run, then prints the run ID and staged file count. The manifest remains unchanged. Review source changes and collect again if staging reports a mismatch.
 
 Validation reads the requested UTF-8 JSON file and checks the package before opening sources. For cited evidence it uses the configuration and its existing source manifest. Omit `--config` to use `quiz.config.json` in the current directory. Draft validation checks all cited locations and prints unresolved question IDs as warnings. An evidence gap alone still returns exit code 0. Reviewed validation verifies approval digests and checks current bytes and locations for approved questions and their linked engineering process. A missing, changed, or invalid cited source returns exit code 1. A reviewed document with zero approvals can pass validation. Export requires approved content.
+
+The `review` command previews one question in an interactive terminal. Choose `--decision approved` or `--decision rejected`. The preview includes the intended decision, candidate digest, learning context, source versions, and exact cited lines after verifying current evidence. `--reviewer` is optional for a preview. The command leaves existing files untouched.
 
 | Exit code | Meaning |
 | --- | --- |
@@ -52,7 +55,6 @@ The remaining target commands are planned.
 ```bash
 npm run test:e2e
 npm run demo
-npm run review -- --input ./drafts/quiz.json --question q-1 --reviewer "Reviewer" --decision approved
 npm run export -- --input ./drafts/quiz.json --out ./published
 npm run check-sources -- --input ./published/quiz-1.json
 npm start -- --published ./published --port 4317
@@ -60,7 +62,7 @@ npm run backup -- --config ./quiz.config.json --destination /approved-backup/qui
 npm run restore -- --snapshot /approved-backup/quiz/snapshot-id --destination ./restored-quiz
 ```
 
-`demo` prepares the synthetic example in an isolated workspace, validates its reviewed package, and starts the local browser server. It never rewrites user content. The real-content review command displays the exact candidate question, sources, digest, and decision and requires an explicit local confirmation before writing approval. It cannot bulk-approve unseen content. Rejection and edits clear the approval metadata. Noninteractive example setup may use fixture review records labelled synthetic.
+`demo` will prepare the synthetic example in an isolated workspace, validate its reviewed package, and start the local browser server. MVP-024 will add explicit local confirmation and persistence of a single review decision. Noninteractive example setup may use fixture review records labelled synthetic.
 
 ### Project configuration
 

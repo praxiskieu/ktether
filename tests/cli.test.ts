@@ -58,7 +58,8 @@ test("the root quiz script forwards --help and lists only the implemented comman
   expect(result.stdout).toContain("  validate  ");
   expect(result.stdout).toContain("  collect  ");
   expect(result.stdout).toContain("  stage  ");
-  expect(result.stdout).not.toMatch(/^  (review|export|demo|check-sources|backup|restore)\b/m);
+  expect(result.stdout).toContain("  review  ");
+  expect(result.stdout).not.toMatch(/^  (export|demo|check-sources|backup|restore)\b/m);
 });
 
 test("shows validation-specific help without requiring an input", async () => {
@@ -100,11 +101,22 @@ test.each([
   ["validate", "--stage", "draft", "--stage", "reviewed", "--input", "draft.json"],
   ["validate", "--stage", "draft", "--input", "draft.json", "extra"],
   ["validate", "--stage", "draft", "--input", "draft.json", "--config", ""],
+  ["review", "--input", "draft.json", "--question", "q-1"],
+  ["review", "--input", "draft.json", "--question", "q-1", "--decision", "draft"],
+  ["review", "--input", "draft.json", "--question", "q-1", "--decision", "approved", "--reviewer", ""],
 ])("returns exit 2 for invalid arguments: %j", async (...args) => {
   const result = await runCli(...args);
   expect(result).toMatchObject({ code: 2, stdout: "" });
   expect(result.stderr).toContain("[cli] invalid_arguments");
   expect(result.stderr).not.toContain(marker);
+});
+
+test("review requires an interactive terminal before displaying any candidate content", async () => {
+  const result = await runCli("review", "--input", join(retryFixture, "drafts", "retry.draft.json"),
+    "--question", "q-1", "--decision", "approved", "--config", join(retryFixture, "quiz.config.json"));
+  expect(result).toMatchObject({ code: 1, stdout: "" });
+  expect(result.stderr).toContain("[review] review_terminal_required");
+  expect(result.stderr).not.toContain(retryFixture);
 });
 
 test.each(["missing.json", "bad-utf8.json"])("returns exit 1 for unreadable input %s", async (input) => {

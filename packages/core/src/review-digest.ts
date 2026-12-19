@@ -12,8 +12,8 @@ function requireRecord<T extends { id: string }>(records: readonly T[], id: stri
   return record;
 }
 
-/** Computes a candidate digest from schema-validated JSON. Leaves the review record untouched. */
-export function computeReviewedContentDigest(document: ReviewedQuizDocument, questionId: string): string {
+/** Projects the exact content covered by a review digest from schema-validated JSON. */
+export function getReviewedContent(document: ReviewedQuizDocument, questionId: string) {
   const question = requireRecord(document.questions, questionId, "question");
   const { engineeringProcessId } = document.quiz;
   const engineeringProcess = engineeringProcessId === undefined
@@ -45,7 +45,12 @@ export function computeReviewedContentDigest(document: ReviewedQuizDocument, que
   // Default string sort uses UTF-16 code units and does not depend on machine locale.
   const sources = [...sourcesById.keys()].sort().map((id) => sourcesById.get(id)!);
   const { review: _review, ...questionContent } = question;
-  const canonical = canonicalize({ question: questionContent, topic: document.topic, engineeringProcess, sources });
+  return { question: questionContent, topic: document.topic, engineeringProcess, sources };
+}
+
+/** Computes a candidate digest without changing the recorded review. */
+export function computeReviewedContentDigest(document: ReviewedQuizDocument, questionId: string): string {
+  const canonical = canonicalize(getReviewedContent(document, questionId));
   if (canonical === undefined) {
     throw new Error("Cannot compute review digest: expected a canonical JSON object.");
   }

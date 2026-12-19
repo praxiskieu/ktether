@@ -9,6 +9,7 @@ import {
   type ValidationResult,
 } from "@quiz/core";
 import { createEvidenceLocationResolver } from "./evidence-location.js";
+import type { EvidenceLineRange } from "./evidence-location.js";
 import { isContained, scopedPath } from "./path-scope.js";
 import { loadProjectConfig, type ProjectConfig } from "./project-config.js";
 import { collectSourceInputs } from "./source-inputs.js";
@@ -16,10 +17,18 @@ import { readSourceManifest } from "./source-manifest.js";
 
 type AuthoringStage = "draft" | "reviewed";
 
-interface EvidenceOwner {
+export interface EvidenceOwner {
   record: "question" | "engineeringProcess";
   id: string;
   sourceRefs: readonly SourceReference[];
+}
+
+export interface ResolvedAuthoringEvidence {
+  owner: Pick<EvidenceOwner, "record" | "id">;
+  source: SourceFile;
+  reference: SourceReference;
+  range: EvidenceLineRange;
+  bytes: Buffer;
 }
 
 function evidenceOwners(document: ReviewedQuizDocument, stage: AuthoringStage): EvidenceOwner[] {
@@ -52,9 +61,16 @@ function sourceMismatch(id: string): EvidenceLocationIssue {
 export async function validateAuthoringEvidence(
   document: ReviewedQuizDocument, stage: AuthoringStage, configPath?: string,
 ): Promise<ValidationResult<undefined>> {
-  const owners = evidenceOwners(document, stage);
+  const result = await resolveAuthoringEvidence(document, stage, evidenceOwners(document, stage), configPath);
+  return result.ok ? { ok: true, value: undefined } : result;
+}
+
+/** Resolves citations against the same verified byte snapshot used for validation. */
+export async function resolveAuthoringEvidence(
+  document: ReviewedQuizDocument, stage: AuthoringStage | "review", owners: EvidenceOwner[], configPath?: string,
+): Promise<ValidationResult<ResolvedAuthoringEvidence[]>> {
   const citedIds = new Set(owners.flatMap(({ sourceRefs }) => sourceRefs.map(({ sourceFileId }) => sourceFileId)));
-  if (citedIds.size === 0) return { ok: true, value: undefined };
+  if (citedIds.size === 0) return { ok: true, value: [] };
 
   const loaded = await loadProjectConfig(configPath);
   if (!loaded.ok) return loaded;
@@ -100,24 +116,32 @@ export async function validateAuthoringEvidence(
 
   const bytesByPath = new Map(collected.value.files.map(({ rootId, path, bytes }) =>
     [JSON.stringify([rootId, path]), bytes]));
-  const resolvers = new Map<string, ReturnType<typeof createEvidenceLocationResolver>>();
+  const resolvers = new Map<string, {
+    resolve: ReturnType<typeof createEvidenceLocationResolver>;
+    source: SourceFile;
+    bytes: Buffer;
+  }>();
   for (const source of sources) {
     const bytes = bytesByPath.get(JSON.stringify([source.rootId, source.path]));
     if (!bytes) {
       issues.push(sourceMismatch(source.id));
     } else {
-      resolvers.set(source.id, createEvidenceLocationResolver(source, bytes));
+      resolvers.set(source.id, { resolve: createEvidenceLocationResolver(source, bytes), source, bytes });
     }
   }
   if (issues.length > 0) return validationFailure(stage, issues);
 
+  const resolved: ResolvedAuthoringEvidence[] = [];
   for (const { record, id, sourceRefs } of owners) {
     for (const reference of sourceRefs) {
-      const location = resolvers.get(reference.sourceFileId)!(reference);
-      if (!location.ok) {
+      const { resolve, source, bytes } = resolvers.get(reference.sourceFileId)!;
+      const location = resolve(reference);
+      if (location.ok) {
+        resolved.push({ owner: { record, id }, source, reference, range: location.value, bytes });
+      } else {
         issues.push({ ...location.issue, record, id, field: "sourceRefs", relatedId: reference.sourceFileId });
       }
     }
   }
-  return issues.length === 0 ? { ok: true, value: undefined } : validationFailure(stage, issues);
+  return issues.length === 0 ? { ok: true, value: resolved } : validationFailure(stage, issues);
 }

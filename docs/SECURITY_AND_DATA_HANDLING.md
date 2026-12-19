@@ -69,6 +69,8 @@ Browser cross-origin rules control whether another origin can read a response, b
 
 Error messages should tell the creator which question ID or source ID needs attention without printing private content. Use the shared [validation diagnostics](API_AND_DATA_CONTRACTS.md#validation-diagnostics) for CLI and local operator output. Format the structured failure so parser snippets and raw input values stay out of logs. Avoid logging full AI requests and responses. The team must also check the chosen AI tool's own history and logging settings; this application cannot control a third-party tool's retention.
 
+The review candidate displays cited text only when invoked explicitly in an interactive terminal. The display escapes terminal controls and preserves the document and evidence files. Keep terminal output containing evidence in the local review session.
+
 ## Keeping and removing local data
 
 Keep the latest five successful backup snapshots unless organization policy requires otherwise; take one after each export and before upgrades. The MVP does not automatically delete working content. The operator keeps only the source manifests, drafts, reviewed files, published packages, and logs needed for the current local work. When a project is no longer needed, remove its local working files and published packages using the organization's normal device and backup process. Deleting the quiz project does not delete the original Git repository or Markdown files.
