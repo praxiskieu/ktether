@@ -25,3 +25,15 @@ The selected implementation uses TypeScript, Node.js 26 LTS, npm workspaces, a l
 The open-source ambition is 10,000 GitHub stars. The first delivery goal is a credential-free demo followed by a three-team pilot. Portable learner bundles follow the local MVP to support wider adoption.
 
 - [UI reference gallery and prototype](assets/ui-reference/index.html)
+
+## Develop with Codex
+
+From a Codex session opened at the repository root, use the [quiz-mvp-dev skill](.agents/skills/quiz-mvp-dev/SKILL.md) directly or ask Codex to delegate a scoped task to the [quiz_mvp_dev agent](.codex/agents/quiz_mvp_dev.toml).
+
+```text
+Use $quiz-mvp-dev to implement MVP-001 and verify its definition of done.
+```
+
+```text
+Delegate MVP-001 to quiz_mvp_dev and report its changes and check results.
+```
