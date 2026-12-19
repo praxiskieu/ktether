@@ -1,0 +1,146 @@
+{
+  "schemaVersion": "1",
+  "topic": {
+    "id": "deployment-rollback",
+    "title": "Deployment rollback",
+    "product": "Synthetic checkout service",
+    "audience": "Release engineering",
+    "learningGoal": "Recognize the rollback trigger and verify recovery."
+  },
+  "questions": [
+    {
+      "id": "rollback-trigger",
+      "type": "single_answer",
+      "prompt": "When does the synthetic runbook call for a rollback?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "The checkout error rate stays above 5% for three consecutive minutes."
+        },
+        {
+          "id": "b",
+          "text": "The checkout error rate briefly reaches 5%."
+        },
+        {
+          "id": "c",
+          "text": "The rollout completes without errors."
+        }
+      ],
+      "correctChoiceIds": [
+        "a"
+      ],
+      "explanation": "The runbook requires an error rate above 5% for three consecutive minutes after rollout.",
+      "quizId": "deployment-rollback",
+      "sourceRefs": [
+        {
+          "sourceFileId": "source-13e21504babd2f576b949078bd8af3dc",
+          "sourceVersion": "sha256:f9a1df8fb4da21cd3ca55e0e4c42202026919636911b19117faf4e75776ce16a",
+          "heading": "Rollback trigger"
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewerName": "Synthetic schema fixture",
+        "reviewedAt": "2026-01-01T00:01:00Z",
+        "contentDigest": "sha256:6d7edeba89ff108bba26231784581319ce373bab0586a8e86de7333616c44410"
+      }
+    },
+    {
+      "id": "rollback-recovery",
+      "type": "multiple_answer",
+      "prompt": "What should you verify before closing the rollout incident?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "The stable version is serving traffic."
+        },
+        {
+          "id": "b",
+          "text": "Another rollout has already started."
+        },
+        {
+          "id": "c",
+          "text": "The checkout error rate has returned to baseline."
+        }
+      ],
+      "correctChoiceIds": [
+        "a",
+        "c"
+      ],
+      "explanation": "Both the stable version serving traffic and a return to baseline errors are required by the recovery checks.",
+      "quizId": "deployment-rollback",
+      "sourceRefs": [
+        {
+          "sourceFileId": "source-13e21504babd2f576b949078bd8af3dc",
+          "sourceVersion": "sha256:f9a1df8fb4da21cd3ca55e0e4c42202026919636911b19117faf4e75776ce16a",
+          "heading": "Recovery checks"
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewerName": "Synthetic schema fixture",
+        "reviewedAt": "2026-01-01T00:01:00Z",
+        "contentDigest": "sha256:b16d3dc6f7ecdc4fe2a76300e04ea8090f0b596bf22944692ac2a12d1e543a20"
+      }
+    }
+  ],
+  "quiz": {
+    "id": "deployment-rollback",
+    "title": "Deployment rollback",
+    "topicId": "deployment-rollback",
+    "contentVersion": "1",
+    "questionIds": [
+      "rollback-trigger",
+      "rollback-recovery"
+    ]
+  },
+  "sourceSet": {
+    "id": "synthetic-deployment-rollback",
+    "roots": [
+      {
+        "id": "deployment-rollback-runbook",
+        "path": "/tmp/quiz-retry-runbook-kVxMPS/sources/deployment-rollback"
+      }
+    ],
+    "selectedPaths": [
+      "/tmp/quiz-retry-runbook-kVxMPS/sources/deployment-rollback/deployment-rollback.md"
+    ],
+    "collectionConfig": {
+      "additionalExtensions": [],
+      "maxFileBytes": 1048576,
+      "maxFiles": 200,
+      "maxTotalBytes": 20971520
+    }
+  },
+  "sourceFiles": [
+    {
+      "id": "source-13e21504babd2f576b949078bd8af3dc",
+      "sourceSetId": "synthetic-deployment-rollback",
+      "rootId": "deployment-rollback-runbook",
+      "path": "deployment-rollback.md",
+      "version": "sha256:f9a1df8fb4da21cd3ca55e0e4c42202026919636911b19117faf4e75776ce16a",
+      "kind": "markdown"
+    }
+  ],
+  "engineeringProcesses": [],
+  "contentWorkflow": {
+    "id": "synthetic-topic-workflow",
+    "version": "1",
+    "steps": [
+      "collect",
+      "draft",
+      "review",
+      "validate",
+      "publish-locally"
+    ]
+  },
+  "generationRun": {
+    "id": "synthetic-deployment-rollback-run",
+    "contentWorkflowId": "synthetic-topic-workflow",
+    "sourceSetId": "synthetic-deployment-rollback",
+    "topicId": "deployment-rollback",
+    "requestedQuestionCount": 2,
+    "instructionsVersion": "1",
+    "generatedAt": "2026-01-01T00:00:00Z"
+  }
+}

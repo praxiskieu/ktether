@@ -1,0 +1,177 @@
+{
+  "schemaVersion": "1",
+  "topic": {
+    "id": "retry-procedure",
+    "product": "Synthetic retry service",
+    "title": "Retry procedure",
+    "audience": "engineering",
+    "learningGoal": "Identify the checks and wait time before retrying."
+  },
+  "questions": [
+    {
+      "id": "q-1",
+      "prompt": "How long does the retry policy wait before retrying?",
+      "type": "single_answer",
+      "choices": [
+        {
+          "id": "a",
+          "text": "30 seconds"
+        },
+        {
+          "id": "b",
+          "text": "5 seconds"
+        }
+      ],
+      "correctChoiceIds": [
+        "a"
+      ],
+      "explanation": "The policy sets retryDelaySeconds to 30.",
+      "sourceRefs": [
+        {
+          "sourceFileId": "retry-policy",
+          "sourceVersion": "sha256:2e7b13b72c9ea0cd58a276b1f3257ce591e43daa46b438feba3edc6f4c26d563",
+          "lineStart": 3,
+          "lineEnd": 3
+        }
+      ],
+      "quizId": "retry-quiz",
+      "review": {
+        "status": "approved",
+        "reviewerName": "Synthetic schema fixture",
+        "reviewedAt": "2026-01-01T00:01:00Z",
+        "contentDigest": "sha256:dbd630e5c58cd44779a3aa3e00c06fe92d5f3c1c5ae542fd453b81b9929d4bad"
+      }
+    },
+    {
+      "id": "q-2",
+      "prompt": "Which actions does the runbook call for before retrying?",
+      "type": "multiple_answer",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Check the previous attempt"
+        },
+        {
+          "id": "b",
+          "text": "Record the failure"
+        },
+        {
+          "id": "c",
+          "text": "Discard the incident notes"
+        }
+      ],
+      "correctChoiceIds": [
+        "a",
+        "b"
+      ],
+      "explanation": "The Before retrying section requires both checks.",
+      "sourceRefs": [
+        {
+          "sourceFileId": "retry-runbook",
+          "sourceVersion": "sha256:32b6efa3b106b2175266a7da79af6c36629ea941852c6bfdd779db85b4c3539e",
+          "heading": "Before retrying"
+        }
+      ],
+      "quizId": "retry-quiz",
+      "review": {
+        "status": "approved",
+        "reviewerName": "Synthetic schema fixture",
+        "reviewedAt": "2026-01-01T00:01:00Z",
+        "contentDigest": "sha256:a05dddbe9126a514a6675d09248d242bccf2d7916eb7ff568f9b6ee46dc77021"
+      }
+    }
+  ],
+  "quiz": {
+    "id": "retry-quiz",
+    "title": "Retry procedure",
+    "topicId": "retry-procedure",
+    "contentVersion": "1",
+    "questionIds": [
+      "q-1",
+      "q-2"
+    ],
+    "engineeringProcessId": "retry-process"
+  },
+  "sourceSet": {
+    "id": "retry-runbook-sources",
+    "roots": [
+      {
+        "id": "policy-repo",
+        "path": "/tmp/quiz-retry-runbook-kVxMPS/sources/git"
+      },
+      {
+        "id": "runbook-folder",
+        "path": "/tmp/quiz-retry-runbook-kVxMPS/sources/markdown"
+      }
+    ],
+    "selectedPaths": [
+      "/tmp/quiz-retry-runbook-kVxMPS/sources/git/retry-policy.json",
+      "/tmp/quiz-retry-runbook-kVxMPS/sources/markdown/retry-runbook.md"
+    ],
+    "collectionConfig": {
+      "additionalExtensions": [],
+      "maxFileBytes": 1048576,
+      "maxFiles": 200,
+      "maxTotalBytes": 20971520
+    }
+  },
+  "sourceFiles": [
+    {
+      "id": "retry-policy",
+      "sourceSetId": "retry-runbook-sources",
+      "rootId": "policy-repo",
+      "path": "retry-policy.json",
+      "kind": "git",
+      "version": "sha256:2e7b13b72c9ea0cd58a276b1f3257ce591e43daa46b438feba3edc6f4c26d563",
+      "gitCommit": null
+    },
+    {
+      "id": "retry-runbook",
+      "sourceSetId": "retry-runbook-sources",
+      "rootId": "runbook-folder",
+      "path": "retry-runbook.md",
+      "kind": "markdown",
+      "version": "sha256:32b6efa3b106b2175266a7da79af6c36629ea941852c6bfdd779db85b4c3539e"
+    }
+  ],
+  "engineeringProcesses": [
+    {
+      "id": "retry-process",
+      "topicId": "retry-procedure",
+      "name": "Prepare a retry",
+      "sourceRefs": [
+        {
+          "sourceFileId": "retry-policy",
+          "sourceVersion": "sha256:2e7b13b72c9ea0cd58a276b1f3257ce591e43daa46b438feba3edc6f4c26d563",
+          "lineStart": 3,
+          "lineEnd": 3
+        },
+        {
+          "sourceFileId": "retry-runbook",
+          "sourceVersion": "sha256:32b6efa3b106b2175266a7da79af6c36629ea941852c6bfdd779db85b4c3539e",
+          "heading": "Before retrying"
+        }
+      ]
+    }
+  ],
+  "contentWorkflow": {
+    "id": "local-authoring",
+    "version": "1",
+    "steps": [
+      "collect",
+      "draft",
+      "review",
+      "validate",
+      "publish-locally"
+    ]
+  },
+  "generationRun": {
+    "id": "synthetic-retry-run",
+    "contentWorkflowId": "local-authoring",
+    "sourceSetId": "retry-runbook-sources",
+    "topicId": "retry-procedure",
+    "requestedQuestionCount": 4,
+    "instructionsVersion": "1",
+    "generatedAt": "2026-01-01T00:00:00Z"
+  }
+}
