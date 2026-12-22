@@ -1,0 +1,2125 @@
+{
+  "schemaVersion": "1",
+  "topic": {
+    "id": "ktether-developer-workflow",
+    "product": "Ktether",
+    "title": "Ktether developer workflow",
+    "audience": "Developer",
+    "learningGoal": "Apply Ktether's documented architecture, content contracts, local authoring workflow, testing, and operational recovery practices."
+  },
+  "questions": [
+    {
+      "id": "q-01",
+      "quizId": "ktether-developer-50",
+      "prompt": "What does the exporter keep in the approved package?",
+      "type": "single_answer",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Every draft and reviewer decision"
+        },
+        {
+          "id": "b",
+          "text": "Full copies of the selected source files"
+        },
+        {
+          "id": "c",
+          "text": "Approved questions with quiz and evidence metadata"
+        }
+      ],
+      "correctChoiceIds": [
+        "c"
+      ],
+      "explanation": "The published package carries the approved learner content and references. Working records and original source bodies remain outside it.",
+      "sourceRefs": [
+        {
+          "sourceFileId": "source-7fc5eb1db7a159b436c36a5c93fe496d",
+          "sourceVersion": "sha256:3e7fb7690b167f57d602ac59c81de1fca443c140006ab93b89d9af23f2a2a80c",
+          "lineStart": 19,
+          "lineEnd": 25
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewerName": "praxiskieu",
+        "reviewedAt": "2026-12-22T12:25:25.359Z",
+        "contentDigest": "sha256:739c913fa6a20749f810164e0cee3ff08e8afd4fac3a159a64f1cf91c168bce7"
+      }
+    },
+    {
+      "id": "q-02",
+      "quizId": "ktether-developer-50",
+      "prompt": "When does the learner UI display correct answers?",
+      "type": "single_answer",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Immediately after the learner selects a choice"
+        },
+        {
+          "id": "b",
+          "text": "Only after a reviewer signs in"
+        },
+        {
+          "id": "c",
+          "text": "After the learner submits the attempt"
+        }
+      ],
+      "correctChoiceIds": [
+        "c"
+      ],
+      "explanation": "The browser has the answer IDs in the package but reveals them in the UI after submission.",
+      "sourceRefs": [
+        {
+          "sourceFileId": "source-7fc5eb1db7a159b436c36a5c93fe496d",
+          "sourceVersion": "sha256:3e7fb7690b167f57d602ac59c81de1fca443c140006ab93b89d9af23f2a2a80c",
+          "lineStart": 19,
+          "lineEnd": 25
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewerName": "praxiskieu",
+        "reviewedAt": "2026-12-22T12:25:34.214Z",
+        "contentDigest": "sha256:d79d25a2adce8a021dd68c7c91f4f96b53f1e3f85a86120a18b8306566381e9c"
+      }
+    },
+    {
+      "id": "q-03",
+      "quizId": "ktether-developer-50",
+      "prompt": "Which record describes the steps used to create the quiz?",
+      "type": "single_answer",
+      "choices": [
+        {
+          "id": "a",
+          "text": "The engineeringProcesses record"
+        },
+        {
+          "id": "b",
+          "text": "The sourceSet record"
+        },
+        {
+          "id": "c",
+          "text": "The contentWorkflow record"
+        }
+      ],
+      "correctChoiceIds": [
+        "c"
+      ],
+      "explanation": "The workflow describes quiz production. Engineering processes describe what the quiz teaches.",
+      "sourceRefs": [
+        {
+          "sourceFileId": "source-7fc5eb1db7a159b436c36a5c93fe496d",
+          "sourceVersion": "sha256:3e7fb7690b167f57d602ac59c81de1fca443c140006ab93b89d9af23f2a2a80c",
+          "lineStart": 35,
+          "lineEnd": 43
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewerName": "praxiskieu",
+        "reviewedAt": "2026-12-22T12:25:39.675Z",
+        "contentDigest": "sha256:a5447c21190b6bf944d74cdec4865a3fd57bd32fa7a7c24543ab961ff0d2b9df"
+      }
+    },
+    {
+      "id": "q-04",
+      "quizId": "ktether-developer-50",
+      "prompt": "What does GET /api/v1/quizzes return when there are no valid packages?",
+      "type": "single_answer",
+      "choices": [
+        {
+          "id": "a",
+          "text": "HTTP 204 with no body"
+        },
+        {
+          "id": "b",
+          "text": "HTTP 404 with quiz_not_found"
+        },
+        {
+          "id": "c",
+          "text": "HTTP 200 with an empty JSON array"
+        }
+      ],
+      "correctChoiceIds": [
+        "c"
+      ],
+      "explanation": "The catalogue returns an array of quiz summaries and uses an empty array when the index is empty.",
+      "sourceRefs": [
+        {
+          "sourceFileId": "source-7fc5eb1db7a159b436c36a5c93fe496d",
+          "sourceVersion": "sha256:3e7fb7690b167f57d602ac59c81de1fca443c140006ab93b89d9af23f2a2a80c",
+          "lineStart": 179,
+          "lineEnd": 186
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewerName": "praxiskieu",
+        "reviewedAt": "2026-12-22T12:25:43.909Z",
+        "contentDigest": "sha256:8f7e48945abe1995d907fea23f08fd303246f9f8255ecff3a7d527e15fea9855"
+      }
+    },
+    {
+      "id": "q-05",
+      "quizId": "ktether-developer-50",
+      "prompt": "A client requests a quiz ID absent from the package index. What does the detail endpoint return?",
+      "type": "single_answer",
+      "choices": [
+        {
+          "id": "a",
+          "text": "HTTP 404 with quiz_not_found"
+        },
+        {
+          "id": "b",
+          "text": "HTTP 200 with an empty question list"
+        },
+        {
+          "id": "c",
+          "text": "HTTP 400 with invalid_host"
+        }
+      ],
+      "correctChoiceIds": [
+        "a"
+      ],
+      "explanation": "The detail endpoint looks up the ID in the validated index and returns the documented not-found response for a missing ID.",
+      "sourceRefs": [
+        {
+          "sourceFileId": "source-7fc5eb1db7a159b436c36a5c93fe496d",
+          "sourceVersion": "sha256:3e7fb7690b167f57d602ac59c81de1fca443c140006ab93b89d9af23f2a2a80c",
+          "lineStart": 183,
+          "lineEnd": 188
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewerName": "praxiskieu",
+        "reviewedAt": "2026-12-22T12:25:48.142Z",
+        "contentDigest": "sha256:ec239ef556e584257aa3954efd4333d0e4c6e053665dc6f38e94fc7b34b83800"
+      }
+    },
+    {
+      "id": "q-06",
+      "quizId": "ktether-developer-50",
+      "prompt": "How does the app handle learner selections during an attempt?",
+      "type": "single_answer",
+      "choices": [
+        {
+          "id": "a",
+          "text": "It sends each choice to the server as soon as selected"
+        },
+        {
+          "id": "b",
+          "text": "It keeps them in browser memory and scores there"
+        },
+        {
+          "id": "c",
+          "text": "It writes the complete attempt to the published package"
+        }
+      ],
+      "correctChoiceIds": [
+        "b"
+      ],
+      "explanation": "Scoring uses the shared rules in the browser. There is no attempt submission endpoint.",
+      "sourceRefs": [
+        {
+          "sourceFileId": "source-7fc5eb1db7a159b436c36a5c93fe496d",
+          "sourceVersion": "sha256:3e7fb7690b167f57d602ac59c81de1fca443c140006ab93b89d9af23f2a2a80c",
+          "lineStart": 192,
+          "lineEnd": 192
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewerName": "praxiskieu",
+        "reviewedAt": "2026-12-22T12:25:49.243Z",
+        "contentDigest": "sha256:4dfe7a308ee34524edc747b91408798e62916238e2884aed39cb64a40f623102"
+      }
+    },
+    {
+      "id": "q-07",
+      "quizId": "ktether-developer-50",
+      "prompt": "A multiple-answer item has correct choices A and C. Which selection receives credit?",
+      "type": "single_answer",
+      "choices": [
+        {
+          "id": "a",
+          "text": "A alone"
+        },
+        {
+          "id": "b",
+          "text": "A and C, in either order"
+        },
+        {
+          "id": "c",
+          "text": "A and C plus another choice"
+        }
+      ],
+      "correctChoiceIds": [
+        "b"
+      ],
+      "explanation": "Exact-set scoring requires every correct ID once, with no extras.",
+      "sourceRefs": [
+        {
+          "sourceFileId": "source-7fc5eb1db7a159b436c36a5c93fe496d",
+          "sourceVersion": "sha256:3e7fb7690b167f57d602ac59c81de1fca443c140006ab93b89d9af23f2a2a80c",
+          "lineStart": 192,
+          "lineEnd": 192
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewerName": "praxiskieu",
+        "reviewedAt": "2026-12-22T12:25:50.295Z",
+        "contentDigest": "sha256:1fdfaa36e817b322a805146a38bf8d47974ff7d8d5978c23a5318f8a34ea741e"
+      }
+    },
+    {
+      "id": "q-08",
+      "quizId": "ktether-developer-50",
+      "prompt": "Which change does quiz.contentVersion track?",
+      "type": "single_answer",
+      "choices": [
+        {
+          "id": "a",
+          "text": "The current fingerprint of a source file"
+        },
+        {
+          "id": "b",
+          "text": "The JSON format supported by all readers"
+        },
+        {
+          "id": "c",
+          "text": "A revised quiz while the data format stays compatible"
+        }
+      ],
+      "correctChoiceIds": [
+        "c"
+      ],
+      "explanation": "Content version identifies a quiz revision. Schema version identifies the format, and source versions identify reviewed file bytes.",
+      "sourceRefs": [
+        {
+          "sourceFileId": "source-7fc5eb1db7a159b436c36a5c93fe496d",
+          "sourceVersion": "sha256:3e7fb7690b167f57d602ac59c81de1fca443c140006ab93b89d9af23f2a2a80c",
+          "lineStart": 214,
+          "lineEnd": 224
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewerName": "praxiskieu",
+        "reviewedAt": "2026-12-22T12:25:51.241Z",
+        "contentDigest": "sha256:e429603e8954d5c5104109a9ea79f041d59ce90dd7f86d1e845f27a95e4a8234"
+      }
+    },
+    {
+      "id": "q-09",
+      "quizId": "ktether-developer-50",
+      "prompt": "A quiz's original runbook is offline. What can the server still validate?",
+      "type": "single_answer",
+      "choices": [
+        {
+          "id": "a",
+          "text": "The saved package structure and references recorded in it"
+        },
+        {
+          "id": "b",
+          "text": "The current existence of every cited line"
+        },
+        {
+          "id": "c",
+          "text": "The contents of the original runbook"
+        }
+      ],
+      "correctChoiceIds": [
+        "a"
+      ],
+      "explanation": "The server validates package data without opening original paths. Authoring checks source availability and location.",
+      "sourceRefs": [
+        {
+          "sourceFileId": "source-7fc5eb1db7a159b436c36a5c93fe496d",
+          "sourceVersion": "sha256:3e7fb7690b167f57d602ac59c81de1fca443c140006ab93b89d9af23f2a2a80c",
+          "lineStart": 230,
+          "lineEnd": 235
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewerName": "praxiskieu",
+        "reviewedAt": "2026-12-22T12:25:52.192Z",
+        "contentDigest": "sha256:2893e0571507bc06731e0d918ee39537dba8c9fd821ad5fb1a6ea57751cbdd46"
+      }
+    },
+    {
+      "id": "q-10",
+      "quizId": "ktether-developer-50",
+      "prompt": "Which file can the published-package index consider?",
+      "type": "single_answer",
+      "choices": [
+        {
+          "id": "a",
+          "text": "A JSON symlink in the published directory"
+        },
+        {
+          "id": "b",
+          "text": "A regular, visible JSON file at the top level"
+        },
+        {
+          "id": "c",
+          "text": "A JSON file inside an export staging subdirectory"
+        }
+      ],
+      "correctChoiceIds": [
+        "b"
+      ],
+      "explanation": "Indexing is limited to regular, non-hidden, top-level JSON files.",
+      "sourceRefs": [
+        {
+          "sourceFileId": "source-7fc5eb1db7a159b436c36a5c93fe496d",
+          "sourceVersion": "sha256:3e7fb7690b167f57d602ac59c81de1fca443c140006ab93b89d9af23f2a2a80c",
+          "lineStart": 237,
+          "lineEnd": 239
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewerName": "praxiskieu",
+        "reviewedAt": "2026-12-22T12:25:53.176Z",
+        "contentDigest": "sha256:380b3539bbb64de41d496d32ec842ce5b6f761af07aa779e2d3a624b3fe2405a"
+      }
+    },
+    {
+      "id": "q-11",
+      "quizId": "ktether-developer-50",
+      "prompt": "Two valid files claim the same quiz ID. What happens to that ID in the index?",
+      "type": "single_answer",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Every conflicting copy is excluded"
+        },
+        {
+          "id": "b",
+          "text": "The file with the highest contentVersion wins"
+        },
+        {
+          "id": "c",
+          "text": "The most recently modified copy wins"
+        }
+      ],
+      "correctChoiceIds": [
+        "a"
+      ],
+      "explanation": "The index reports a collision and leaves the ID out rather than choosing a copy.",
+      "sourceRefs": [
+        {
+          "sourceFileId": "source-7fc5eb1db7a159b436c36a5c93fe496d",
+          "sourceVersion": "sha256:3e7fb7690b167f57d602ac59c81de1fca443c140006ab93b89d9af23f2a2a80c",
+          "lineStart": 239,
+          "lineEnd": 239
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewerName": "praxiskieu",
+        "reviewedAt": "2026-12-22T12:25:54.166Z",
+        "contentDigest": "sha256:7033a859e0deaa25964d6a99f6a91f2b455533b0ca220b944076c10a62d6e95c"
+      }
+    },
+    {
+      "id": "q-12",
+      "quizId": "ktether-developer-50",
+      "prompt": "A new package version is exported during an open quiz. Which version is scored for that attempt?",
+      "type": "single_answer",
+      "choices": [
+        {
+          "id": "a",
+          "text": "The package loaded when the attempt began"
+        },
+        {
+          "id": "b",
+          "text": "Whichever version the catalogue displays on refresh"
+        },
+        {
+          "id": "c",
+          "text": "The newest package at the time the learner submits"
+        }
+      ],
+      "correctChoiceIds": [
+        "a"
+      ],
+      "explanation": "An open attempt keeps its loaded data. New requests can load the replacement.",
+      "sourceRefs": [
+        {
+          "sourceFileId": "source-7fc5eb1db7a159b436c36a5c93fe496d",
+          "sourceVersion": "sha256:3e7fb7690b167f57d602ac59c81de1fca443c140006ab93b89d9af23f2a2a80c",
+          "lineStart": 241,
+          "lineEnd": 241
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewerName": "praxiskieu",
+        "reviewedAt": "2026-12-22T12:25:55.129Z",
+        "contentDigest": "sha256:e4e98eda8ce4b2f2c3f68009b98b74d5b5212e612bf3bc8a6bd90dc714781df7"
+      }
+    },
+    {
+      "id": "q-13",
+      "quizId": "ktether-developer-50",
+      "prompt": "When does plain npm start prepare synthetic quizzes instead of reading ./published?",
+      "type": "single_answer",
+      "choices": [
+        {
+          "id": "a",
+          "text": "When the default published directory is absent"
+        },
+        {
+          "id": "b",
+          "text": "Whenever a single file in the directory fails validation"
+        },
+        {
+          "id": "c",
+          "text": "Whenever an explicitly selected directory has no packages"
+        }
+      ],
+      "correctChoiceIds": [
+        "a"
+      ],
+      "explanation": "A missing default directory enables the demo fallback. An explicit directory gives a catalogue for that location.",
+      "sourceRefs": [
+        {
+          "sourceFileId": "source-b9ded382fdd3cda50fb6a08eec55913d",
+          "sourceVersion": "sha256:83a97d060ca1dcf5fddb916b69c210086287880a4c4944e5e23aab4329894c69",
+          "lineStart": 62,
+          "lineEnd": 62
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewerName": "praxiskieu",
+        "reviewedAt": "2026-12-22T12:25:56.097Z",
+        "contentDigest": "sha256:4ccc976eb2c779e1b5b5eb98637aa6fbfe8a52295023abd8e2d18737ca22c3f9"
+      }
+    },
+    {
+      "id": "q-14",
+      "quizId": "ktether-developer-50",
+      "prompt": "Which inputs define the learning brief before collection? Select all that apply.",
+      "type": "multiple_answer",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Product or system and requested question count"
+        },
+        {
+          "id": "b",
+          "text": "Date of the next backup"
+        },
+        {
+          "id": "c",
+          "text": "Reviewer signature"
+        },
+        {
+          "id": "d",
+          "text": "Audience and learning goal"
+        }
+      ],
+      "correctChoiceIds": [
+        "a",
+        "d"
+      ],
+      "explanation": "The creator defines who the quiz is for, what they should learn, and the desired size before selecting and collecting evidence.",
+      "sourceRefs": [
+        {
+          "sourceFileId": "source-d8564f21bf83e96dff7a370ba2f38e24",
+          "sourceVersion": "sha256:993fe327ffb64c2e525be608a8d7d8bdad4536a4a2515b2704dfffed98042abb",
+          "lineStart": 29,
+          "lineEnd": 41
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewerName": "praxiskieu",
+        "reviewedAt": "2026-12-22T12:25:57.172Z",
+        "contentDigest": "sha256:4fe41c25fea38302cb8737037238e174039dac9dca2bfc8a1063cd045522a248"
+      }
+    },
+    {
+      "id": "q-15",
+      "quizId": "ktether-developer-50",
+      "prompt": "How should a creator select evidence from a repository?",
+      "type": "single_answer",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Select the whole machine so the model can discover relevant files"
+        },
+        {
+          "id": "b",
+          "text": "Allow the model to add a nearby repository on its own"
+        },
+        {
+          "id": "c",
+          "text": "Choose the exact files or directories needed for the learning goal"
+        }
+      ],
+      "correctChoiceIds": [
+        "c"
+      ],
+      "explanation": "Explicit selection bounds the collector and avoids unrelated or sensitive material.",
+      "sourceRefs": [
+        {
+          "sourceFileId": "source-d8564f21bf83e96dff7a370ba2f38e24",
+          "sourceVersion": "sha256:993fe327ffb64c2e525be608a8d7d8bdad4536a4a2515b2704dfffed98042abb",
+          "lineStart": 49,
+          "lineEnd": 55
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewerName": "praxiskieu",
+        "reviewedAt": "2026-12-22T12:25:58.178Z",
+        "contentDigest": "sha256:ea99a5c47b201a0df8cc44121b2de9141c7672ec998538624057c6a802235825"
+      }
+    },
+    {
+      "id": "q-16",
+      "quizId": "ktether-developer-50",
+      "prompt": "A selected file changes after collection. What should staging do?",
+      "type": "single_answer",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Stop because the current bytes differ from the manifest"
+        },
+        {
+          "id": "b",
+          "text": "Replace the manifest automatically and continue"
+        },
+        {
+          "id": "c",
+          "text": "Stage the new bytes using the old fingerprint"
+        }
+      ],
+      "correctChoiceIds": [
+        "a"
+      ],
+      "explanation": "Staging checks the selected set and exact file bytes against the existing manifest.",
+      "sourceRefs": [
+        {
+          "sourceFileId": "source-d8564f21bf83e96dff7a370ba2f38e24",
+          "sourceVersion": "sha256:993fe327ffb64c2e525be608a8d7d8bdad4536a4a2515b2704dfffed98042abb",
+          "lineStart": 57,
+          "lineEnd": 64
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewerName": "praxiskieu",
+        "reviewedAt": "2026-12-22T12:25:59.226Z",
+        "contentDigest": "sha256:59317775d19739e551cedae81703967365afca39d05c51312cfb3638b2273da6"
+      }
+    },
+    {
+      "id": "q-17",
+      "quizId": "ktether-developer-50",
+      "prompt": "Where should the drafting agent read sources and save its output?",
+      "type": "single_answer",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Read the run's staged sources and write to its separate draft directory"
+        },
+        {
+          "id": "b",
+          "text": "Read the authoring workspace and write directly under published"
+        },
+        {
+          "id": "c",
+          "text": "Read original repository paths and replace the manifest with its draft"
+        }
+      ],
+      "correctChoiceIds": [
+        "a"
+      ],
+      "explanation": "The run has a staged source directory for inputs and a separate writable drafts directory.",
+      "sourceRefs": [
+        {
+          "sourceFileId": "source-d8564f21bf83e96dff7a370ba2f38e24",
+          "sourceVersion": "sha256:993fe327ffb64c2e525be608a8d7d8bdad4536a4a2515b2704dfffed98042abb",
+          "lineStart": 59,
+          "lineEnd": 66
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewerName": "praxiskieu",
+        "reviewedAt": "2026-12-22T12:26:00.224Z",
+        "contentDigest": "sha256:7b90626ffdae76a7e4df762ace2b1d399db9f9dd42855388023e592c80b6d171"
+      }
+    },
+    {
+      "id": "q-18",
+      "quizId": "ktether-developer-50",
+      "prompt": "Which of these can be provided to the drafter as part of the staged source mapping? Select all that apply.",
+      "type": "multiple_answer",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Original absolute source paths"
+        },
+        {
+          "id": "b",
+          "text": "The private operator map"
+        },
+        {
+          "id": "c",
+          "text": "Staged filenames"
+        },
+        {
+          "id": "d",
+          "text": "Recorded source file IDs and versions"
+        }
+      ],
+      "correctChoiceIds": [
+        "c",
+        "d"
+      ],
+      "explanation": "The sanitized map identifies staged evidence and its versions without disclosing original paths.",
+      "sourceRefs": [
+        {
+          "sourceFileId": "source-d8564f21bf83e96dff7a370ba2f38e24",
+          "sourceVersion": "sha256:993fe327ffb64c2e525be608a8d7d8bdad4536a4a2515b2704dfffed98042abb",
+          "lineStart": 64,
+          "lineEnd": 70
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewerName": "praxiskieu",
+        "reviewedAt": "2026-12-22T12:26:01.397Z",
+        "contentDigest": "sha256:8ff3a378736225f87e4638d23b4eaa84aaa8c3780696afe61d08fbcb939c95c5"
+      }
+    },
+    {
+      "id": "q-19",
+      "quizId": "ktether-developer-50",
+      "prompt": "What does draft validation do with unresolved evidence gaps?",
+      "type": "single_answer",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Converts them to approved answers when choices look plausible"
+        },
+        {
+          "id": "b",
+          "text": "Reports them for review while checking the rest of the draft"
+        },
+        {
+          "id": "c",
+          "text": "Publishes the draft questions without citations"
+        }
+      ],
+      "correctChoiceIds": [
+        "b"
+      ],
+      "explanation": "The draft check reports evidence gaps along with structural and evidence checks so they can be addressed separately.",
+      "sourceRefs": [
+        {
+          "sourceFileId": "source-d8564f21bf83e96dff7a370ba2f38e24",
+          "sourceVersion": "sha256:993fe327ffb64c2e525be608a8d7d8bdad4536a4a2515b2704dfffed98042abb",
+          "lineStart": 72,
+          "lineEnd": 80
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewerName": "praxiskieu",
+        "reviewedAt": "2026-12-22T12:26:02.628Z",
+        "contentDigest": "sha256:df18b79ce57ca58a2523f00ef6a74fdb363d8c5b7dbc9eafa3bb9edbbabc947a"
+      }
+    },
+    {
+      "id": "q-20",
+      "quizId": "ktether-developer-50",
+      "prompt": "How should an unresolved draft represent an unsupported answer?",
+      "type": "single_answer",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Guess one correct choice and write a tentative explanation"
+        },
+        {
+          "id": "b",
+          "text": "Record an evidence gap, leave correct choices empty, and use a null explanation"
+        },
+        {
+          "id": "c",
+          "text": "Add a placeholder fingerprint and mark the question approved"
+        }
+      ],
+      "correctChoiceIds": [
+        "b"
+      ],
+      "explanation": "The draft contract lets the author record the missing evidence while leaving the answer unresolved.",
+      "sourceRefs": [
+        {
+          "sourceFileId": "source-e475fedc94826bc3d67b40e4bfec931c",
+          "sourceVersion": "sha256:4175fbff55c9f23a4e733efd293393a11dac103f4c54100acb010e2cfad1e71e",
+          "lineStart": 59,
+          "lineEnd": 68
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewerName": "praxiskieu",
+        "reviewedAt": "2026-12-22T12:26:03.855Z",
+        "contentDigest": "sha256:e2b4ab8a5a38aa1b5bcd408b237a86b4b92749c82fa33c55d114848c80ebe417"
+      }
+    },
+    {
+      "id": "q-21",
+      "quizId": "ktether-developer-50",
+      "prompt": "What is the human reviewer expected to verify? Select all that apply.",
+      "type": "multiple_answer",
+      "choices": [
+        {
+          "id": "a",
+          "text": "The answer and explanation match the cited source at its recorded version"
+        },
+        {
+          "id": "b",
+          "text": "The learner's identity is authenticated"
+        },
+        {
+          "id": "c",
+          "text": "The source body is stored in the learner package"
+        },
+        {
+          "id": "d",
+          "text": "The question serves the learning goal"
+        }
+      ],
+      "correctChoiceIds": [
+        "a",
+        "d"
+      ],
+      "explanation": "Engineering review checks the substance and evidence. Structural validation alone does not establish correctness.",
+      "sourceRefs": [
+        {
+          "sourceFileId": "source-d8564f21bf83e96dff7a370ba2f38e24",
+          "sourceVersion": "sha256:993fe327ffb64c2e525be608a8d7d8bdad4536a4a2515b2704dfffed98042abb",
+          "lineStart": 82,
+          "lineEnd": 94
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewerName": "praxiskieu",
+        "reviewedAt": "2026-12-22T12:26:04.900Z",
+        "contentDigest": "sha256:beb363b48059f5f4983a432d960e07fc7f9cb7949b32e8ff540abf24a745e90d"
+      }
+    },
+    {
+      "id": "q-22",
+      "quizId": "ktether-developer-50",
+      "prompt": "What records the reviewer’s decision after previewing a candidate?",
+      "type": "single_answer",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Open the preview and wait for the decision to save"
+        },
+        {
+          "id": "b",
+          "text": "Run draft validation with the reviewer’s name in the config"
+        },
+        {
+          "id": "c",
+          "text": "Run review with --apply and enter the requested confirmation token"
+        }
+      ],
+      "correctChoiceIds": [
+        "c"
+      ],
+      "explanation": "The review command requires an explicit confirmation and rechecks the file and evidence before saving.",
+      "sourceRefs": [
+        {
+          "sourceFileId": "source-d8564f21bf83e96dff7a370ba2f38e24",
+          "sourceVersion": "sha256:993fe327ffb64c2e525be608a8d7d8bdad4536a4a2515b2704dfffed98042abb",
+          "lineStart": 88,
+          "lineEnd": 95
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewerName": "praxiskieu",
+        "reviewedAt": "2026-12-22T12:26:06.039Z",
+        "contentDigest": "sha256:223e169f5430f015ead7ff63df16ac79d4866148a1c02ebd725b13fb226bd8be"
+      }
+    },
+    {
+      "id": "q-23",
+      "quizId": "ktether-developer-50",
+      "prompt": "What happens when the exporter receives a document with zero approved questions?",
+      "type": "single_answer",
+      "choices": [
+        {
+          "id": "a",
+          "text": "It writes a new package with an empty question list"
+        },
+        {
+          "id": "b",
+          "text": "It stops and leaves no empty learner quiz"
+        },
+        {
+          "id": "c",
+          "text": "It publishes all draft questions with answers hidden"
+        }
+      ],
+      "correctChoiceIds": [
+        "b"
+      ],
+      "explanation": "Export requires approved content and filters out drafts and rejections.",
+      "sourceRefs": [
+        {
+          "sourceFileId": "source-d8564f21bf83e96dff7a370ba2f38e24",
+          "sourceVersion": "sha256:993fe327ffb64c2e525be608a8d7d8bdad4536a4a2515b2704dfffed98042abb",
+          "lineStart": 97,
+          "lineEnd": 107
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewerName": "praxiskieu",
+        "reviewedAt": "2026-12-22T12:26:07.317Z",
+        "contentDigest": "sha256:7500f6ae06a8f4dc4b2effd868859b385c63b02a16eb959b37670ef30e654a27"
+      }
+    },
+    {
+      "id": "q-24",
+      "quizId": "ktether-developer-50",
+      "prompt": "When must a quiz update use a new content version? Select all that apply.",
+      "type": "multiple_answer",
+      "choices": [
+        {
+          "id": "a",
+          "text": "When referenced evidence changes"
+        },
+        {
+          "id": "b",
+          "text": "When an approved question is added or removed"
+        },
+        {
+          "id": "c",
+          "text": "When the reviewer display name changes on otherwise identical content"
+        },
+        {
+          "id": "d",
+          "text": "When Git HEAD changes but the reviewed evidence bytes stay the same"
+        }
+      ],
+      "correctChoiceIds": [
+        "a",
+        "b"
+      ],
+      "explanation": "The version tracks learner content and its supporting evidence. Some provenance-only changes can reuse it.",
+      "sourceRefs": [
+        {
+          "sourceFileId": "source-7fc5eb1db7a159b436c36a5c93fe496d",
+          "sourceVersion": "sha256:3e7fb7690b167f57d602ac59c81de1fca443c140006ab93b89d9af23f2a2a80c",
+          "lineStart": 206,
+          "lineEnd": 212
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewerName": "praxiskieu",
+        "reviewedAt": "2026-12-22T12:26:08.378Z",
+        "contentDigest": "sha256:07ab8db69a005f7f54e8d11484fb23b78c58a92e1de1d7515c8d517d075a0275"
+      }
+    },
+    {
+      "id": "q-25",
+      "quizId": "ktether-developer-50",
+      "prompt": "What schema version is appropriate for adding an optional field without changing existing meaning?",
+      "type": "single_answer",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Change the schema version for every added field"
+        },
+        {
+          "id": "b",
+          "text": "Keep schema version 1"
+        },
+        {
+          "id": "c",
+          "text": "Increment the content version instead of keeping a schema version"
+        }
+      ],
+      "correctChoiceIds": [
+        "b"
+      ],
+      "explanation": "The compatibility rules allow new optional fields under the same schema version when existing meaning is preserved.",
+      "sourceRefs": [
+        {
+          "sourceFileId": "source-7fc5eb1db7a159b436c36a5c93fe496d",
+          "sourceVersion": "sha256:3e7fb7690b167f57d602ac59c81de1fca443c140006ab93b89d9af23f2a2a80c",
+          "lineStart": 214,
+          "lineEnd": 224
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewerName": "praxiskieu",
+        "reviewedAt": "2026-12-22T12:26:09.483Z",
+        "contentDigest": "sha256:19e58e11018d47641a2a46d33a1d8b9aee8c071696b37f6071e56678d4f37e63"
+      }
+    },
+    {
+      "id": "q-26",
+      "quizId": "ktether-developer-50",
+      "prompt": "What does check-sources report if a cited file changes?",
+      "type": "single_answer",
+      "choices": [
+        {
+          "id": "a",
+          "text": "A rewritten package carrying the new fingerprint"
+        },
+        {
+          "id": "b",
+          "text": "Affected question IDs that require inspection"
+        },
+        {
+          "id": "c",
+          "text": "A definitive judgment that the correct answer became wrong"
+        }
+      ],
+      "correctChoiceIds": [
+        "b"
+      ],
+      "explanation": "The check compares recorded fingerprints with current files and leaves the package and approvals intact.",
+      "sourceRefs": [
+        {
+          "sourceFileId": "source-d8564f21bf83e96dff7a370ba2f38e24",
+          "sourceVersion": "sha256:993fe327ffb64c2e525be608a8d7d8bdad4536a4a2515b2704dfffed98042abb",
+          "lineStart": 109,
+          "lineEnd": 117
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewerName": "praxiskieu",
+        "reviewedAt": "2026-12-22T12:26:10.483Z",
+        "contentDigest": "sha256:8c02035bd2cbafb51acc63300e9def0ee0cef63fdf7477ac44a68d36517c4f41"
+      }
+    },
+    {
+      "id": "q-27",
+      "quizId": "ktether-developer-50",
+      "prompt": "Which outcome belongs to manual content review? Select all that apply.",
+      "type": "multiple_answer",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Confirming that the keyed answer is technically true"
+        },
+        {
+          "id": "b",
+          "text": "Confirming that alternatives are plausible and evidence is useful"
+        },
+        {
+          "id": "c",
+          "text": "Proving the JSON parser rejects malformed files"
+        },
+        {
+          "id": "d",
+          "text": "Proving the catalogue responds to a valid GET request"
+        }
+      ],
+      "correctChoiceIds": [
+        "a",
+        "b"
+      ],
+      "explanation": "Manual review evaluates question quality and evidence, while automated checks cover contracts and runtime behavior.",
+      "sourceRefs": [
+        {
+          "sourceFileId": "source-1612a09a78bcfef28f2ed43a0adea0c5",
+          "sourceVersion": "sha256:f0a0d3196da272ec01238129a6c3f2631ab7a010bd10b24cc2a9a9defd2ac170",
+          "lineStart": 23,
+          "lineEnd": 30
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewerName": "praxiskieu",
+        "reviewedAt": "2026-12-22T12:26:11.450Z",
+        "contentDigest": "sha256:c3dabd4b874c4658c3047680009d7189a462669f98c542c704669cccf0db67d9"
+      }
+    },
+    {
+      "id": "q-28",
+      "quizId": "ktether-developer-50",
+      "prompt": "What should a regression test expect for a correct choice ID absent from the choices list?",
+      "type": "single_answer",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Validation inserts an empty choice for the missing ID"
+        },
+        {
+          "id": "b",
+          "text": "Validation ignores the bad ID if the prompt is otherwise valid"
+        },
+        {
+          "id": "c",
+          "text": "Validation reports the affected ID and preserves any previous published package"
+        }
+      ],
+      "correctChoiceIds": [
+        "c"
+      ],
+      "explanation": "Unknown choice IDs are broken relationships, and invalid output may not replace the prior package.",
+      "sourceRefs": [
+        {
+          "sourceFileId": "source-1612a09a78bcfef28f2ed43a0adea0c5",
+          "sourceVersion": "sha256:f0a0d3196da272ec01238129a6c3f2631ab7a010bd10b24cc2a9a9defd2ac170",
+          "lineStart": 52,
+          "lineEnd": 57
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewerName": "praxiskieu",
+        "reviewedAt": "2026-12-22T12:26:12.430Z",
+        "contentDigest": "sha256:cde632755587952be1fa978340e06682d5ffd7f7d96aef1372b630b0af3b2e33"
+      }
+    },
+    {
+      "id": "q-29",
+      "quizId": "ktether-developer-50",
+      "prompt": "Which keyed answer count should a test reject for a multiple-answer item?",
+      "type": "single_answer",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Two distinct correct choices"
+        },
+        {
+          "id": "b",
+          "text": "Exactly one correct choice"
+        },
+        {
+          "id": "c",
+          "text": "Three distinct correct choices present in the choices list"
+        }
+      ],
+      "correctChoiceIds": [
+        "b"
+      ],
+      "explanation": "A multiple-answer item must identify at least two distinct correct choices.",
+      "sourceRefs": [
+        {
+          "sourceFileId": "source-1612a09a78bcfef28f2ed43a0adea0c5",
+          "sourceVersion": "sha256:f0a0d3196da272ec01238129a6c3f2631ab7a010bd10b24cc2a9a9defd2ac170",
+          "lineStart": 54,
+          "lineEnd": 58
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewerName": "praxiskieu",
+        "reviewedAt": "2026-12-22T12:26:13.409Z",
+        "contentDigest": "sha256:f7f6179035ccc14b89442dff220f8499b92888fede591405492f08090ca8717c"
+      }
+    },
+    {
+      "id": "q-30",
+      "quizId": "ktether-developer-50",
+      "prompt": "What should validation report when a citation has a different version from its source record?",
+      "type": "single_answer",
+      "choices": [
+        {
+          "id": "a",
+          "text": "A validation failure identifying the affected question and source"
+        },
+        {
+          "id": "b",
+          "text": "A successful export after rewriting the source version"
+        },
+        {
+          "id": "c",
+          "text": "A warning only when both source versions are missing"
+        }
+      ],
+      "correctChoiceIds": [
+        "a"
+      ],
+      "explanation": "A cited version must match the source record so it identifies the bytes being used as evidence.",
+      "sourceRefs": [
+        {
+          "sourceFileId": "source-1612a09a78bcfef28f2ed43a0adea0c5",
+          "sourceVersion": "sha256:f0a0d3196da272ec01238129a6c3f2631ab7a010bd10b24cc2a9a9defd2ac170",
+          "lineStart": 55,
+          "lineEnd": 59
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewerName": "praxiskieu",
+        "reviewedAt": "2026-12-22T12:26:14.398Z",
+        "contentDigest": "sha256:9ef8fb6959eef84d2d4ead52d5280b26629fcc4aa0094514767210662943dba8"
+      }
+    },
+    {
+      "id": "q-31",
+      "quizId": "ktether-developer-50",
+      "prompt": "Which outcome should a test expect when an approved answer is manually edited?",
+      "type": "single_answer",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Export computes a new approval from the changed answer"
+        },
+        {
+          "id": "b",
+          "text": "The prior approval remains valid because the question ID is unchanged"
+        },
+        {
+          "id": "c",
+          "text": "The review digest fails and export waits for explicit review again"
+        }
+      ],
+      "correctChoiceIds": [
+        "c"
+      ],
+      "explanation": "The recorded approval covers the reviewed content, so edits require a fresh decision.",
+      "sourceRefs": [
+        {
+          "sourceFileId": "source-1612a09a78bcfef28f2ed43a0adea0c5",
+          "sourceVersion": "sha256:f0a0d3196da272ec01238129a6c3f2631ab7a010bd10b24cc2a9a9defd2ac170",
+          "lineStart": 59,
+          "lineEnd": 61
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewerName": "praxiskieu",
+        "reviewedAt": "2026-12-22T12:26:15.344Z",
+        "contentDigest": "sha256:35f600a2c3056b432f0d14a592188e0d9290e239aeb9d71c217fd130de963ef5"
+      }
+    },
+    {
+      "id": "q-32",
+      "quizId": "ktether-developer-50",
+      "prompt": "A test document has one approved, one rejected, and one draft question. Which should appear in the learner package?",
+      "type": "single_answer",
+      "choices": [
+        {
+          "id": "a",
+          "text": "The approved and draft questions"
+        },
+        {
+          "id": "b",
+          "text": "All three with visible status labels"
+        },
+        {
+          "id": "c",
+          "text": "The approved question alone"
+        }
+      ],
+      "correctChoiceIds": [
+        "c"
+      ],
+      "explanation": "The export selects only approved questions.",
+      "sourceRefs": [
+        {
+          "sourceFileId": "source-1612a09a78bcfef28f2ed43a0adea0c5",
+          "sourceVersion": "sha256:f0a0d3196da272ec01238129a6c3f2631ab7a010bd10b24cc2a9a9defd2ac170",
+          "lineStart": 67,
+          "lineEnd": 73
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewerName": "praxiskieu",
+        "reviewedAt": "2026-12-22T12:26:16.330Z",
+        "contentDigest": "sha256:eec9335a597570fe7ba92a8762f4116a09e0762f3649e5657ac3302c06db247b"
+      }
+    },
+    {
+      "id": "q-33",
+      "quizId": "ktether-developer-50",
+      "prompt": "What should a test observe when every question is unapproved?",
+      "type": "single_answer",
+      "choices": [
+        {
+          "id": "a",
+          "text": "The catalogue shows a quiz with zero questions"
+        },
+        {
+          "id": "b",
+          "text": "No empty quiz is offered to the learner"
+        },
+        {
+          "id": "c",
+          "text": "The exporter promotes the first draft automatically"
+        }
+      ],
+      "correctChoiceIds": [
+        "b"
+      ],
+      "explanation": "The product does not offer a quiz when no questions have passed approval.",
+      "sourceRefs": [
+        {
+          "sourceFileId": "source-1612a09a78bcfef28f2ed43a0adea0c5",
+          "sourceVersion": "sha256:f0a0d3196da272ec01238129a6c3f2631ab7a010bd10b24cc2a9a9defd2ac170",
+          "lineStart": 69,
+          "lineEnd": 73
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewerName": "praxiskieu",
+        "reviewedAt": "2026-12-22T12:26:17.336Z",
+        "contentDigest": "sha256:fddd6a613e6ed0106d5994b8e5fb3f6accdc14abd3cbe466178dcc4db18edd57"
+      }
+    },
+    {
+      "id": "q-34",
+      "quizId": "ktether-developer-50",
+      "prompt": "Which scenarios belong to the Playwright learner suite? Select all that apply.",
+      "type": "multiple_answer",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Reloading data through real endpoints after an injected failure"
+        },
+        {
+          "id": "b",
+          "text": "Using the production server with isolated synthetic packages"
+        },
+        {
+          "id": "c",
+          "text": "Confirming pilot reviewer identity"
+        },
+        {
+          "id": "d",
+          "text": "Checking a remote model's private input handling"
+        }
+      ],
+      "correctChoiceIds": [
+        "a",
+        "b"
+      ],
+      "explanation": "The browser suite exercises the production learner flow and retries against actual endpoints using synthetic fixtures.",
+      "sourceRefs": [
+        {
+          "sourceFileId": "source-1612a09a78bcfef28f2ed43a0adea0c5",
+          "sourceVersion": "sha256:f0a0d3196da272ec01238129a6c3f2631ab7a010bd10b24cc2a9a9defd2ac170",
+          "lineStart": 79,
+          "lineEnd": 83
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewerName": "praxiskieu",
+        "reviewedAt": "2026-12-22T12:26:18.362Z",
+        "contentDigest": "sha256:c2482d257078dad4442c43b7a8352058d6b38d946f8167d36aaca792df75bb8a"
+      }
+    },
+    {
+      "id": "q-35",
+      "quizId": "ktether-developer-50",
+      "prompt": "How should the scoring test treat one missing correct selection or one extra selection?",
+      "type": "single_answer",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Mark both responses incorrect"
+        },
+        {
+          "id": "b",
+          "text": "Give partial credit when one correct item was selected"
+        },
+        {
+          "id": "c",
+          "text": "Accept the extra choice if all keyed choices are present"
+        }
+      ],
+      "correctChoiceIds": [
+        "a"
+      ],
+      "explanation": "Exact-set scoring requires all and only the keyed choices.",
+      "sourceRefs": [
+        {
+          "sourceFileId": "source-1612a09a78bcfef28f2ed43a0adea0c5",
+          "sourceVersion": "sha256:f0a0d3196da272ec01238129a6c3f2631ab7a010bd10b24cc2a9a9defd2ac170",
+          "lineStart": 87,
+          "lineEnd": 93
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewerName": "praxiskieu",
+        "reviewedAt": "2026-12-22T12:26:19.423Z",
+        "contentDigest": "sha256:a37de1271875b302add52f3c8e678a9d2c305b771eaaf5df7729f15052dd23f6"
+      }
+    },
+    {
+      "id": "q-36",
+      "quizId": "ktether-developer-50",
+      "prompt": "During the keyboard test, what should Escape do in the submission dialog?",
+      "type": "single_answer",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Close the dialog and clear every answer choice"
+        },
+        {
+          "id": "b",
+          "text": "Close the dialog, return focus to Submit quiz, and retain selections"
+        },
+        {
+          "id": "c",
+          "text": "Submit the quiz and move focus to the results"
+        }
+      ],
+      "correctChoiceIds": [
+        "b"
+      ],
+      "explanation": "Cancelling the confirmation preserves the attempt and restores focus to the action that opened it.",
+      "sourceRefs": [
+        {
+          "sourceFileId": "source-1612a09a78bcfef28f2ed43a0adea0c5",
+          "sourceVersion": "sha256:f0a0d3196da272ec01238129a6c3f2631ab7a010bd10b24cc2a9a9defd2ac170",
+          "lineStart": 101,
+          "lineEnd": 104
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewerName": "praxiskieu",
+        "reviewedAt": "2026-12-22T12:26:20.409Z",
+        "contentDigest": "sha256:9426355410e306ec42632212bfff9fa90159e8303c41feccd8d8c2564ffb9efa"
+      }
+    },
+    {
+      "id": "q-37",
+      "quizId": "ktether-developer-50",
+      "prompt": "Which results checks exercise accessibility and safe text rendering? Select all that apply.",
+      "type": "multiple_answer",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Markup appears literally and creates no executable elements"
+        },
+        {
+          "id": "b",
+          "text": "Markup is interpreted as HTML for display"
+        },
+        {
+          "id": "c",
+          "text": "The page hides correctness labels from keyboard users"
+        },
+        {
+          "id": "d",
+          "text": "The heading exposes the score in the accessibility tree"
+        }
+      ],
+      "correctChoiceIds": [
+        "a",
+        "d"
+      ],
+      "explanation": "The check verifies meaningful accessible output while treating quiz text as data.",
+      "sourceRefs": [
+        {
+          "sourceFileId": "source-1612a09a78bcfef28f2ed43a0adea0c5",
+          "sourceVersion": "sha256:f0a0d3196da272ec01238129a6c3f2631ab7a010bd10b24cc2a9a9defd2ac170",
+          "lineStart": 102,
+          "lineEnd": 106
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewerName": "praxiskieu",
+        "reviewedAt": "2026-12-22T12:26:21.387Z",
+        "contentDigest": "sha256:fae14bb8b00be5d6a8b97d9ebceb9baeea08269200d5425ad38660dfc1b6cf04"
+      }
+    },
+    {
+      "id": "q-38",
+      "quizId": "ktether-developer-50",
+      "prompt": "What should the operator verify after attempting to export malformed reviewed JSON?",
+      "type": "single_answer",
+      "choices": [
+        {
+          "id": "a",
+          "text": "The previous valid package remains readable and no partial file is served"
+        },
+        {
+          "id": "b",
+          "text": "The previous valid package disappears from the catalogue"
+        },
+        {
+          "id": "c",
+          "text": "The malformed file is served with an error inside each question"
+        }
+      ],
+      "correctChoiceIds": [
+        "a"
+      ],
+      "explanation": "A failed export preserves the earlier package, and a partial package should never become visible.",
+      "sourceRefs": [
+        {
+          "sourceFileId": "source-1612a09a78bcfef28f2ed43a0adea0c5",
+          "sourceVersion": "sha256:f0a0d3196da272ec01238129a6c3f2631ab7a010bd10b24cc2a9a9defd2ac170",
+          "lineStart": 110,
+          "lineEnd": 116
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewerName": "praxiskieu",
+        "reviewedAt": "2026-12-22T12:26:22.416Z",
+        "contentDigest": "sha256:3d218963e21138ac4b3137a6de8da324e6f43f6e971c8b17025c986f6b0699ee"
+      }
+    },
+    {
+      "id": "q-39",
+      "quizId": "ktether-developer-50",
+      "prompt": "What should happen before re-exporting an answer affected by a changed runbook? Select all that apply.",
+      "type": "multiple_answer",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Identify affected questions and have engineering review the changed evidence"
+        },
+        {
+          "id": "b",
+          "text": "Keep the existing approval regardless of evidence changes"
+        },
+        {
+          "id": "c",
+          "text": "Replace the published file before validation"
+        },
+        {
+          "id": "d",
+          "text": "Clear prior approval when an answer, explanation, or evidence is edited"
+        }
+      ],
+      "correctChoiceIds": [
+        "a",
+        "d"
+      ],
+      "explanation": "The runbook calls for checking source impact and obtaining review of changed content before final validation and export.",
+      "sourceRefs": [
+        {
+          "sourceFileId": "source-8da6f2dae9ed05f3b4ffeafc6cd2f16f",
+          "sourceVersion": "sha256:4729ce4f58d6ed6b68447635edabc3641d20bad60a83f7c20f6e03e95cea951e",
+          "lineStart": 137,
+          "lineEnd": 144
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewerName": "praxiskieu",
+        "reviewedAt": "2026-12-22T12:26:23.485Z",
+        "contentDigest": "sha256:18128e7fb4abd7173944d345b4cea9626fa96602375326fe6e169e8f691fbe6d"
+      }
+    },
+    {
+      "id": "q-40",
+      "quizId": "ktether-developer-50",
+      "prompt": "When should an operator back up before upgrading Ktether?",
+      "type": "single_answer",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Only if the new version fails to start"
+        },
+        {
+          "id": "b",
+          "text": "Before changing the application or dependencies, using the installed version"
+        },
+        {
+          "id": "c",
+          "text": "After upgrading and deleting the pre-upgrade workspace"
+        }
+      ],
+      "correctChoiceIds": [
+        "b"
+      ],
+      "explanation": "A finalized pre-upgrade snapshot preserves the previous working state for recovery.",
+      "sourceRefs": [
+        {
+          "sourceFileId": "source-8da6f2dae9ed05f3b4ffeafc6cd2f16f",
+          "sourceVersion": "sha256:4729ce4f58d6ed6b68447635edabc3641d20bad60a83f7c20f6e03e95cea951e",
+          "lineStart": 146,
+          "lineEnd": 152
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewerName": "praxiskieu",
+        "reviewedAt": "2026-12-22T12:26:24.498Z",
+        "contentDigest": "sha256:ba7ee7ae36477528746f11a925a38668020b7c7ac70b479b13721420c19faee8"
+      }
+    },
+    {
+      "id": "q-41",
+      "quizId": "ktether-developer-50",
+      "prompt": "What is an appropriate backup destination?",
+      "type": "single_answer",
+      "choices": [
+        {
+          "id": "a",
+          "text": "An approved separate device or managed volume outside the project and source roots"
+        },
+        {
+          "id": "b",
+          "text": "Any writable subfolder of the original source repository"
+        },
+        {
+          "id": "c",
+          "text": "A folder inside the quiz's drafts directory"
+        }
+      ],
+      "correctChoiceIds": [
+        "a"
+      ],
+      "explanation": "Keeping backups outside the working project and source roots reduces the chance that a local failure removes both.",
+      "sourceRefs": [
+        {
+          "sourceFileId": "source-8da6f2dae9ed05f3b4ffeafc6cd2f16f",
+          "sourceVersion": "sha256:4729ce4f58d6ed6b68447635edabc3641d20bad60a83f7c20f6e03e95cea951e",
+          "lineStart": 150,
+          "lineEnd": 161
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewerName": "praxiskieu",
+        "reviewedAt": "2026-12-22T12:26:25.606Z",
+        "contentDigest": "sha256:649e416696f32768ca5e3eb87ad504bc728873142bb2820b6e892c2e81743192"
+      }
+    },
+    {
+      "id": "q-42",
+      "quizId": "ktether-developer-50",
+      "prompt": "Which content belongs in a Ktether backup? Select all that apply.",
+      "type": "multiple_answer",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Full Git repository histories"
+        },
+        {
+          "id": "b",
+          "text": "Validated published packages"
+        },
+        {
+          "id": "c",
+          "text": "Model credentials and raw inference logs"
+        },
+        {
+          "id": "d",
+          "text": "Source selection configuration and manifest"
+        }
+      ],
+      "correctChoiceIds": [
+        "b",
+        "d"
+      ],
+      "explanation": "The snapshot preserves the quiz workspace and evidence metadata while excluding credentials and full repositories.",
+      "sourceRefs": [
+        {
+          "sourceFileId": "source-8da6f2dae9ed05f3b4ffeafc6cd2f16f",
+          "sourceVersion": "sha256:4729ce4f58d6ed6b68447635edabc3641d20bad60a83f7c20f6e03e95cea951e",
+          "lineStart": 161,
+          "lineEnd": 169
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewerName": "praxiskieu",
+        "reviewedAt": "2026-12-22T12:26:26.591Z",
+        "contentDigest": "sha256:b49061d19f1b9792fb268538828b963335659399bf8bac7cd466c181c1b55e87"
+      }
+    },
+    {
+      "id": "q-43",
+      "quizId": "ktether-developer-50",
+      "prompt": "How many snapshots does default retention keep for a project?",
+      "type": "single_answer",
+      "choices": [
+        {
+          "id": "a",
+          "text": "One snapshot per package in the catalogue"
+        },
+        {
+          "id": "b",
+          "text": "The five newest directory entries regardless of validity"
+        },
+        {
+          "id": "c",
+          "text": "The five newest verified snapshots"
+        }
+      ],
+      "correctChoiceIds": [
+        "c"
+      ],
+      "explanation": "Retention applies to verified snapshots for the project and leaves invalid or unrelated entries alone.",
+      "sourceRefs": [
+        {
+          "sourceFileId": "source-8da6f2dae9ed05f3b4ffeafc6cd2f16f",
+          "sourceVersion": "sha256:4729ce4f58d6ed6b68447635edabc3641d20bad60a83f7c20f6e03e95cea951e",
+          "lineStart": 171,
+          "lineEnd": 179
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewerName": "praxiskieu",
+        "reviewedAt": "2026-12-22T12:26:27.590Z",
+        "contentDigest": "sha256:1055262b8e6361a33df76b1932a912128f274087a2089f62d418a92f7e0d398d"
+      }
+    },
+    {
+      "id": "q-44",
+      "quizId": "ktether-developer-50",
+      "prompt": "The backup command prints a snapshot ID and a retention warning. What does that mean?",
+      "type": "single_answer",
+      "choices": [
+        {
+          "id": "a",
+          "text": "The command restored the previous backup"
+        },
+        {
+          "id": "b",
+          "text": "The backup finalized and old-snapshot cleanup needs attention"
+        },
+        {
+          "id": "c",
+          "text": "The backup failed before writing any snapshot"
+        }
+      ],
+      "correctChoiceIds": [
+        "b"
+      ],
+      "explanation": "Finalizing the new backup and applying retention are separate outcomes. A retention warning can follow a successful backup.",
+      "sourceRefs": [
+        {
+          "sourceFileId": "source-8da6f2dae9ed05f3b4ffeafc6cd2f16f",
+          "sourceVersion": "sha256:4729ce4f58d6ed6b68447635edabc3641d20bad60a83f7c20f6e03e95cea951e",
+          "lineStart": 173,
+          "lineEnd": 179
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewerName": "praxiskieu",
+        "reviewedAt": "2026-12-22T12:26:28.576Z",
+        "contentDigest": "sha256:67e111b3d677cd52d621ddded9a3206d04c35bfa5751f1f1bbd606710b504d01"
+      }
+    },
+    {
+      "id": "q-45",
+      "quizId": "ktether-developer-50",
+      "prompt": "What information is recorded to help recover Git evidence?",
+      "type": "single_answer",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Source roots and root-relative paths with recorded commits"
+        },
+        {
+          "id": "b",
+          "text": "The current branch name only"
+        },
+        {
+          "id": "c",
+          "text": "Full Git object stores and remote credentials"
+        }
+      ],
+      "correctChoiceIds": [
+        "a"
+      ],
+      "explanation": "Commit records identify the repository versions needed for recovery without copying complete repositories into the snapshot.",
+      "sourceRefs": [
+        {
+          "sourceFileId": "source-b9ded382fdd3cda50fb6a08eec55913d",
+          "sourceVersion": "sha256:83a97d060ca1dcf5fddb916b69c210086287880a4c4944e5e23aab4329894c69",
+          "lineStart": 98,
+          "lineEnd": 102
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewerName": "praxiskieu",
+        "reviewedAt": "2026-12-22T12:26:29.581Z",
+        "contentDigest": "sha256:b4ea459aa999ab70cace865af27d01cbbc4a274af5ad6057411984e1f8aa02c1"
+      }
+    },
+    {
+      "id": "q-46",
+      "quizId": "ktether-developer-50",
+      "prompt": "What conditions does restore check before writing the recovered workspace? Select all that apply.",
+      "type": "multiple_answer",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Extra entries are allowed if their extensions match"
+        },
+        {
+          "id": "b",
+          "text": "Symbolic links may point at any original file"
+        },
+        {
+          "id": "c",
+          "text": "Each recorded file passes its integrity check"
+        },
+        {
+          "id": "d",
+          "text": "The snapshot inventory matches the manifest"
+        }
+      ],
+      "correctChoiceIds": [
+        "c",
+        "d"
+      ],
+      "explanation": "Restore verifies both inventory and hashes and rejects missing, unexpected, linked, or unsafe entries.",
+      "sourceRefs": [
+        {
+          "sourceFileId": "source-b9ded382fdd3cda50fb6a08eec55913d",
+          "sourceVersion": "sha256:83a97d060ca1dcf5fddb916b69c210086287880a4c4944e5e23aab4329894c69",
+          "lineStart": 104,
+          "lineEnd": 106
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewerName": "praxiskieu",
+        "reviewedAt": "2026-12-22T12:26:30.611Z",
+        "contentDigest": "sha256:57d7d4af2ad9fe9b63cd1ded222243321452eeaafd752751363a4d3428483a00"
+      }
+    },
+    {
+      "id": "q-47",
+      "quizId": "ktether-developer-50",
+      "prompt": "Where can a verified snapshot be restored?",
+      "type": "single_answer",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Into a nested path whose parent is created automatically"
+        },
+        {
+          "id": "b",
+          "text": "Into a new or empty destination with an existing parent"
+        },
+        {
+          "id": "c",
+          "text": "Into an active workspace whether or not it contains files"
+        }
+      ],
+      "correctChoiceIds": [
+        "b"
+      ],
+      "explanation": "The destination must be new or empty, and its parent directory must exist before restore begins.",
+      "sourceRefs": [
+        {
+          "sourceFileId": "source-8da6f2dae9ed05f3b4ffeafc6cd2f16f",
+          "sourceVersion": "sha256:4729ce4f58d6ed6b68447635edabc3641d20bad60a83f7c20f6e03e95cea951e",
+          "lineStart": 181,
+          "lineEnd": 190
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewerName": "praxiskieu",
+        "reviewedAt": "2026-12-22T12:26:31.565Z",
+        "contentDigest": "sha256:0e5d38ac8833a5b9a91749a14da1928fd3a2eec33e794bfc9751075e5e90d499"
+      }
+    },
+    {
+      "id": "q-48",
+      "quizId": "ktether-developer-50",
+      "prompt": "Can the restored learner server load published quizzes while original sources are unavailable?",
+      "type": "single_answer",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Yes, it checks the restored packages without opening the sources"
+        },
+        {
+          "id": "b",
+          "text": "No, every learner request must read original source files"
+        },
+        {
+          "id": "c",
+          "text": "Only if the server downloads copies of the original sources"
+        }
+      ],
+      "correctChoiceIds": [
+        "a"
+      ],
+      "explanation": "The server uses package-only validation, so the original files are needed for authoring and review rather than learner startup.",
+      "sourceRefs": [
+        {
+          "sourceFileId": "source-8da6f2dae9ed05f3b4ffeafc6cd2f16f",
+          "sourceVersion": "sha256:4729ce4f58d6ed6b68447635edabc3641d20bad60a83f7c20f6e03e95cea951e",
+          "lineStart": 193,
+          "lineEnd": 194
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewerName": "praxiskieu",
+        "reviewedAt": "2026-12-22T12:26:32.526Z",
+        "contentDigest": "sha256:bd0abf9451c5dd5d762eddd743413e4dc7ff6b35f5cce5d77b8d0ce1cf030904"
+      }
+    },
+    {
+      "id": "q-49",
+      "quizId": "ktether-developer-50",
+      "prompt": "What should the operator do if authoring recovery moves source files to new paths?",
+      "type": "single_answer",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Edit the published package directly to replace its source roots"
+        },
+        {
+          "id": "b",
+          "text": "Keep the old paths and refresh approvals automatically"
+        },
+        {
+          "id": "c",
+          "text": "Update configuration and references, then obtain fresh review before exporting"
+        }
+      ],
+      "correctChoiceIds": [
+        "c"
+      ],
+      "explanation": "Remapped evidence must be reflected in the authoring configuration and reviewed before a new package is exported.",
+      "sourceRefs": [
+        {
+          "sourceFileId": "source-8da6f2dae9ed05f3b4ffeafc6cd2f16f",
+          "sourceVersion": "sha256:4729ce4f58d6ed6b68447635edabc3641d20bad60a83f7c20f6e03e95cea951e",
+          "lineStart": 193,
+          "lineEnd": 194
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewerName": "praxiskieu",
+        "reviewedAt": "2026-12-22T12:26:33.562Z",
+        "contentDigest": "sha256:5a82bf705cfa005b27965b2ddfad72999daeb6423a3dd0162337a2f786300fb4"
+      }
+    },
+    {
+      "id": "q-50",
+      "quizId": "ktether-developer-50",
+      "prompt": "An interrupted export left a lock file. What should the operator establish before removing it? Select all that apply.",
+      "type": "multiple_answer",
+      "choices": [
+        {
+          "id": "a",
+          "text": "No writer is still running for that quiz"
+        },
+        {
+          "id": "b",
+          "text": "The published package is already deleted"
+        },
+        {
+          "id": "c",
+          "text": "A conflicting write cannot start during recovery"
+        },
+        {
+          "id": "d",
+          "text": "A fresh export lock has been created by a second writer"
+        }
+      ],
+      "correctChoiceIds": [
+        "a",
+        "c"
+      ],
+      "explanation": "Only clear the matching lock after confirming the active write is over and coordinating the recovery.",
+      "sourceRefs": [
+        {
+          "sourceFileId": "source-8da6f2dae9ed05f3b4ffeafc6cd2f16f",
+          "sourceVersion": "sha256:4729ce4f58d6ed6b68447635edabc3641d20bad60a83f7c20f6e03e95cea951e",
+          "lineStart": 196,
+          "lineEnd": 203
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewerName": "praxiskieu",
+        "reviewedAt": "2026-12-22T12:26:34.580Z",
+        "contentDigest": "sha256:e12739e1b388c732034f2e6775054ff848ff28d2095b7830a29706d713b3dc65"
+      }
+    }
+  ],
+  "quiz": {
+    "id": "ktether-developer-50",
+    "title": "Ktether developer workflow",
+    "topicId": "ktether-developer-workflow",
+    "contentVersion": "1",
+    "questionIds": [
+      "q-01",
+      "q-02",
+      "q-03",
+      "q-04",
+      "q-05",
+      "q-06",
+      "q-07",
+      "q-08",
+      "q-09",
+      "q-10",
+      "q-11",
+      "q-12",
+      "q-13",
+      "q-14",
+      "q-15",
+      "q-16",
+      "q-17",
+      "q-18",
+      "q-19",
+      "q-20",
+      "q-21",
+      "q-22",
+      "q-23",
+      "q-24",
+      "q-25",
+      "q-26",
+      "q-27",
+      "q-28",
+      "q-29",
+      "q-30",
+      "q-31",
+      "q-32",
+      "q-33",
+      "q-34",
+      "q-35",
+      "q-36",
+      "q-37",
+      "q-38",
+      "q-39",
+      "q-40",
+      "q-41",
+      "q-42",
+      "q-43",
+      "q-44",
+      "q-45",
+      "q-46",
+      "q-47",
+      "q-48",
+      "q-49",
+      "q-50"
+    ]
+  },
+  "sourceSet": {
+    "id": "ktether-developer-50",
+    "roots": [
+      {
+        "id": "ktether-docs",
+        "path": "/home/vagrant/project/ktether/docs"
+      }
+    ],
+    "selectedPaths": [
+      "/home/vagrant/project/ktether/docs/API_AND_DATA_CONTRACTS.md",
+      "/home/vagrant/project/ktether/docs/CONTENT_GENERATION_WORKFLOW.md",
+      "/home/vagrant/project/ktether/docs/CONTENT_MODEL.md",
+      "/home/vagrant/project/ktether/docs/DEPLOYMENT_RUNBOOK.md",
+      "/home/vagrant/project/ktether/docs/MVP_DELIVERY_PLAN.md",
+      "/home/vagrant/project/ktether/docs/TEST_PLAN.md"
+    ],
+    "collectionConfig": {
+      "additionalExtensions": [],
+      "maxFileBytes": 1048576,
+      "maxFiles": 200,
+      "maxTotalBytes": 20971520
+    }
+  },
+  "sourceFiles": [
+    {
+      "id": "source-7fc5eb1db7a159b436c36a5c93fe496d",
+      "sourceSetId": "ktether-developer-50",
+      "rootId": "ktether-docs",
+      "path": "API_AND_DATA_CONTRACTS.md",
+      "version": "sha256:3e7fb7690b167f57d602ac59c81de1fca443c140006ab93b89d9af23f2a2a80c",
+      "kind": "git",
+      "gitCommit": "3823a26cca40c30f40e9a936e9665b750484ddb9289c6082076a56308603f7b3"
+    },
+    {
+      "id": "source-d8564f21bf83e96dff7a370ba2f38e24",
+      "sourceSetId": "ktether-developer-50",
+      "rootId": "ktether-docs",
+      "path": "CONTENT_GENERATION_WORKFLOW.md",
+      "version": "sha256:993fe327ffb64c2e525be608a8d7d8bdad4536a4a2515b2704dfffed98042abb",
+      "kind": "git",
+      "gitCommit": "3823a26cca40c30f40e9a936e9665b750484ddb9289c6082076a56308603f7b3"
+    },
+    {
+      "id": "source-e475fedc94826bc3d67b40e4bfec931c",
+      "sourceSetId": "ktether-developer-50",
+      "rootId": "ktether-docs",
+      "path": "CONTENT_MODEL.md",
+      "version": "sha256:4175fbff55c9f23a4e733efd293393a11dac103f4c54100acb010e2cfad1e71e",
+      "kind": "git",
+      "gitCommit": "3823a26cca40c30f40e9a936e9665b750484ddb9289c6082076a56308603f7b3"
+    },
+    {
+      "id": "source-8da6f2dae9ed05f3b4ffeafc6cd2f16f",
+      "sourceSetId": "ktether-developer-50",
+      "rootId": "ktether-docs",
+      "path": "DEPLOYMENT_RUNBOOK.md",
+      "version": "sha256:4729ce4f58d6ed6b68447635edabc3641d20bad60a83f7c20f6e03e95cea951e",
+      "kind": "git",
+      "gitCommit": "3823a26cca40c30f40e9a936e9665b750484ddb9289c6082076a56308603f7b3"
+    },
+    {
+      "id": "source-b9ded382fdd3cda50fb6a08eec55913d",
+      "sourceSetId": "ktether-developer-50",
+      "rootId": "ktether-docs",
+      "path": "MVP_DELIVERY_PLAN.md",
+      "version": "sha256:83a97d060ca1dcf5fddb916b69c210086287880a4c4944e5e23aab4329894c69",
+      "kind": "git",
+      "gitCommit": "3823a26cca40c30f40e9a936e9665b750484ddb9289c6082076a56308603f7b3"
+    },
+    {
+      "id": "source-1612a09a78bcfef28f2ed43a0adea0c5",
+      "sourceSetId": "ktether-developer-50",
+      "rootId": "ktether-docs",
+      "path": "TEST_PLAN.md",
+      "version": "sha256:f0a0d3196da272ec01238129a6c3f2631ab7a010bd10b24cc2a9a9defd2ac170",
+      "kind": "git",
+      "gitCommit": "3823a26cca40c30f40e9a936e9665b750484ddb9289c6082076a56308603f7b3"
+    }
+  ],
+  "engineeringProcesses": [],
+  "contentWorkflow": {
+    "id": "ktether-content-workflow",
+    "version": "1",
+    "steps": [
+      "collect",
+      "draft",
+      "review",
+      "validate",
+      "publish-locally"
+    ]
+  },
+  "generationRun": {
+    "id": "a2180d2e-e757-4808-9205-24f97b0c5717",
+    "contentWorkflowId": "ktether-content-workflow",
+    "sourceSetId": "ktether-developer-50",
+    "topicId": "ktether-developer-workflow",
+    "requestedQuestionCount": 50,
+    "instructionsVersion": "1",
+    "generatedAt": "2026-12-22T12:12:18.841Z"
+  }
+}

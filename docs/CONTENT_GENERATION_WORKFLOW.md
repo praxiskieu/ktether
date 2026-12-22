@@ -18,6 +18,14 @@ For the MVP, **export** means writing approved JSON that the local quiz on the s
 
 Use the [versioned authoring instructions](../instructions/authoring-v1.md) with an external agent of your choice or follow them by hand. Running an agent on this machine does not guarantee that the model is local. Before sending private sources to an external model, the team must decide whether that service is allowed to process them.
 
+## Start from chat
+
+Use the [`quiz-authoring` skill](../.agents/skills/quiz-authoring/SKILL.md) in Codex. For example, ask “Create 10 Developer questions about local recovery. Use `docs/DEPLOYMENT_RUNBOOK.md`. Learners should be able to explain how to restore and open a quiz.” The skill asks for any missing brief details and saves the selection in a project config.
+
+Select exact local files, folders, or document links. Every selected source must pass preflight before questions are drafted. If a link is accessible through an authorized tool, keep its text as a local snapshot for collection, citations, and human review. Local source checks compare the saved snapshot. Retrieve a current copy separately to check whether the original page changed.
+
+The [drafting agent](../.codex/agents/quiz_draft_author.toml) uses only the staged evidence inside a restricted runner. If one is unavailable, the flow hands off the staged evidence for manual drafting. A human still records the review decisions before the operator exports the quiz.
+
 ## Inputs and local outputs
 
 | Stage | Input | Output |

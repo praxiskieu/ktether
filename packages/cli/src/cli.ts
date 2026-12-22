@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { createInterface } from "node:readline";
 import { parseArgs, type ParseArgsOptionsConfig } from "node:util";
@@ -8,14 +9,15 @@ import { createBackupSnapshot } from "./backup.js";
 import { loadProjectConfig } from "./project-config.js";
 import { publishApprovedPackage } from "./publish-package.js";
 import { restoreBackupSnapshot } from "./restore.js";
-import { formatReviewCandidate, prepareReviewCandidate } from "./review-candidate.js";
-import { persistReviewDecision, readReviewSnapshot } from "./review-decision.js";
+import { formatReviewBatch, formatReviewCandidate, prepareReviewCandidate, prepareReviewCandidates,
+  type ReviewDecision } from "./review-candidate.js";
+import { persistReviewDecision, persistReviewDecisions, readReviewSnapshot } from "./review-decision.js";
 import { checkPublishedSources } from "./source-changes.js";
 import { collectSourceManifest } from "./source-manifest.js";
 import { stageSourceInputs } from "./source-staging.js";
 
 type ExitCode = 0 | 1 | 2;
-type OptionValues = Record<string, string | boolean | undefined>;
+type OptionValues = Record<string, string | string[] | boolean | undefined>;
 
 interface Command {
   usage: string;
@@ -27,7 +29,10 @@ interface Command {
 const validationUsage = "Usage: npm run validate -- --stage <draft|reviewed> --input <file> [--config <file>]";
 const collectUsage = "Usage: npm run collect -- [--config <file>]";
 const stageUsage = "Usage: npm run stage -- [--config <file>]";
-const reviewUsage = "Usage: npm run review -- --input <file> --question <id> --decision <approved|rejected> [--reviewer <name>] [--config <file>] [--apply]";
+const reviewUsage = [
+  "Usage: npm run review -- --input <file> --question <id> --decision <approved|rejected> [--reviewer <name>] [--config <file>] [--apply]",
+  "       npm run review -- --input <file> --all-drafts --decision <approved|rejected> [--exclude <id> ...] [--reviewer <name>] [--config <file>] [--apply --from-preview <file>]",
+].join("\n");
 const exportUsage = "Usage: npm run export -- --input <file> [--out <directory>] [--config <file>]";
 const checkSourcesUsage = "Usage: npm run check-sources -- --input <published-file> [--config <file>]";
 const backupUsage = "Usage: npm run backup -- --destination <directory> [--config <file>] [--retain <count>]";
@@ -53,10 +58,12 @@ const commands = new Map<string, Command>([
   }],
   ["review", {
     usage: reviewUsage,
-    summary: "Preview one review candidate or confirm a decision with --apply.",
+    summary: "Preview and confirm a review decision for one question or a batch of drafts.",
     options: {
       input: { type: "string" }, question: { type: "string" }, decision: { type: "string" },
       reviewer: { type: "string" }, config: { type: "string" }, apply: { type: "boolean" },
+      "all-drafts": { type: "boolean" }, exclude: { type: "string", multiple: true },
+      "from-preview": { type: "string" },
     },
     run: review,
   }],
@@ -183,7 +190,7 @@ async function validate({ stage, input, config }: OptionValues): Promise<ExitCod
   return 0;
 }
 
-function confirmReview(token: "approve" | "reject"): Promise<boolean> {
+function confirmReview(token: string): Promise<boolean> {
   const terminal = createInterface({ input: process.stdin, output: process.stdout, terminal: true });
   return new Promise((resolve) => {
     terminal.once("close", () => resolve(false));
@@ -197,12 +204,30 @@ function confirmReview(token: "approve" | "reject"): Promise<boolean> {
   });
 }
 
-async function review({ input, question, decision, reviewer, config, apply }: OptionValues): Promise<ExitCode> {
-  if (typeof input !== "string" || !input.trim() || typeof question !== "string" || !question.trim()
+async function review({
+  input, question, decision, reviewer, config, apply, "all-drafts": allDrafts, exclude, "from-preview": fromPreview,
+}: OptionValues): Promise<ExitCode> {
+  if (typeof input !== "string" || !input.trim()
     || (decision !== "approved" && decision !== "rejected")
     || (reviewer !== undefined && (typeof reviewer !== "string" || !reviewer.trim()))
     || (config !== undefined && (typeof config !== "string" || !config.trim()))
     || (apply === true && decision === "approved" && reviewer === undefined)) {
+    return argumentFailure(reviewUsage);
+  }
+  if (allDrafts === true) {
+    if (question !== undefined
+      || (exclude !== undefined && (!Array.isArray(exclude) || exclude.some((id) => !id.trim())
+        || new Set(exclude).size !== exclude.length))) {
+      return argumentFailure(reviewUsage);
+    }
+    if (apply === true) {
+      if (typeof fromPreview !== "string" || !fromPreview.trim()) return argumentFailure(reviewUsage);
+      return reviewBatch(input, decision, config, reviewer?.trim(), exclude ?? [], fromPreview);
+    }
+    if (fromPreview !== undefined) return argumentFailure(reviewUsage);
+    return reviewBatch(input, decision, config, reviewer?.trim(), exclude ?? [], undefined);
+  }
+  if (typeof question !== "string" || !question.trim() || exclude !== undefined || fromPreview !== undefined) {
     return argumentFailure(reviewUsage);
   }
   if (!process.stdin.isTTY || !process.stdout.isTTY) {
@@ -253,6 +278,62 @@ async function review({ input, question, decision, reviewer, config, apply }: Op
     }
     process.stdout.write("[review] Decision saved.\n");
   }
+  return 0;
+}
+
+async function reviewBatch(
+  input: string, decision: ReviewDecision, config: string | undefined, reviewer: string | undefined,
+  exclusions: readonly string[], fromPreview: string | undefined,
+): Promise<ExitCode> {
+  function fail(failure: ValidationFailure): 1 {
+    reportFailure(failure);
+    return 1;
+  }
+  if (fromPreview !== undefined && (!process.stdin.isTTY || !process.stdout.isTTY)) {
+    return fail(validationFailure("review", [{ code: "review_terminal_required" }]));
+  }
+
+  const snapshot = await readReviewSnapshot(input, config);
+  if (!snapshot.ok) return fail(snapshot);
+  const { bytes, document } = snapshot.value;
+  const knownIds = new Set(document.quiz.questionIds);
+  for (const id of exclusions) {
+    if (!knownIds.has(id)) {
+      return fail(validationFailure("review", [{ code: "review_question_missing", record: "question", id }]));
+    }
+  }
+  const excluded = new Set(exclusions);
+  const drafts = new Set(document.questions.filter(({ review }) => review.status === "draft").map(({ id }) => id));
+  const ids = document.quiz.questionIds.filter((id) => drafts.has(id) && !excluded.has(id));
+  if (ids.length === 0) {
+    if (fromPreview !== undefined) return fail(validationFailure("review", [{ code: "review_preview_mismatch" }]));
+    process.stderr.write("[review] No draft questions selected.\n");
+    return 0;
+  }
+
+  const candidates = await prepareReviewCandidates(document, ids, decision, config, reviewer);
+  if (!candidates.ok) return fail(candidates);
+  const inputRevision = createHash("sha256").update(bytes).digest("hex");
+  const preview = `${formatReviewBatch(document.quiz.id, inputRevision, candidates.value)}\n`;
+  if (fromPreview === undefined) {
+    process.stdout.write(preview);
+    return 0;
+  }
+
+  const savedPreview = await readFile(fromPreview).catch(() => undefined);
+  if (!savedPreview?.equals(Buffer.from(preview))) {
+    return fail(validationFailure("review", [{ code: "review_preview_mismatch" }]));
+  }
+  const count = ids.length;
+  process.stdout.write(`[review] Verified the saved preview for ${count} draft question(s). Confirm only after independently reviewing every selected question and its evidence.\n`);
+  const token = `${decision === "approved" ? "approve" : "reject"} ${count}`;
+  if (!await confirmReview(token)) {
+    process.stdout.write("[review] Decision cancelled.\n");
+    return 0;
+  }
+  const saved = await persistReviewDecisions(snapshot.value, candidates.value, config);
+  if (!saved.ok) return fail(saved);
+  process.stdout.write(`[review] Recorded ${count} ${decision} decision(s).\n`);
   return 0;
 }
 
@@ -370,7 +451,7 @@ export async function runCli(args: readonly string[]): Promise<ExitCode> {
     const seen = new Set<string>();
     for (const token of parsed.tokens) {
       if (token.kind !== "option") continue;
-      if (seen.has(token.name)) return argumentFailure(command.usage);
+      if (seen.has(token.name) && !command.options[token.name]?.multiple) return argumentFailure(command.usage);
       seen.add(token.name);
     }
     values = parsed.values;

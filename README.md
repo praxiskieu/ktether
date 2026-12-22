@@ -89,6 +89,8 @@ Open `http://127.0.0.1:4317/api/v1/quizzes` to view the JSON catalogue. It retur
 
 ## Collect and stage sources, then validate quiz JSON
 
+To author from chat, invoke `$quiz-authoring` with an audience, topic, learning goal, question count, and the exact files, folders, or document links to use. The skill asks for missing details and checks every selected source before drafting. An invalid or inaccessible source stops the run. See the [chat intake workflow](docs/CONTENT_GENERATION_WORKFLOW.md#start-from-chat).
+
 After building the workspaces, list the available commands.
 
 ```bash
@@ -100,6 +102,30 @@ Collection writes `source-manifest.json` under the configured inputs directory. 
 Follow the [v1 authoring instructions](instructions/authoring-v1.md) to write a draft by hand or with an external agent. Try the [manual walkthrough](examples/retry-runbook/README.md#edit-and-validate-a-draft-by-hand) with synthetic evidence.
 
 Draft validation checks cited evidence and reports unresolved questions. Reviewed validation checks recorded approvals and rereads the evidence for approved questions and their linked process. The [installation walkthrough](docs/DEPLOYMENT_RUNBOOK.md#collect-and-validate-a-draft) shows how to validate a synthetic draft against a freshly collected manifest.
+
+## Review a batch of questions
+
+Save a batch preview, then review every selected question, answer, explanation, and cited excerpt. The preview lists shared evidence once and links each question to its numbered excerpts. `--all-drafts` selects questions that have no decision yet. Repeat `--exclude <id>` for any questions you want to leave out, and pass the same exclusions to both commands.
+
+```bash
+draft="./drafts/quiz.draft.json"
+config="./quiz.config.json"
+reviewer="Your Name"
+preview=$(mktemp)
+
+npm run --silent review -- --input "$draft" --config "$config" \
+  --all-drafts --decision approved --reviewer "$reviewer" > "$preview"
+```
+
+Open the saved preview in your editor. When you have reviewed the selected questions, run the second command in your terminal and type the displayed confirmation, such as `approve 50`. If the draft, decision, reviewer, or selected evidence changed, generate a fresh preview before confirming. Ktether records the batch in one save with a separate approval for each question. Use the [single-question flow](docs/CONTENT_GENERATION_WORKFLOW.md#5-get-engineering-approval) for individual decisions.
+
+```bash
+npm run --silent review -- --input "$draft" --config "$config" \
+  --all-drafts --decision approved --reviewer "$reviewer" \
+  --apply --from-preview "$preview"
+```
+
+After review, run `npm run export -- --input "$draft" --config "$config"` to publish the approved questions.
 
 ## Back up a workspace
 

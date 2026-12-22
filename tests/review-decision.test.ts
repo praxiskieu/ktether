@@ -3,8 +3,8 @@ import { appendFile, chmod, copyFile, readFile, readdir, rm, stat, symlink, unli
 import { basename, dirname, join } from "node:path";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { createRetryRunbookFixtures } from "../examples/retry-runbook/create-fixtures.mjs";
-import { prepareReviewCandidate, type ReviewDecision } from "../packages/cli/src/review-candidate.js";
-import { persistReviewDecision, readReviewSnapshot } from "../packages/cli/src/review-decision.js";
+import { formatReviewBatch, prepareReviewCandidate, prepareReviewCandidates, type ReviewDecision } from "../packages/cli/src/review-candidate.js";
+import { persistReviewDecision, persistReviewDecisions, readReviewSnapshot } from "../packages/cli/src/review-decision.js";
 import type { ReviewedQuizDocument, ValidationResult } from "../packages/core/src/index.js";
 import { validateReviewedPackage } from "../packages/core/src/package-validation.js";
 
@@ -88,6 +88,41 @@ test("changed linked evidence after preview prevents a write", async () => {
   expect(result).toMatchObject({ ok: false, issues: [{ code: "evidence_source_changed" }] });
   expect(await readFile(input)).toEqual(snapshot.bytes);
   expect((await readdir(dirname(input))).filter((name) => name.startsWith(".review-"))).toEqual([]);
+});
+
+test("records 1,001 selected synthetic draft decisions and keeps excluded questions unchanged", async () => {
+  const snapshot = valueOf(await readReviewSnapshot(input, config));
+  const document = snapshot.document;
+  const template = document.questions[0]!;
+  const selected = Array.from({ length: 1001 }, (_, index) => ({
+    ...template, id: `synthetic-${index + 1}`, prompt: `Synthetic question ${index + 1}?`,
+  }));
+  const excluded = document.questions.at(-1)!;
+  document.questions = [...selected, excluded];
+  document.quiz.questionIds = document.questions.map(({ id }) => id);
+  await writeFile(input, JSON.stringify(document));
+  const current = valueOf(await readReviewSnapshot(input, config));
+  const batch = valueOf(await prepareReviewCandidates(current.document, selected.map(({ id }) => id),
+    "approved", config, "Synthetic batch reviewer"));
+  const preview = JSON.parse(formatReviewBatch(document.quiz.id, "synthetic-revision", batch));
+  expect(preview.questions).toHaveLength(1001);
+  expect(preview.evidence.length).toBeLessThan(batch.length);
+
+  await expect(persistReviewDecisions(current, batch, config)).resolves.toMatchObject({ ok: true });
+  const written = valueOf(validateReviewedPackage(JSON.parse(await readFile(input, "utf8"))));
+  expect(written.questions.filter(({ review }) => review.status === "approved")).toHaveLength(1001);
+  expect(written.questions.at(-1)).toEqual(excluded);
+  expect(await readdir(dirname(input))).not.toContain(expect.stringMatching(/^\.review-/));
+});
+
+test("a failed evidence recheck leaves the entire batch unchanged", async () => {
+  const snapshot = valueOf(await readReviewSnapshot(input, config));
+  const batch = valueOf(await prepareReviewCandidates(snapshot.document, ["q-1", "q-2"], "approved", config, "Synthetic reviewer"));
+  await appendFile(join(fixture, "sources", "markdown", "retry-runbook.md"), "\nSynthetic edit\n");
+  await expect(persistReviewDecisions(snapshot, batch, config)).resolves.toMatchObject({
+    ok: false, issues: expect.arrayContaining([expect.objectContaining({ code: "evidence_source_changed" })]),
+  });
+  expect(await readFile(input)).toEqual(snapshot.bytes);
 });
 
 test("preserves a competing review lock and allows a fresh decision after operator recovery", async () => {

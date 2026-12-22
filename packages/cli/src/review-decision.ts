@@ -7,7 +7,7 @@ import { validatePackageJson, validateReviewedPackage } from "@quiz/core/package
 import { isContained } from "./path-scope.js";
 import { loadProjectConfig } from "./project-config.js";
 import { resolveWorkspaceDirectory } from "./project-workspace.js";
-import { prepareReviewCandidate, type ReviewCandidate } from "./review-candidate.js";
+import { prepareReviewCandidates, type ReviewCandidate } from "./review-candidate.js";
 import { hasErrorCode } from "./source-git.js";
 
 interface ReviewSnapshot {
@@ -73,6 +73,21 @@ export async function readReviewSnapshot(
 export async function persistReviewDecision(
   snapshot: ReviewSnapshot, confirmed: ReviewCandidate, configPath?: string,
 ): Promise<ValidationResult<undefined>> {
+  return persistReviewDecisions(snapshot, [confirmed], configPath);
+}
+
+/** Revalidates and writes every decision from a confirmed batch in one replacement. */
+export async function persistReviewDecisions(
+  snapshot: ReviewSnapshot, confirmed: readonly ReviewCandidate[], configPath?: string,
+): Promise<ValidationResult<undefined>> {
+  const [first] = confirmed;
+  const ids = confirmed.map(({ question }) => question.id);
+  if (!first || new Set(ids).size !== ids.length
+    || (first.decision === "approved" && !first.reviewer?.trim())
+    || confirmed.some(({ decision, reviewer }) => decision !== first.decision || reviewer !== first.reviewer)) {
+    return validationFailure("review", [{ code: "invalid_arguments" }]);
+  }
+
   const { path } = snapshot;
   const directory = dirname(path);
   const lockKey = createHash("sha256").update(basename(path), "utf8").digest("hex");
@@ -91,9 +106,6 @@ export async function persistReviewDecision(
 
   let temporaryDirectory: string | undefined;
   try {
-    if (confirmed.decision === "approved" && !confirmed.reviewer?.trim()) {
-      return validationFailure("review", [{ code: "invalid_arguments" }]);
-    }
     if (!sameRevision(snapshot.identity, await lstat(path, { bigint: true }))) {
       return validationFailure("review", [{ code: "review_input_changed" }]);
     }
@@ -105,22 +117,19 @@ export async function persistReviewDecision(
     }
 
     const { document } = current.value;
-    const candidate = await prepareReviewCandidate(document, confirmed.question.id, confirmed.decision,
-      configPath, confirmed.reviewer);
-    if (!candidate.ok) return candidate;
-    if (candidate.value.candidateDigest !== confirmed.candidateDigest) {
+    const candidates = await prepareReviewCandidates(document, ids, first.decision, configPath, first.reviewer);
+    if (!candidates.ok) return candidates;
+    if (candidates.value.some(({ candidateDigest }, index) => candidateDigest !== confirmed[index]?.candidateDigest)) {
       return validationFailure("review", [{ code: "review_input_changed" }]);
     }
 
-    const question = document.questions.find(({ id }) => id === confirmed.question.id)!;
-    question.review = confirmed.decision === "approved"
-      ? {
-        status: "approved",
-        reviewerName: confirmed.reviewer!,
-        reviewedAt: new Date().toISOString(),
-        contentDigest: confirmed.candidateDigest,
-      }
-      : { status: "rejected" };
+    const questions = new Map(document.questions.map((question) => [question.id, question]));
+    const reviewedAt = new Date().toISOString();
+    for (const { question, candidateDigest } of candidates.value) {
+      questions.get(question.id)!.review = first.decision === "approved"
+        ? { status: "approved", reviewerName: first.reviewer!, reviewedAt, contentDigest: candidateDigest }
+        : { status: "rejected" };
+    }
     const validated = validateReviewedPackage(document);
     if (!validated.ok) return validated;
 

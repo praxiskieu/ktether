@@ -1,0 +1,28 @@
+{
+  "projectId": "ktether-developer-50",
+  "sourceRoots": [
+    {
+      "id": "ktether-docs",
+      "path": "/home/vagrant/project/ktether/docs"
+    }
+  ],
+  "selectedPaths": [
+    {
+      "rootId": "ktether-docs",
+      "path": "."
+    }
+  ],
+  "topic": {
+    "id": "ktether-developer-workflow",
+    "product": "Ktether",
+    "title": "Ktether developer workflow",
+    "audience": "Developer",
+    "learningGoal": "Apply Ktether's documented architecture, content contracts, local authoring workflow, testing, and operational recovery practices."
+  },
+  "requestedQuestionCount": 50,
+  "paths": {
+    "inputs": "dist/quiz-authoring/developer-50/inputs",
+    "drafts": "dist/quiz-authoring/developer-50/drafts",
+    "published": "published"
+  }
+}

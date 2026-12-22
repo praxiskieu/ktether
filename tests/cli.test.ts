@@ -112,6 +112,9 @@ test.each([
   ["review", "--input", "draft.json", "--question", "q-1", "--decision", "draft"],
   ["review", "--input", "draft.json", "--question", "q-1", "--decision", "approved", "--reviewer", ""],
   ["review", "--input", "draft.json", "--question", "q-1", "--decision", "approved", "--apply"],
+  ["review", "--input", "draft.json", "--all-drafts", "--question", "q-1", "--decision", "approved"],
+  ["review", "--input", "draft.json", "--all-drafts", "--decision", "approved", "--reviewer", "Synthetic reviewer", "--apply"],
+  ["review", "--input", "draft.json", "--question", "q-1", "--exclude", "q-2", "--decision", "approved"],
 ])("returns exit 2 for invalid arguments: %j", async (...args) => {
   const result = await runCli(...args);
   expect(result).toMatchObject({ code: 2, stdout: "" });
@@ -134,6 +137,26 @@ test("applying a named review still requires a terminal and leaves the draft unc
     "--reviewer", "Synthetic reviewer", "--apply", "--config", join(retryFixture, "quiz.config.json"));
   expect(result).toMatchObject({ code: 1, stdout: "" });
   expect(result.stderr).toContain("[review] review_terminal_required");
+  expect(await readFile(input)).toEqual(before);
+});
+
+test("previews all eligible drafts in quiz order with explicit exclusions", async () => {
+  const input = join(retryFixture, "drafts", "retry.draft.json");
+  const config = join(retryFixture, "quiz.config.json");
+  const before = await readFile(input);
+  const args = ["review", "--input", input, "--all-drafts", "--exclude", "q-3", "--exclude", "q-4",
+    "--decision", "approved", "--reviewer", "Synthetic reviewer", "--config", config];
+  const preview = await runCli(...args);
+  expect(preview).toMatchObject({ code: 0, stderr: "" });
+  expect(JSON.parse(preview.stdout)).toMatchObject({
+    questionCount: 2,
+    questions: [{ question: { id: "q-1" } }, { question: { id: "q-2" } }],
+  });
+  const previewPath = join(directory, "review-preview.json");
+  await writeFile(previewPath, preview.stdout);
+  const apply = await runCli(...args, "--apply", "--from-preview", previewPath);
+  expect(apply).toMatchObject({ code: 1, stdout: "" });
+  expect(apply.stderr).toContain("review_terminal_required");
   expect(await readFile(input)).toEqual(before);
 });
 

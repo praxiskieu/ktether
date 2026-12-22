@@ -66,7 +66,7 @@ export type ValidationIssue =
     record: "quiz"; id: string }
   | { code: "config_unreadable" | "input_unreadable" | "invalid_arguments" | "source_workspace_unreadable" | "source_manifest_write_failed"
     | "source_manifest_unreadable" | "source_manifest_invalid" | "stage_source_changed" | "stage_write_failed"
-    | "review_terminal_required" | "review_input_outside_drafts" | "review_input_changed"
+    | "review_terminal_required" | "review_input_outside_drafts" | "review_input_changed" | "review_preview_mismatch"
     | "review_write_conflict" | "review_write_failed" | "export_unsafe_filename"
     | "export_output_outside_published" | "export_destination_unsafe" | "export_destination_changed"
     | "export_write_conflict" | "export_write_failed" | "backup_destination_invalid"
@@ -107,6 +107,7 @@ const messages: Record<ValidationIssue["code"], string> = {
   review_terminal_required: "Open a local terminal to display a review candidate.",
   review_input_outside_drafts: "Choose a review file in the configured drafts directory.",
   review_input_changed: "The review file or candidate changed. Display it again before recording a decision.",
+  review_preview_mismatch: "Use the exact batch preview from the current draft, decision, reviewer, and exclusions. If anything changed, generate a new preview and review it.",
   review_write_conflict: "A review lock exists for this file. Wait for the writer or see the deployment runbook for stale-lock recovery.",
   review_write_failed: "The review decision could not be saved. Check write access to the draft directory.",
   export_no_approved_questions: "Review and approve at least one question before exporting.",
