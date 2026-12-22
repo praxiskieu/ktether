@@ -193,11 +193,20 @@ If backup fails before finalization, earlier snapshots are preserved. If the com
 3. Use the restored configuration to identify the published directory if it differs from `published/`. Check the quiz list and complete an attempt in the browser. Confirm the expected content version and source reference display. The server validates published packages without opening original sources.
 4. For authoring recovery, compare the saved standalone Markdown under `restored-quiz/recovery/root-N/` with the original locations and place the files explicitly. Use the team's normal Git access to obtain the commits recorded in the snapshot manifest. If source paths change, update the configuration and references, then get a new review. Run `npm run check-sources` and the source-aware validation before exporting a new revision.
 
+## Recover an interrupted review or export
+
+The commands `review --apply` and `export` use per-file locks. If a process is forcibly stopped, its lock can remain. If you see `review_write_conflict` or `export_write_conflict`, first confirm that no review or export is still running for that file or quiz. Keep other operators from starting the same write during recovery.
+
+- **Review.** In the directory containing the working JSON, look for `.review-<sha256>.lock`. Compute the exact filename by passing the working file's basename to `node -e 'console.log(".review-" + require("node:crypto").createHash("sha256").update(process.argv[1]).digest("hex") + ".lock")' -- quiz.reviewed.json`. Substitute the actual basename.
+- **Export.** In the configured published directory, look for `.<quiz-id>.json.export-lock`.
+
+Remove only the matching lock after confirming that the writer has stopped. For review, open a fresh preview and confirm the decision again. For export, rerun the command. Keep the working JSON and the last published package in place. Hidden temporary directories are ignored by the learner server.
+
 ## Common problems
 
 | Symptom | Check | Action |
 | --- | --- | --- |
-| Browser cannot reach the app | Server running, configured port, loopback binding | Run `npm start -- --published <directory>` and use the printed loopback URL. |
+| Browser cannot reach the app | Server running, configured port, loopback binding | Run `npm start -- --config <file>` or pass `--published <directory>` and `--port <port>`. Use the printed loopback URL. |
 | No quiz in the list | `published/` contains a valid approved package | Validate and export; draft or rejected questions cannot create a learner quiz. |
 | Package is rejected | JSON parsing, schema version, IDs, answers, review fields, references | Fix the reported IDs and export again. Keep the earlier valid package. |
 | Source reference is broken | Local path, SHA-256 file fingerprint, heading or line location | Restore the source or have engineering review and update the reference. |

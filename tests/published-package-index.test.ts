@@ -46,6 +46,22 @@ test("excludes every valid copy with the same ID and reports the collision once"
   ]);
 });
 
+test("excludes packages whose quiz IDs exceed the detail route limit", async () => {
+  const file = join(published, "retry.json");
+  const document: PublishedQuizPackage = JSON.parse(await readFile(file, "utf8"));
+  document.quiz.id = "A".repeat(121);
+  for (const question of document.questions) question.quizId = document.quiz.id;
+  await writeFile(file, JSON.stringify(document));
+
+  const index = await loadPublishedPackageIndex(published);
+  expect(index.packages.size).toBe(0);
+  expect(index.diagnostics.flatMap(({ issues }) => issues)).toContainEqual(expect.objectContaining({
+    code: "schema_invalid",
+    path: "/quiz/id",
+    keyword: "maxLength",
+  }));
+});
+
 test("skips temporary and linked entries and reports invalid files without revealing private data", async () => {
   const source = join(published, "retry.json");
   const tempDirectory = join(published, ".export-synthetic");

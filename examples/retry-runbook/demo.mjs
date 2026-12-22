@@ -13,10 +13,11 @@ import { createRetryRunbookFixtures } from "./create-fixtures.mjs";
 const entry = fileURLToPath(new URL("../../apps/server/dist/index.js", import.meta.url));
 const usage = "Usage: npm run demo -- [--port <1-65535>]";
 
-async function main() {
+export async function runDemo(args = process.argv.slice(2)) {
   let values;
   try {
     ({ values } = parseArgs({
+      args,
       options: {
         help: { type: "boolean", short: "h" },
         port: { type: "string" },
@@ -82,9 +83,9 @@ async function main() {
 
     console.log(`Synthetic demo workspace: ${directory}`);
     console.log("Open the loopback URL printed by the server. Press Ctrl+C to stop the demo.");
-    const args = [entry, "--published", join(directory, "published")];
-    if (values.port !== undefined) args.push("--port", values.port);
-    server = spawn(process.execPath, args, { stdio: "inherit" });
+    const serverArgs = [entry, "--published", join(directory, "published")];
+    if (values.port !== undefined) serverArgs.push("--port", values.port);
+    server = spawn(process.execPath, serverArgs, { stdio: "inherit" });
     const [code] = await once(server, "close");
     return code ?? (stopping ? 0 : 1);
   } catch {
@@ -97,4 +98,4 @@ async function main() {
   }
 }
 
-process.exitCode = await main();
+if (import.meta.main) process.exitCode = await runDemo();

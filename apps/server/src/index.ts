@@ -10,10 +10,11 @@ const defaultPort = "4317";
 const webDist = fileURLToPath(new URL("../../web/dist", import.meta.url));
 const usage = "Usage: npm start -- [--published <directory>] [--port <1-65535>]";
 
-async function main() {
+export async function startServer(args = process.argv.slice(2)) {
   let values;
   try {
     ({ values } = parseArgs({
+      args,
       options: {
         help: { type: "boolean", short: "h" },
         port: { type: "string", default: defaultPort },
@@ -94,4 +95,4 @@ async function main() {
   });
 }
 
-process.exitCode = await main();
+if (import.meta.main) process.exitCode = await startServer();

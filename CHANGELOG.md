@@ -29,6 +29,6 @@ Open the printed `127.0.0.1` URL. The demo creates a fresh synthetic workspace s
 - Evidence is shown at the recorded version. Creators run the change check and obtain a new review before re-exporting changed material.
 - Drafting can be manual or use an external tool that the team has approved for the selected inputs. The synthetic demo needs no model account. Native private-drafting verification remains pending.
 - Ubuntu 24.04 and macOS are initial release targets with native acceptance still pending. Windows and WSL have no release support claim for this candidate.
-- The three checked-in example packages contain references to temporary synthetic workspaces from their generation run. Their quiz flow works with `npm start`. Use `npm run demo` when you want to open the cited originals or exercise source-change checks.
+- On a fresh checkout, `npm start` and `npm run demo` create synthetic packages and their original evidence for the session. The workspace is removed on shutdown.
 
 [Release-candidate audit and open gates](docs/RELEASE_CANDIDATE_AUDIT.md)

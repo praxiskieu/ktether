@@ -59,7 +59,7 @@ Export publishes `<quiz-id>.json` under the configured `paths.published` directo
 | `1` | The operation or validation failed. |
 | `2` | The command or its arguments were invalid. |
 
-After `npm run build`, `npm start` serves **Practice quizzes** at `http://127.0.0.1:4317`. To choose a different port, run `npm start -- --published ./published --port 4318`. A busy port causes startup to fail and the command reports how to choose another. Press Ctrl+C to close the server. The server validates and indexes packages at startup and on each quiz API request in `./published` or the directory supplied with `--published`. See the [published-package index contract](API_AND_DATA_CONTRACTS.md#published-package-index).
+After `npm run build`, `npm start` serves **Practice quizzes** at `http://127.0.0.1:4317`. It uses an existing `./published` directory. On a fresh checkout where that directory is absent, it prepares the same temporary synthetic workspace as the demo. Pass `--config ./quiz.config.json` to use the project's published directory and port. Explicit `--published` or `--port` options override those settings. An explicit empty or missing published directory yields an empty catalogue. A busy port reports an error and suggests `--port`. Press Ctrl+C to close the server. See the [published-package index contract](API_AND_DATA_CONTRACTS.md#published-package-index).
 
 Run `npx playwright install chromium` and `npm run test:e2e` to build the workspaces and exercise the production browser flow with synthetic packages.
 
@@ -89,7 +89,7 @@ npm run restore -- --snapshot /approved-backup/quiz/snapshot-id --destination ./
 | `topic` and `requestedQuestionCount` | A topic record from the shared content model and a positive integer count. |
 | `paths` | Required `inputs`, `drafts`, and `published` directories. They resolve relative to the config file's directory and must stay beneath it. The directories cannot overlap. |
 | `collectionConfig` | Optional extra extensions, each starting with a dot. The version 1 limits are fixed at 1 MiB per file, 200 files, and 20 MiB total. |
-| `server.port` | Optional integer from 1 to 65535, defaulting to 4317. The host is fixed to `127.0.0.1`. A busy port reports an error and suggests `--port`. |
+| `server.port` | Optional integer from 1 to 65535, defaulting to 4317. Used by `npm start -- --config <file>` and overridden by `--port`. The host is fixed to `127.0.0.1`. |
 
 The collector uses `projectId` as `sourceSet.id` and loaded `sourceRoots` for manifest `sourceSet.roots` after checking and canonicalizing each root. Each loaded selection retains its `rootId` and normalized relative `path`, and exposes an `absolutePath` for manifest `sourceSet.selectedPaths`. Resolved collection settings become `sourceSet.collectionConfig`. The collector assigns each file record its root ID and root-relative path, then records fingerprints and Git metadata from the actual filesystem. Topic and requested count supply the generation inputs. See the [content model](CONTENT_MODEL.md) and [synthetic example](../examples/retry-runbook/README.md).
 

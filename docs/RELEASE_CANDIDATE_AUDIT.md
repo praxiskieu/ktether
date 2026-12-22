@@ -22,6 +22,8 @@ Human approvals and live learner outcomes belong to the [pilot record](PILOT_RES
 - Reviewed the [demo screenshots and recording](../assets/demo/README.md). The displayed evidence path belongs to an isolated synthetic workspace, and the CLI scenes use the copied synthetic source and affected question IDs. The earlier [media check](MVP_TASKS.md#mvp-057) recorded that the designer-preview controls are absent.
 - **Candidate finding:** All four source-root entries across the three checked-in `published/` packages point to missing temporary demo directories. The learner server can use the recorded packages without source access. Their evidence paths cannot be reopened or checked from a fresh checkout. Before tagging, make the release examples reproducible using a fresh `npm run demo` workspace or another verified fixture distribution, and confirm that the learner and source-change walkthroughs use the resulting evidence.
 
+**Follow-up:** The checked-in packages were removed. On a fresh checkout, `npm start` now prepares the three quizzes from the synthetic originals and keeps the cited files available for the session. Both startup paths are covered by the production server tests, including source-change checks against the generated workspace.
+
 The scan covers the candidate's local tracked samples and available media. The release owner must check the exact distribution files again after the open gates are resolved.
 
 ## Gate assessment

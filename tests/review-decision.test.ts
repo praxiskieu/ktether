@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { appendFile, chmod, copyFile, readFile, readdir, rm, stat, symlink, writeFile } from "node:fs/promises";
+import { appendFile, chmod, copyFile, readFile, readdir, rm, stat, symlink, unlink, writeFile } from "node:fs/promises";
 import { basename, dirname, join } from "node:path";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { createRetryRunbookFixtures } from "../examples/retry-runbook/create-fixtures.mjs";
@@ -90,8 +90,8 @@ test("changed linked evidence after preview prevents a write", async () => {
   expect((await readdir(dirname(input))).filter((name) => name.startsWith(".review-"))).toEqual([]);
 });
 
-test("a competing write lock is respected and preserved", async () => {
-  const { snapshot, preview } = await candidate("approved", "Synthetic reviewer");
+test("preserves a competing review lock and allows a fresh decision after operator recovery", async () => {
+  const { snapshot, preview } = await candidate("rejected");
   const lockKey = createHash("sha256").update(basename(input), "utf8").digest("hex");
   const lock = join(dirname(input), `.review-${lockKey}.lock`);
   await writeFile(lock, "synthetic competing lock", { flag: "wx" });
@@ -99,6 +99,11 @@ test("a competing write lock is respected and preserved", async () => {
   expect(result).toMatchObject({ ok: false, issues: [{ code: "review_write_conflict" }] });
   expect(await readFile(lock, "utf8")).toBe("synthetic competing lock");
   expect(await readFile(input)).toEqual(snapshot.bytes);
+
+  await unlink(lock);
+  const fresh = await candidate("rejected");
+  expect(await persistReviewDecision(fresh.snapshot, fresh.preview, config)).toMatchObject({ ok: true });
+  expect(JSON.parse(await readFile(input, "utf8")).questions[0].review).toEqual({ status: "rejected" });
 });
 
 test("review writes only accept working files in the configured drafts directory", async () => {

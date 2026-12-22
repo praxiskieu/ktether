@@ -185,7 +185,7 @@ The server serves the browser app and the endpoints below from the same loopback
 
 The catalogue returns HTTP `200` with a JSON array, including `[]` when the index is empty. Each summary's title comes from the quiz, and its product, audience, and learning goal come from the linked topic. The question count is the number of approved questions in the published package. Catalogue responses use `Cache-Control: no-store`.
 
-The detail route looks up `quizId` directly in the validated index. It returns the approved package as JSON with HTTP `200`, or HTTP `404` with `{"error":"quiz_not_found"}` for an unknown ID. Detail responses use `Cache-Control: no-store`. If a package is unreadable or fails validation, do not list or serve it; report the package error to the local operator.
+The detail route looks up `quizId` directly in the validated index. Published IDs are 1 to 120 ASCII characters, start with a letter or digit, and may also contain periods, underscores, and hyphens. The route returns the approved package as JSON with HTTP `200`, or HTTP `404` with `{"error":"quiz_not_found"}` for an unknown ID. Detail responses use `Cache-Control: no-store`. The server excludes unreadable and invalid packages from the index and reports the errors to the local operator.
 
 Use the loopback address and port printed at startup. The server requires a single `Host` header matching `127.0.0.1:<port>` and returns HTTP `400` with `{"error":"invalid_host"}` for a mismatched or duplicate host header. On port 80, the header can omit the port. The server sends no CORS permission headers.
 

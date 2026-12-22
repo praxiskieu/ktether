@@ -76,10 +76,12 @@ npm run build
 npm start
 ```
 
-Open `http://127.0.0.1:4317` to see **Practice quizzes**. Press Ctrl+C to stop the server. If the port is busy, choose another with `npm start -- --published ./published --port 4318`.
+Open the printed loopback URL to see **Practice quizzes**. The default port is 4317. If it is busy, run `npm start -- --port 4318`. Press Ctrl+C to stop the server.
 Use the `127.0.0.1` address and port printed at startup for both the browser and API.
 
-The server validates packages in `./published` at startup and on each quiz API request. Use `--published` to select another directory. The server reports unreadable files, invalid packages, and duplicate quiz IDs in the terminal. A new request sees completed exports and withdrawals without a server restart.
+On a fresh checkout with no `./published` directory, `npm start` prepares three synthetic quizzes and their original evidence in a temporary workspace. The files are available for the session and are removed on shutdown. Git is required for the synthetic workspace.
+
+For your own quizzes, `npm start` uses an existing `./published` directory. Use `--config ./quiz.config.json` to use the project's published path and port, or override them with `--published` and `--port`. An explicitly selected empty or missing directory yields an empty catalogue. The server validates packages at startup and on each quiz API request, and reports invalid packages in the terminal.
 
 Select **Start quiz** to load the approved package into the browser. Choose one option on single-answer questions or select all that apply on multiple-answer questions. **Previous** and **Next** preserve choices during the open attempt. On the last question, select **Submit quiz** to review the unanswered count before confirming. **Quiz results** shows the score, selected and correct answers, explanations, and recorded source locations. **Try again** starts a fresh attempt with the currently published package. The attempt stays in the current tab and source freshness is unchecked.
 

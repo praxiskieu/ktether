@@ -43,6 +43,15 @@ test("requires a nonempty list of questions, question IDs, and cited sources", (
   expect(validate({ ...publishedQuiz, sourceFiles: [] })).toBe(false);
 });
 
+test("requires quiz IDs that can be exported and routed", () => {
+  const withId = (id: string) => ({ ...publishedQuiz, quiz: { ...publishedQuiz.quiz, id } });
+  expect(validate(withId("A".repeat(120))), ajv.errorsText(validate.errors)).toBe(true);
+  for (const id of ["A".repeat(121), "-leading", "nested/path", "spaces here", "new-line\n"]) {
+    expect(validate(withId(id))).toBe(false);
+    expect(validate.errors).toContainEqual(expect.objectContaining({ instancePath: "/quiz/id" }));
+  }
+});
+
 test.each(reviewedQuiz.questions.slice(1))("rejects a question with review state $review.status", (question) => {
   expect(validate({
     ...publishedQuiz,

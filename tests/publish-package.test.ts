@@ -1,4 +1,4 @@
-import { lstat, readFile, readdir, rename, rm, symlink, writeFile } from "node:fs/promises";
+import { lstat, readFile, readdir, rename, rm, symlink, unlink, writeFile } from "node:fs/promises";
 import { basename, dirname, extname, join } from "node:path";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { createRetryRunbookFixtures } from "../examples/retry-runbook/create-fixtures.mjs";
@@ -178,4 +178,19 @@ test("serializes competing publishes and leaves a valid destination", async () =
   expect(valueOf(validatePackageJson(await readFile(destination, "utf8"), "published")))
     .toEqual(successes[0]!.value.package);
   expect(await readdir(dirname(destination))).toEqual(["retry-quiz.json", "retry.json"]);
+});
+
+test("preserves a locked publication and allows a retry after operator recovery", async () => {
+  const before = await publishInitial();
+  const lock = join(dirname(destination), `.${basename(destination)}.export-lock`);
+  await writeFile(lock, "", { flag: "wx" });
+  expect(await publishApprovedPackage(document, { configPath })).toMatchObject({
+    ok: false, issues: [{ code: "export_write_conflict" }],
+  });
+  expect((await lstat(lock)).isFile()).toBe(true);
+  expect(await readFile(destination)).toEqual(before);
+
+  await unlink(lock);
+  expect(await publishApprovedPackage(document, { configPath })).toMatchObject({ ok: true });
+  expect(await readFile(destination)).toEqual(before);
 });

@@ -22,6 +22,7 @@ import { publishedQuiz } from "./fixtures/published-quiz.js";
 const run = promisify(execFile);
 const entry = fileURLToPath(new URL("../apps/server/dist/index.js", import.meta.url));
 const demo = fileURLToPath(new URL("../examples/retry-runbook/demo.mjs", import.meta.url));
+const start = fileURLToPath(new URL("../scripts/start.mjs", import.meta.url));
 const host = "127.0.0.1";
 
 async function availablePort() {
@@ -34,9 +35,9 @@ async function availablePort() {
   return String(address.port);
 }
 
-test("npm start forwards help to the production server", async () => {
+test("npm start documents the configuration and server arguments", async () => {
   const { stdout, stderr } = await run("npm", ["--silent", "start", "--", "--help"]);
-  expect(stdout).toContain("npm start -- [--published <directory>] [--port <1-65535>]");
+  expect(stdout).toContain("npm start -- [--config <file>] [--published <directory>] [--port <1-65535>]");
   expect(stderr).toBe("");
 });
 
@@ -47,13 +48,16 @@ test.each(["0", "65536", "4317.5", "0x10"])("rejects an invalid port (%s)", asyn
   });
 });
 
-test("starts the demo with only synthetic input and removes its workspace on SIGINT", async () => {
+test.each([
+  ["demo", demo],
+  ["start without a published directory", start],
+])("%s serves synthetic evidence and removes its workspace on SIGINT", async (_label, script) => {
   const directory = await mkdtemp(join(await realpath(tmpdir()), "quiz-demo-test-"));
   const port = await availablePort();
   const url = `http://${host}:${port}`;
   const sentinel = join(directory, "quiz.config.json");
   await writeFile(sentinel, "existing user file");
-  const child = spawn(process.execPath, [demo, "--port", port], {
+  const child = spawn(process.execPath, [script, "--port", port], {
     cwd: directory,
     env: { PATH: process.env.PATH, TMPDIR: directory },
     stdio: ["ignore", "pipe", "pipe"],
@@ -115,6 +119,52 @@ test("starts the demo with only synthetic input and removes its workspace on SIG
   } finally {
     child.kill("SIGTERM");
     await stopped;
+    await rm(directory, { recursive: true, force: true });
+  }
+}, 15000);
+
+test("uses the configured port and package directory and accepts explicit overrides", async () => {
+  const directory = await mkdtemp(join(tmpdir(), "quiz-start-config-"));
+  const port = await availablePort();
+  const config = join(directory, "quiz.config.json");
+  try {
+    await writeFile(config, JSON.stringify({
+      projectId: "synthetic-start",
+      sourceRoots: [{ id: "offline", path: join(directory, "missing-source") }],
+      selectedPaths: [{ rootId: "offline", path: "." }],
+      topic: draftQuiz.topic,
+      requestedQuestionCount: 1,
+      paths: { inputs: "inputs", drafts: "drafts", published: "selected" },
+      server: { port: Number(port) },
+    }));
+    await mkdir(join(directory, "selected"));
+    // An unsafe entry in the configured directory reports a diagnostic during startup.
+    await writeFile(join(directory, "selected", "invalid.json"), "{");
+    for (const overrides of [[], ["--port", await availablePort(), "--published", "missing"]]) {
+      const expectedPort = overrides[1] ?? port;
+      const server = spawn(process.execPath, [start, "--config", config, ...overrides], {
+        cwd: directory,
+        stdio: ["ignore", "pipe", "pipe"],
+      });
+      const stopped = once(server, "close");
+      let diagnostics = "";
+      server.stderr.setEncoding("utf8").on("data", (chunk: string) => { diagnostics += chunk; });
+      try {
+        const [message] = await Promise.race([
+          once(server.stdout, "data", { signal: AbortSignal.timeout(7000) }),
+          stopped.then(([code]) => { throw new Error(`Server exited during startup (${code}). ${diagnostics}`); }),
+        ]);
+        const url = `http://${host}:${expectedPort}`;
+        expect(String(message)).toContain(`Quiz server listening at ${url}`);
+        expect(await (await fetch(`${url}/api/v1/quizzes`)).json()).toEqual([]);
+        if (overrides.length) expect(diagnostics).toBe("");
+        else expect(diagnostics).toContain("published_file_invalid");
+      } finally {
+        server.kill("SIGTERM");
+        await stopped;
+      }
+    }
+  } finally {
     await rm(directory, { recursive: true, force: true });
   }
 }, 15000);
