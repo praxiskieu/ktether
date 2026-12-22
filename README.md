@@ -22,7 +22,7 @@ The local application includes source collection, draft validation, review, expo
 
 The [synthetic quiz library](examples/synthetic-topics/README.md) covers retry procedure, deployment rollback, and incident handoff. The [retry-runbook example](examples/retry-runbook/README.md) also provides invalid contract fixtures.
 
-The selected project license is [Apache-2.0](LICENSE). See the [project notice](NOTICE) for attribution status and the [third-party notices](THIRD_PARTY_NOTICES.md) for dependency and design credits.
+Ktether's project-authored code, documentation, and synthetic examples use the [MIT License](LICENSE). Keep the copyright and license notices when redistributing copies or substantial portions. See the [project notice](NOTICE) and [third-party notices](THIRD_PARTY_NOTICES.md) for attribution.
 
 The application uses TypeScript, Node.js 26 LTS, npm workspaces, a local Fastify server, and React. Ubuntu 24.04 and macOS 14+ are release targets. The [runbook records the environments exercised](docs/DEPLOYMENT_RUNBOOK.md#verification-status).
 

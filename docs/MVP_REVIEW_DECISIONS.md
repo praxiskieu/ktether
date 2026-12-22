@@ -62,7 +62,7 @@ The architecture decisions below are selected for implementation. Their acceptan
 | Pilot handoff | Same machine for v0.1, explicitly scheduled with pilot learners; portable learner bundles enter v0.2 | Three pilot teams accept the handoff; inability to recruit on this basis triggers the v0.2 decision before broader launch |
 | Reviewer policy | Independent engineer for real-content pilot; self-review allowed for synthetic examples and personal use | Coordinator records creator/reviewer separation for every real pilot quiz; no identity-authentication claim |
 | Backup | Required operator-provided directory outside project and original source roots, on an approved separate device or managed backup volume; fail backup if absent | Manifest with hashes, atomic snapshot, and successful restore to a new workspace on each supported OS |
-| Public source license | Apache-2.0 for newly authored project code and synthetic examples | License and copyright ownership recorded before public release; third-party components retain their own notices |
+| Public source license | MIT for project-authored code, documentation, and synthetic examples | Record copyright ownership before public release and preserve third-party notices |
 
 ## Pilot decision
 

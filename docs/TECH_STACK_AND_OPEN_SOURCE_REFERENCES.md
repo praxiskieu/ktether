@@ -65,7 +65,7 @@ Build the small local application around the agreed evidence and review contract
 ## Open-source release plan
 
 - Publish a working local example, installation guide, JSON Schema, agent instructions, and the small validator/exporter before adding more connectors.
-- Select **Apache-2.0** for newly authored project code and synthetic examples. Add the full license and record copyright ownership before release; preserve third-party notices.
+- Use **MIT** for project-authored code, documentation, and synthetic examples. Record copyright ownership before release and preserve third-party notices.
 - Keep sample inputs synthetic. Never commit private repositories, prompts containing private source text, draft quizzes from company systems, credentials, or real local source paths.
 - Define contribution rules, a security-reporting contact, and which changes require a new JSON `schemaVersion`.
 - Judge interest by actual runs and contributions from engineering teams, particularly whether people can review generated questions and find ones affected by source changes. Stars alone do not prove that the workflow is useful.
@@ -90,5 +90,5 @@ Open source makes the tool available for local adoption and feedback. It does no
 - [Ajv documentation](https://ajv.js.org/).
 - [React documentation](https://react.dev/) and [Vite documentation](https://vite.dev/).
 - [Vitest documentation](https://vitest.dev/) and [Playwright documentation](https://playwright.dev/).
-- [Open Source Initiative: Apache-2.0 license](https://opensource.org/license/apache-2-0) and [OSI FAQ on commercial use](https://opensource.org/faq).
+- [Open Source Initiative MIT License](https://opensource.org/license/mit) and [OSI FAQ on commercial use](https://opensource.org/faq).
 - Project README and license links in the comparison table above.

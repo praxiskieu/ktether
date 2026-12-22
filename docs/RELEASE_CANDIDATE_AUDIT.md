@@ -38,7 +38,7 @@ The scan covers the candidate's local tracked samples and available media. The r
 
 ## Release controls and handoff
 
-- **License and notices.** The [Apache-2.0 text](../LICENSE), [project notice](../NOTICE), and [third-party notices](../THIRD_PARTY_NOTICES.md) are present. The owner still needs to confirm copyright and release authority. [MVP-053](MVP_TASKS.md#mvp-053)
+- **License and notices.** The candidate used Apache-2.0. The project has since selected the [MIT License](../LICENSE), retained its [project notice](../NOTICE), and preserved its [third-party notices](../THIRD_PARTY_NOTICES.md). The owner still needs to confirm copyright and release authority. [MVP-053](MVP_TASKS.md#mvp-053)
 - **Contributor workflow.** The [contributor walkthrough](../CONTRIBUTING.md), [bug form](../.github/ISSUE_TEMPLATE/bug-report.yml), [feature form](../.github/ISSUE_TEMPLATE/feature-request.yml), and [pull request template](../.github/pull_request_template.md) have local verification. Native walkthrough evidence and hosted template rendering are pending. [MVP-054](MVP_TASKS.md#mvp-054), [MVP-055](MVP_TASKS.md#mvp-055)
 - **Security intake.** [SECURITY.md](../SECURITY.md) currently lists no supported releases. The repository owner needs to verify external reporting and private receipt before listing an intake route as verified. [MVP-056](MVP_TASKS.md#mvp-056)
 - **Public media.** The [synthetic recording and screenshots](../assets/demo/README.md) are prepared for a later release. [MVP-057](MVP_TASKS.md#mvp-057)

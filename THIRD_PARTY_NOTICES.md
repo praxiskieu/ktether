@@ -1,6 +1,6 @@
 # Third-party notices and attribution
 
-The [project license](LICENSE) contains the full Apache License 2.0 selected for project-authored code and synthetic examples. See [NOTICE](NOTICE) for the project attribution status.
+The [project license](LICENSE) contains the full MIT License for project-authored code, documentation, and synthetic examples. Third-party components retain the licenses listed below. See [NOTICE](NOTICE) for project attribution.
 
 ## Browser build
 
@@ -8,7 +8,7 @@ The [Vite build configuration](apps/web/vite.config.mjs) emits these notices wit
 
 | Asset | Contents |
 | --- | --- |
-| `assets/project-license.txt` | The root Apache-2.0 license. |
+| `assets/project-license.txt` | The root MIT License. |
 | `assets/project-notice.txt` | The root project notice. |
 | `assets/third-party-licenses.md` | License texts for bundled npm modules, including React, React DOM, and Scheduler. Vite generates this from the resolved bundle. |
 | `assets/vite-license.md` | The upstream Vite license and notices. The browser bundle includes Vite's module preload helper. |
