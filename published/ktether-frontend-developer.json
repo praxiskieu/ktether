@@ -1,0 +1,2328 @@
+{
+  "schemaVersion": "1",
+  "topic": {
+    "id": "ktether-frontend-developer",
+    "title": "Ktether frontend development",
+    "product": "Ktether",
+    "audience": "Frontend developer",
+    "learningGoal": "Explain and maintain Ktether learner flows, React state, accessibility, and browser tests."
+  },
+  "questions": [
+    {
+      "id": "fe-01",
+      "quizId": "ktether-frontend-developer",
+      "type": "single_answer",
+      "prompt": "The catalogue endpoint responds with HTTP 503. What happens before the client reads a quiz list?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "It parses the response and displays its contents as a catalogue."
+        },
+        {
+          "id": "b",
+          "text": "It treats the response as a catalogue load failure."
+        },
+        {
+          "id": "c",
+          "text": "It retries the detail endpoint for the first quiz."
+        },
+        {
+          "id": "d",
+          "text": "It treats the response as a successfully loaded empty catalogue."
+        }
+      ],
+      "correctChoiceIds": [
+        "b"
+      ],
+      "explanation": "The catalogue loader checks response.ok before parsing JSON, so an unsuccessful response enters the error path.",
+      "sourceRefs": [
+        {
+          "sourceFileId": "source-0ba6061945446e086bf6ba5ccd9b1efd",
+          "sourceVersion": "sha256:488f58b271f8d914802d6ec9db5f6412bcfeafb7ffbed4f569317fc62d481b0c",
+          "lineStart": 27,
+          "lineEnd": 43
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewerName": "praxiskieu",
+        "reviewedAt": "2026-12-24T08:41:22.719Z",
+        "contentDigest": "sha256:608732a46556e17c079651a4c9002492a84c915fb482ac8586f7f86445db9b91"
+      }
+    },
+    {
+      "id": "fe-02",
+      "quizId": "ktether-frontend-developer",
+      "type": "multiple_answer",
+      "prompt": "Which two behaviors keep a superseded catalogue request from updating the current screen?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "The next catalogue request waits for the old response to update the screen."
+        },
+        {
+          "id": "b",
+          "text": "The loader checks the abort signal before updating ready or error state."
+        },
+        {
+          "id": "c",
+          "text": "The effect cleanup aborts the previous request."
+        },
+        {
+          "id": "d",
+          "text": "The loader saves every response in localStorage."
+        }
+      ],
+      "correctChoiceIds": [
+        "b",
+        "c"
+      ],
+      "explanation": "Cancellation stops pending requests, and the abort checks guard state updates even if a response or error arrives late.",
+      "sourceRefs": [
+        {
+          "sourceFileId": "source-0ba6061945446e086bf6ba5ccd9b1efd",
+          "sourceVersion": "sha256:488f58b271f8d914802d6ec9db5f6412bcfeafb7ffbed4f569317fc62d481b0c",
+          "lineStart": 27,
+          "lineEnd": 46
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewerName": "praxiskieu",
+        "reviewedAt": "2026-12-24T08:41:22.719Z",
+        "contentDigest": "sha256:221bc14c6fd982d80f4c911124a08c07621467c9e94c7189901b3aae9e2067d9"
+      }
+    },
+    {
+      "id": "fe-03",
+      "quizId": "ktether-frontend-developer",
+      "type": "single_answer",
+      "prompt": "A learner double-clicks Start quiz before the first detail response arrives. What prevents a second request?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "The existing abort controller in the opening ref makes the second handler call return early."
+        },
+        {
+          "id": "b",
+          "text": "The browser automatically merges two detail fetches with the same URL."
+        },
+        {
+          "id": "c",
+          "text": "The catalogue effect aborts the first detail request and starts another."
+        },
+        {
+          "id": "d",
+          "text": "The first callback waits for React to remove the button from the DOM."
+        }
+      ],
+      "correctChoiceIds": [
+        "a"
+      ],
+      "explanation": "The detail handler sets the ref before awaiting the fetch, so a second invocation sees an in-flight request immediately.",
+      "sourceRefs": [
+        {
+          "sourceFileId": "source-0ba6061945446e086bf6ba5ccd9b1efd",
+          "sourceVersion": "sha256:488f58b271f8d914802d6ec9db5f6412bcfeafb7ffbed4f569317fc62d481b0c",
+          "lineStart": 62,
+          "lineEnd": 85
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewerName": "praxiskieu",
+        "reviewedAt": "2026-12-24T08:41:22.719Z",
+        "contentDigest": "sha256:28fbfb5e76b3fb4c6ee4a9eb9e9c50a7890e6b282efb1a6dc9573447ad2de5b0"
+      }
+    },
+    {
+      "id": "fe-04",
+      "quizId": "ktether-frontend-developer",
+      "type": "single_answer",
+      "prompt": "A quiz was withdrawn after its row appeared in the catalogue. How does the client classify its HTTP 404 detail response?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "It sets the detail request to the missing state."
+        },
+        {
+          "id": "b",
+          "text": "It puts the detail request in the general transport error state."
+        },
+        {
+          "id": "c",
+          "text": "It restores the quiz from the last successful catalogue response."
+        },
+        {
+          "id": "d",
+          "text": "It treats the entire catalogue as empty."
+        }
+      ],
+      "correctChoiceIds": [
+        "a"
+      ],
+      "explanation": "The detail loader handles status 404 before the general response error check.",
+      "sourceRefs": [
+        {
+          "sourceFileId": "source-0ba6061945446e086bf6ba5ccd9b1efd",
+          "sourceVersion": "sha256:488f58b271f8d914802d6ec9db5f6412bcfeafb7ffbed4f569317fc62d481b0c",
+          "lineStart": 67,
+          "lineEnd": 91
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewerName": "praxiskieu",
+        "reviewedAt": "2026-12-24T08:41:22.719Z",
+        "contentDigest": "sha256:7891443234ef7b25d124e6cec3fddb16471378443a31dc84ec6fcc8e1671bac5"
+      }
+    },
+    {
+      "id": "fe-05",
+      "quizId": "ktether-frontend-developer",
+      "type": "multiple_answer",
+      "prompt": "Which two actions does reloading the catalogue perform before requesting a fresh list?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "It clears the current attempt and returns the detail request to idle."
+        },
+        {
+          "id": "b",
+          "text": "It preserves the submitted result in localStorage."
+        },
+        {
+          "id": "c",
+          "text": "It fetches the last opened quiz again before requesting the list."
+        },
+        {
+          "id": "d",
+          "text": "It aborts any in-flight quiz detail request."
+        }
+      ],
+      "correctChoiceIds": [
+        "a",
+        "d"
+      ],
+      "explanation": "The reload handler resets attempt and detail state, sets the catalogue to loading, and increments the catalogue request counter.",
+      "sourceRefs": [
+        {
+          "sourceFileId": "source-0ba6061945446e086bf6ba5ccd9b1efd",
+          "sourceVersion": "sha256:488f58b271f8d914802d6ec9db5f6412bcfeafb7ffbed4f569317fc62d481b0c",
+          "lineStart": 46,
+          "lineEnd": 60
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewerName": "praxiskieu",
+        "reviewedAt": "2026-12-24T08:41:22.719Z",
+        "contentDigest": "sha256:9d65ad5583ed399e1686435bbf664c60ec3a59028718bc8704a5575e511c653c"
+      }
+    },
+    {
+      "id": "fe-06",
+      "quizId": "ktether-frontend-developer",
+      "type": "single_answer",
+      "prompt": "What happens if the frontend entry point cannot find the root DOM element?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "It renders a separate error component into the header."
+        },
+        {
+          "id": "b",
+          "text": "It mounts the React app to the document body."
+        },
+        {
+          "id": "c",
+          "text": "It appends a new root element to the body."
+        },
+        {
+          "id": "d",
+          "text": "It throws an error before mounting the React app."
+        }
+      ],
+      "correctChoiceIds": [
+        "d"
+      ],
+      "explanation": "The entry point looks up the root element and throws when that lookup returns null.",
+      "sourceRefs": [
+        {
+          "sourceFileId": "source-bed34492e8bec49394918da58b2ea402",
+          "sourceVersion": "sha256:a0d102beffec305218cfacb2c51e6ed393cbf74eb8a73b8a14a26084d06b696c",
+          "lineStart": 1,
+          "lineEnd": 7
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewerName": "praxiskieu",
+        "reviewedAt": "2026-12-24T08:41:22.719Z",
+        "contentDigest": "sha256:4526976706d5ea6aece1a649e978e196285dab9c3685edefd70bee8443094ef8"
+      }
+    },
+    {
+      "id": "fe-07",
+      "quizId": "ktether-frontend-developer",
+      "type": "single_answer",
+      "prompt": "The catalogue API succeeds and returns an empty quiz array. Which action is offered?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Start a blank practice attempt."
+        },
+        {
+          "id": "b",
+          "text": "Restore the last attempt from local storage."
+        },
+        {
+          "id": "c",
+          "text": "Retry the first quiz detail request."
+        },
+        {
+          "id": "d",
+          "text": "Reload catalogue."
+        }
+      ],
+      "correctChoiceIds": [
+        "d"
+      ],
+      "explanation": "The ready-but-empty branch explains that a reviewed quiz must be exported and offers Reload catalogue.",
+      "sourceRefs": [
+        {
+          "sourceFileId": "source-0ba6061945446e086bf6ba5ccd9b1efd",
+          "sourceVersion": "sha256:488f58b271f8d914802d6ec9db5f6412bcfeafb7ffbed4f569317fc62d481b0c",
+          "lineStart": 114,
+          "lineEnd": 134
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewerName": "praxiskieu",
+        "reviewedAt": "2026-12-24T08:41:22.719Z",
+        "contentDigest": "sha256:e0aa1d3bd0b57c315c5cf11f8fb609fdd6b2827b4c947667984ecc4dbcc0f54d"
+      }
+    },
+    {
+      "id": "fe-08",
+      "quizId": "ktether-frontend-developer",
+      "type": "multiple_answer",
+      "prompt": "Which two pieces of information does the learner get from the catalogue before opening a quiz?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "A list of the learner’s previous scores."
+        },
+        {
+          "id": "b",
+          "text": "The correct choices for every question."
+        },
+        {
+          "id": "c",
+          "text": "The learning goal and a count of available questions."
+        },
+        {
+          "id": "d",
+          "text": "A Reviewed label whose note says reviewer identity and source freshness are unchecked."
+        }
+      ],
+      "correctChoiceIds": [
+        "c",
+        "d"
+      ],
+      "explanation": "Catalogue rows display the learning goal and summary metadata, and the note explains what the review label establishes.",
+      "sourceRefs": [
+        {
+          "sourceFileId": "source-0ba6061945446e086bf6ba5ccd9b1efd",
+          "sourceVersion": "sha256:488f58b271f8d914802d6ec9db5f6412bcfeafb7ffbed4f569317fc62d481b0c",
+          "lineStart": 135,
+          "lineEnd": 157
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewerName": "praxiskieu",
+        "reviewedAt": "2026-12-24T08:41:22.719Z",
+        "contentDigest": "sha256:30b548f50d7717165f5e63d3ca1689b2fc9bc1afef372362ae2641fd0ed524c4"
+      }
+    },
+    {
+      "id": "fe-09",
+      "quizId": "ktether-frontend-developer",
+      "type": "single_answer",
+      "prompt": "Two quiz rows both show Start quiz. What helps a screen-reader user tell their buttons apart?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Each button gets an accessible name from its position in the list."
+        },
+        {
+          "id": "b",
+          "text": "Each button uses the number of questions as its accessible name."
+        },
+        {
+          "id": "c",
+          "text": "Each button’s accessible name includes the quiz title."
+        },
+        {
+          "id": "d",
+          "text": "Each button has the same accessible name as its visible text."
+        }
+      ],
+      "correctChoiceIds": [
+        "c"
+      ],
+      "explanation": "The button’s aria-label combines Start quiz with the specific quiz title.",
+      "sourceRefs": [
+        {
+          "sourceFileId": "source-0ba6061945446e086bf6ba5ccd9b1efd",
+          "sourceVersion": "sha256:488f58b271f8d914802d6ec9db5f6412bcfeafb7ffbed4f569317fc62d481b0c",
+          "lineStart": 135,
+          "lineEnd": 154
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewerName": "praxiskieu",
+        "reviewedAt": "2026-12-24T08:41:22.719Z",
+        "contentDigest": "sha256:a84ff8cd383dd713df2eb2dfebc9c30c51e71d9a39067f05a51ef0459d2792da"
+      }
+    },
+    {
+      "id": "fe-10",
+      "quizId": "ktether-frontend-developer",
+      "type": "single_answer",
+      "prompt": "When the native submission dialog first opens, where does the component move keyboard focus?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "To the page’s main heading."
+        },
+        {
+          "id": "b",
+          "text": "To Keep answering."
+        },
+        {
+          "id": "c",
+          "text": "To Submit quiz."
+        },
+        {
+          "id": "d",
+          "text": "To the first choice in the question."
+        }
+      ],
+      "correctChoiceIds": [
+        "b"
+      ],
+      "explanation": "The component calls showModal and then focuses the cancellation button.",
+      "sourceRefs": [
+        {
+          "sourceFileId": "source-517d7af1e4af28fad7eaa1c59059f763",
+          "sourceVersion": "sha256:ea469aa64379e55005f2736e4699935d427f03162bca1c55e670b0606cfc3eb6",
+          "lineStart": 11,
+          "lineEnd": 25
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewerName": "praxiskieu",
+        "reviewedAt": "2026-12-24T08:41:22.719Z",
+        "contentDigest": "sha256:ced143031ff9901f2ef6d54977fc846ba8a6cd094963abfc072f47f2a1f26bd3"
+      }
+    },
+    {
+      "id": "fe-11",
+      "quizId": "ktether-frontend-developer",
+      "type": "multiple_answer",
+      "prompt": "Which two keyboard behaviors does the confirmation dialog implement at its focus boundaries?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Tab on the confirmation button moves focus to Keep answering."
+        },
+        {
+          "id": "b",
+          "text": "Tab on the confirmation button moves focus to the question behind the dialog."
+        },
+        {
+          "id": "c",
+          "text": "Shift+Tab on Keep answering moves focus to the confirmation button."
+        },
+        {
+          "id": "d",
+          "text": "Shift+Tab on Keep answering closes the dialog."
+        }
+      ],
+      "correctChoiceIds": [
+        "a",
+        "c"
+      ],
+      "explanation": "The keydown handler prevents the default Tab action at those boundaries and moves focus to the other dialog button.",
+      "sourceRefs": [
+        {
+          "sourceFileId": "source-517d7af1e4af28fad7eaa1c59059f763",
+          "sourceVersion": "sha256:ea469aa64379e55005f2736e4699935d427f03162bca1c55e670b0606cfc3eb6",
+          "lineStart": 28,
+          "lineEnd": 42
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewerName": "praxiskieu",
+        "reviewedAt": "2026-12-24T08:41:22.719Z",
+        "contentDigest": "sha256:b15dc43fb7055b69e3935878977e5209e62276ea2a4ac176aca07bfa386b1551"
+      }
+    },
+    {
+      "id": "fe-12",
+      "quizId": "ktether-frontend-developer",
+      "type": "single_answer",
+      "prompt": "A learner presses Escape while the confirmation dialog is open. Which path does the component use?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "The quiz’s Previous action."
+        },
+        {
+          "id": "b",
+          "text": "A separate handler that resets all selections."
+        },
+        {
+          "id": "c",
+          "text": "The same cancellation handler as Keep answering."
+        },
+        {
+          "id": "d",
+          "text": "The confirmation handler, after closing the dialog."
+        }
+      ],
+      "correctChoiceIds": [
+        "c"
+      ],
+      "explanation": "The dialog’s onCancel handler prevents the native default and calls the shared function that closes the dialog and invokes onCancel.",
+      "sourceRefs": [
+        {
+          "sourceFileId": "source-517d7af1e4af28fad7eaa1c59059f763",
+          "sourceVersion": "sha256:ea469aa64379e55005f2736e4699935d427f03162bca1c55e670b0606cfc3eb6",
+          "lineStart": 20,
+          "lineEnd": 47
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewerName": "praxiskieu",
+        "reviewedAt": "2026-12-24T08:41:22.719Z",
+        "contentDigest": "sha256:41b92722bc250e2d2e19e38da927db13a9fc257e5f43e08d6606d7ffdae56d64"
+      }
+    },
+    {
+      "id": "fe-13",
+      "quizId": "ktether-frontend-developer",
+      "type": "multiple_answer",
+      "prompt": "Which two attributes connect the confirmation dialog to its title and message?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "aria-labelledby points to the dialog heading."
+        },
+        {
+          "id": "b",
+          "text": "aria-labelledby points to the confirm button."
+        },
+        {
+          "id": "c",
+          "text": "aria-describedby points to the message paragraph."
+        },
+        {
+          "id": "d",
+          "text": "aria-describedby points to the answer choices behind the dialog."
+        }
+      ],
+      "correctChoiceIds": [
+        "a",
+        "c"
+      ],
+      "explanation": "The component uses a generated identifier to associate the native dialog with its visible title and message.",
+      "sourceRefs": [
+        {
+          "sourceFileId": "source-517d7af1e4af28fad7eaa1c59059f763",
+          "sourceVersion": "sha256:ea469aa64379e55005f2736e4699935d427f03162bca1c55e670b0606cfc3eb6",
+          "lineStart": 27,
+          "lineEnd": 50
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewerName": "praxiskieu",
+        "reviewedAt": "2026-12-24T08:41:22.719Z",
+        "contentDigest": "sha256:e484b85ff01f3d9406295886bf5c9e44353623127c3796dd11a2e85231ca1ffd"
+      }
+    },
+    {
+      "id": "fe-14",
+      "quizId": "ktether-frontend-developer",
+      "type": "single_answer",
+      "prompt": "What does the confirmation button do before invoking the caller’s onConfirm callback?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "It reopens the dialog and briefly disables the cancel button."
+        },
+        {
+          "id": "b",
+          "text": "It invokes onCancel and then moves focus to the previous question."
+        },
+        {
+          "id": "c",
+          "text": "It checks that the dialog is still open and closes it."
+        },
+        {
+          "id": "d",
+          "text": "It submits a native form and reloads the page."
+        }
+      ],
+      "correctChoiceIds": [
+        "c"
+      ],
+      "explanation": "The event handler returns when the dialog is closed, otherwise it closes the dialog and invokes the callback.",
+      "sourceRefs": [
+        {
+          "sourceFileId": "source-517d7af1e4af28fad7eaa1c59059f763",
+          "sourceVersion": "sha256:ea469aa64379e55005f2736e4699935d427f03162bca1c55e670b0606cfc3eb6",
+          "lineStart": 50,
+          "lineEnd": 64
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewerName": "praxiskieu",
+        "reviewedAt": "2026-12-24T08:41:22.719Z",
+        "contentDigest": "sha256:030fa9bc542eb456c45d4dcdd69e3118a189a7553cfc42ae1a1ad8881fba477b"
+      }
+    },
+    {
+      "id": "fe-15",
+      "quizId": "ktether-frontend-developer",
+      "type": "single_answer",
+      "prompt": "If the package’s questions array is stored in a different order, how does the attempt choose the next question?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "It looks up the ID at the current position in quiz.questionIds."
+        },
+        {
+          "id": "b",
+          "text": "It sorts question IDs alphabetically before each render."
+        },
+        {
+          "id": "c",
+          "text": "It uses the next index directly in the questions array."
+        },
+        {
+          "id": "d",
+          "text": "It advances through the order in which choices were selected."
+        }
+      ],
+      "correctChoiceIds": [
+        "a"
+      ],
+      "explanation": "The attempt takes the ID at the current position in the quiz’s ordered list and finds the matching question record.",
+      "sourceRefs": [
+        {
+          "sourceFileId": "source-1e3cdd091e509a281184fa8acd3e73aa",
+          "sourceVersion": "sha256:e630e944ca1cf69ec6ab10f6b67e7c9f6fcb508af4305ef9a55dfd052c3bb3ca",
+          "lineStart": 12,
+          "lineEnd": 31
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewerName": "praxiskieu",
+        "reviewedAt": "2026-12-24T08:41:22.719Z",
+        "contentDigest": "sha256:a5bbaa4354d8ffb2dd5cf51edb8e12897f3b4afd3c4892eb9f81695ca56ab06d"
+      }
+    },
+    {
+      "id": "fe-16",
+      "quizId": "ktether-frontend-developer",
+      "type": "single_answer",
+      "prompt": "Which value supplies the answered count in the current attempt?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "The number of results marked correct."
+        },
+        {
+          "id": "b",
+          "text": "The current question position plus one."
+        },
+        {
+          "id": "c",
+          "text": "The sum of all selected choice IDs."
+        },
+        {
+          "id": "d",
+          "text": "The number of question IDs in the selections map."
+        }
+      ],
+      "correctChoiceIds": [
+        "d"
+      ],
+      "explanation": "The component uses selections.size, so a multiple-answer question counts once regardless of how many choices were selected.",
+      "sourceRefs": [
+        {
+          "sourceFileId": "source-1e3cdd091e509a281184fa8acd3e73aa",
+          "sourceVersion": "sha256:e630e944ca1cf69ec6ab10f6b67e7c9f6fcb508af4305ef9a55dfd052c3bb3ca",
+          "lineStart": 23,
+          "lineEnd": 35
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewerName": "praxiskieu",
+        "reviewedAt": "2026-12-24T08:41:22.719Z",
+        "contentDigest": "sha256:45c44e7bdcfd7990ac57dde926559328319b6cd6d30e625db45bd8c910014f6e"
+      }
+    },
+    {
+      "id": "fe-17",
+      "quizId": "ktether-frontend-developer",
+      "type": "single_answer",
+      "prompt": "What happens if the navigation handler is asked to move past the first or last question?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "It clears the attempt before navigating."
+        },
+        {
+          "id": "b",
+          "text": "It switches to the other end of the quiz."
+        },
+        {
+          "id": "c",
+          "text": "It allows the index to go out of range and shows a loading state."
+        },
+        {
+          "id": "d",
+          "text": "It clamps the resulting position to the valid range."
+        }
+      ],
+      "correctChoiceIds": [
+        "d"
+      ],
+      "explanation": "The handler limits the new position to the range from zero through the last index in quiz.questionIds.",
+      "sourceRefs": [
+        {
+          "sourceFileId": "source-1e3cdd091e509a281184fa8acd3e73aa",
+          "sourceVersion": "sha256:e630e944ca1cf69ec6ab10f6b67e7c9f6fcb508af4305ef9a55dfd052c3bb3ca",
+          "lineStart": 45,
+          "lineEnd": 50
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewerName": "praxiskieu",
+        "reviewedAt": "2026-12-24T08:41:22.719Z",
+        "contentDigest": "sha256:bcd2d235df10610a7504afc6701b5c76d29bae3f9cffba8d968c4c7a95796027"
+      }
+    },
+    {
+      "id": "fe-18",
+      "quizId": "ktether-frontend-developer",
+      "type": "single_answer",
+      "prompt": "A learner selects option B after previously selecting option A on a single-answer question. What is saved for that question?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Both options, in the order selected."
+        },
+        {
+          "id": "b",
+          "text": "Only option B."
+        },
+        {
+          "id": "c",
+          "text": "Neither option, until the quiz is submitted."
+        },
+        {
+          "id": "d",
+          "text": "Only option A, because the first selection is retained."
+        }
+      ],
+      "correctChoiceIds": [
+        "b"
+      ],
+      "explanation": "The single-answer branch replaces the map entry with an array containing the newly selected choice.",
+      "sourceRefs": [
+        {
+          "sourceFileId": "source-1e3cdd091e509a281184fa8acd3e73aa",
+          "sourceVersion": "sha256:e630e944ca1cf69ec6ab10f6b67e7c9f6fcb508af4305ef9a55dfd052c3bb3ca",
+          "lineStart": 51,
+          "lineEnd": 68
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewerName": "praxiskieu",
+        "reviewedAt": "2026-12-24T08:41:22.719Z",
+        "contentDigest": "sha256:f27c3d3008021a769de9dcf9e8a2025d33cf9164efa4957af969959769c8c5ba"
+      }
+    },
+    {
+      "id": "fe-19",
+      "quizId": "ktether-frontend-developer",
+      "type": "multiple_answer",
+      "prompt": "Which two rules apply to a multiple-answer question’s selections?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Unchecking the last choice removes the question’s entry from the map."
+        },
+        {
+          "id": "b",
+          "text": "Unchecking one choice removes every remaining choice for that question."
+        },
+        {
+          "id": "c",
+          "text": "Unchecking the last choice keeps an empty array in the map."
+        },
+        {
+          "id": "d",
+          "text": "Repeating a selected choice ID cannot create a duplicate in the set."
+        }
+      ],
+      "correctChoiceIds": [
+        "a",
+        "d"
+      ],
+      "explanation": "The handler updates a Set and deletes the map entry when that set is empty.",
+      "sourceRefs": [
+        {
+          "sourceFileId": "source-1e3cdd091e509a281184fa8acd3e73aa",
+          "sourceVersion": "sha256:e630e944ca1cf69ec6ab10f6b67e7c9f6fcb508af4305ef9a55dfd052c3bb3ca",
+          "lineStart": 55,
+          "lineEnd": 68
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewerName": "praxiskieu",
+        "reviewedAt": "2026-12-24T08:41:22.719Z",
+        "contentDigest": "sha256:a1f75316b79565b443658e5bb34af8cfacb8fe39a4475de3e175badc3b6816b8"
+      }
+    },
+    {
+      "id": "fe-20",
+      "quizId": "ktether-frontend-developer",
+      "type": "single_answer",
+      "prompt": "What is preserved when the learner confirms submission?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "A copy of the catalogue with the current index and title."
+        },
+        {
+          "id": "b",
+          "text": "A reference to the mutable selections map."
+        },
+        {
+          "id": "c",
+          "text": "Only the total score, with answers read later from the current selections map."
+        },
+        {
+          "id": "d",
+          "text": "A frozen snapshot of each question ID, selected choices, and correctness."
+        }
+      ],
+      "correctChoiceIds": [
+        "d"
+      ],
+      "explanation": "Submission freezes copied selections and result records, then retains the first saved result.",
+      "sourceRefs": [
+        {
+          "sourceFileId": "source-1e3cdd091e509a281184fa8acd3e73aa",
+          "sourceVersion": "sha256:e630e944ca1cf69ec6ab10f6b67e7c9f6fcb508af4305ef9a55dfd052c3bb3ca",
+          "lineStart": 70,
+          "lineEnd": 79
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewerName": "praxiskieu",
+        "reviewedAt": "2026-12-24T08:41:22.719Z",
+        "contentDigest": "sha256:1ed1e0050e882e40a26ccbd7707144b9e82c9fdb0916ffd7e0f0ca652d29765b"
+      }
+    },
+    {
+      "id": "fe-21",
+      "quizId": "ktether-frontend-developer",
+      "type": "single_answer",
+      "prompt": "Which function does the attempt call to score a submitted answer?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "The browser’s native form validation function."
+        },
+        {
+          "id": "b",
+          "text": "The shared isCorrectAnswer function."
+        },
+        {
+          "id": "c",
+          "text": "A server endpoint for scoring attempts."
+        },
+        {
+          "id": "d",
+          "text": "The catalogue’s questionCount helper."
+        }
+      ],
+      "correctChoiceIds": [
+        "b"
+      ],
+      "explanation": "The result snapshot records the return value of isCorrectAnswer for the question and its selected choice IDs.",
+      "sourceRefs": [
+        {
+          "sourceFileId": "source-1e3cdd091e509a281184fa8acd3e73aa",
+          "sourceVersion": "sha256:e630e944ca1cf69ec6ab10f6b67e7c9f6fcb508af4305ef9a55dfd052c3bb3ca",
+          "lineStart": 70,
+          "lineEnd": 79
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewerName": "praxiskieu",
+        "reviewedAt": "2026-12-24T08:41:22.719Z",
+        "contentDigest": "sha256:5ca51eba2213404c7c41c12f265689f4489ee1a454d93e81fd97ffe50ef1d575"
+      }
+    },
+    {
+      "id": "fe-22",
+      "quizId": "ktether-frontend-developer",
+      "type": "single_answer",
+      "prompt": "When does All quizzes ask a learner to confirm leaving an active attempt?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "When the learner reaches the last question, even with no selections."
+        },
+        {
+          "id": "b",
+          "text": "Only when all questions have been answered."
+        },
+        {
+          "id": "c",
+          "text": "Every time the learner opens a quiz from the catalogue."
+        },
+        {
+          "id": "d",
+          "text": "When at least one question has a selection."
+        }
+      ],
+      "correctChoiceIds": [
+        "d"
+      ],
+      "explanation": "The button opens the leave dialog if the answered count is positive and otherwise returns directly to the catalogue.",
+      "sourceRefs": [
+        {
+          "sourceFileId": "source-1e3cdd091e509a281184fa8acd3e73aa",
+          "sourceVersion": "sha256:e630e944ca1cf69ec6ab10f6b67e7c9f6fcb508af4305ef9a55dfd052c3bb3ca",
+          "lineStart": 83,
+          "lineEnd": 90
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewerName": "praxiskieu",
+        "reviewedAt": "2026-12-24T08:41:22.719Z",
+        "contentDigest": "sha256:1d37e1700f003fc63f46b27e8bdd2851a671f9969b9ec2109d843049ae8da677"
+      }
+    },
+    {
+      "id": "fe-23",
+      "quizId": "ktether-frontend-developer",
+      "type": "multiple_answer",
+      "prompt": "Which two controls or instructions match the question types?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Checkboxes are only available after the quiz is submitted."
+        },
+        {
+          "id": "b",
+          "text": "Multiple-answer questions use checkboxes and ask the learner to select all that apply."
+        },
+        {
+          "id": "c",
+          "text": "Single-answer questions use radio buttons and ask the learner to choose one answer."
+        },
+        {
+          "id": "d",
+          "text": "Both question types use radio buttons with identical instructions."
+        }
+      ],
+      "correctChoiceIds": [
+        "b",
+        "c"
+      ],
+      "explanation": "The question type controls both the native input type and the associated instruction.",
+      "sourceRefs": [
+        {
+          "sourceFileId": "source-1e3cdd091e509a281184fa8acd3e73aa",
+          "sourceVersion": "sha256:e630e944ca1cf69ec6ab10f6b67e7c9f6fcb508af4305ef9a55dfd052c3bb3ca",
+          "lineStart": 92,
+          "lineEnd": 116
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewerName": "praxiskieu",
+        "reviewedAt": "2026-12-24T08:41:22.719Z",
+        "contentDigest": "sha256:90e4c66bd42f7c536c71c7dc34733faaec3cd979790bef796c46553777a47318"
+      }
+    },
+    {
+      "id": "fe-24",
+      "quizId": "ktether-frontend-developer",
+      "type": "single_answer",
+      "prompt": "When does the primary navigation action change from Next to Submit quiz?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "As soon as the first option is selected."
+        },
+        {
+          "id": "b",
+          "text": "Whenever the current question is multiple-answer."
+        },
+        {
+          "id": "c",
+          "text": "Once the learner answers every question."
+        },
+        {
+          "id": "d",
+          "text": "When the learner reaches the final question."
+        }
+      ],
+      "correctChoiceIds": [
+        "d"
+      ],
+      "explanation": "The component renders Next only while the current position is before the final question.",
+      "sourceRefs": [
+        {
+          "sourceFileId": "source-1e3cdd091e509a281184fa8acd3e73aa",
+          "sourceVersion": "sha256:e630e944ca1cf69ec6ab10f6b67e7c9f6fcb508af4305ef9a55dfd052c3bb3ca",
+          "lineStart": 118,
+          "lineEnd": 126
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewerName": "praxiskieu",
+        "reviewedAt": "2026-12-24T08:41:22.719Z",
+        "contentDigest": "sha256:31bf5ac20c88faa513ad664e20e7ee3c281890842a26c66b91632af2757ac152"
+      }
+    },
+    {
+      "id": "fe-25",
+      "quizId": "ktether-frontend-developer",
+      "type": "multiple_answer",
+      "prompt": "Which two focus targets are used when the learner cancels a confirmation?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "All quizzes after cancelling the leave confirmation."
+        },
+        {
+          "id": "b",
+          "text": "Submit quiz after cancelling the submission confirmation."
+        },
+        {
+          "id": "c",
+          "text": "The current question’s first answer after cancelling leave."
+        },
+        {
+          "id": "d",
+          "text": "The browser’s reload button after cancelling submission."
+        }
+      ],
+      "correctChoiceIds": [
+        "a",
+        "b"
+      ],
+      "explanation": "The cancellation path clears the modal state and restores focus using the ref for the button that opened it.",
+      "sourceRefs": [
+        {
+          "sourceFileId": "source-1e3cdd091e509a281184fa8acd3e73aa",
+          "sourceVersion": "sha256:e630e944ca1cf69ec6ab10f6b67e7c9f6fcb508af4305ef9a55dfd052c3bb3ca",
+          "lineStart": 127,
+          "lineEnd": 144
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewerName": "praxiskieu",
+        "reviewedAt": "2026-12-24T08:41:22.719Z",
+        "contentDigest": "sha256:c6c5d05c9a2df2e10227ff53aa7c958f4317aea9a1bcf7a7b3ce0b0505549976"
+      }
+    },
+    {
+      "id": "fe-26",
+      "quizId": "ktether-frontend-developer",
+      "type": "single_answer",
+      "prompt": "Which result rows are expanded automatically after submission?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Incorrect answers."
+        },
+        {
+          "id": "b",
+          "text": "Only the first answer."
+        },
+        {
+          "id": "c",
+          "text": "Correct answers."
+        },
+        {
+          "id": "d",
+          "text": "All answers."
+        }
+      ],
+      "correctChoiceIds": [
+        "a"
+      ],
+      "explanation": "The details element starts open when the submitted answer is incorrect.",
+      "sourceRefs": [
+        {
+          "sourceFileId": "source-308838a1726368dd7f2988c389c3ec24",
+          "sourceVersion": "sha256:8d9498f5a1763844b14c694d8c95c73b920b29d3c3b243523aa55bd0edc816a7",
+          "lineStart": 22,
+          "lineEnd": 32
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewerName": "praxiskieu",
+        "reviewedAt": "2026-12-24T08:41:22.719Z",
+        "contentDigest": "sha256:c501a650c6ea119f528af0cc4201f1f71f0a78d6ba4b29ea6b9804619f892141"
+      }
+    },
+    {
+      "id": "fe-27",
+      "quizId": "ktether-frontend-developer",
+      "type": "single_answer",
+      "prompt": "How does the results page display a question the learner left blank?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "It shows only the correctness label and hides the answer columns."
+        },
+        {
+          "id": "b",
+          "text": "It shows Not answered in the Your answer column."
+        },
+        {
+          "id": "c",
+          "text": "It copies the expected choices into both answer columns."
+        },
+        {
+          "id": "d",
+          "text": "It removes the question from the review."
+        }
+      ],
+      "correctChoiceIds": [
+        "b"
+      ],
+      "explanation": "The component renders an explicit Not answered message when the selected choice ID array is empty.",
+      "sourceRefs": [
+        {
+          "sourceFileId": "source-308838a1726368dd7f2988c389c3ec24",
+          "sourceVersion": "sha256:8d9498f5a1763844b14c694d8c95c73b920b29d3c3b243523aa55bd0edc816a7",
+          "lineStart": 22,
+          "lineEnd": 47
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewerName": "praxiskieu",
+        "reviewedAt": "2026-12-24T08:41:22.719Z",
+        "contentDigest": "sha256:23a9ea9f555d91d9bc3dea4aeb9fadb3881c43ee5dc85fd9d3f02e0c655e90b9"
+      }
+    },
+    {
+      "id": "fe-28",
+      "quizId": "ktether-frontend-developer",
+      "type": "multiple_answer",
+      "prompt": "Which two items can a learner find in an expanded source reference?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "The full body of the original document."
+        },
+        {
+          "id": "b",
+          "text": "A live freshness check result from the source repository."
+        },
+        {
+          "id": "c",
+          "text": "The recorded source file path and its cited heading or line range."
+        },
+        {
+          "id": "d",
+          "text": "The recorded source version."
+        }
+      ],
+      "correctChoiceIds": [
+        "c",
+        "d"
+      ],
+      "explanation": "The component renders the path, available location fields, and recorded fingerprint as text.",
+      "sourceRefs": [
+        {
+          "sourceFileId": "source-308838a1726368dd7f2988c389c3ec24",
+          "sourceVersion": "sha256:8d9498f5a1763844b14c694d8c95c73b920b29d3c3b243523aa55bd0edc816a7",
+          "lineStart": 48,
+          "lineEnd": 71
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewerName": "praxiskieu",
+        "reviewedAt": "2026-12-24T08:41:22.719Z",
+        "contentDigest": "sha256:d3ff12194b05a94da6df2f6510692f649171c7556aef7958e73d92bf884196f1"
+      }
+    },
+    {
+      "id": "fe-29",
+      "quizId": "ktether-frontend-developer",
+      "type": "single_answer",
+      "prompt": "How should a learner interpret Freshness unchecked in an expanded result?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "The evidence reflects its recorded version and may have changed since publication."
+        },
+        {
+          "id": "b",
+          "text": "The result has no recorded evidence version."
+        },
+        {
+          "id": "c",
+          "text": "The original document was verified during this attempt."
+        },
+        {
+          "id": "d",
+          "text": "The browser checks the source on each expansion."
+        }
+      ],
+      "correctChoiceIds": [
+        "a"
+      ],
+      "explanation": "The evidence notice says freshness is unchecked and points the learner to the original document outside the app.",
+      "sourceRefs": [
+        {
+          "sourceFileId": "source-308838a1726368dd7f2988c389c3ec24",
+          "sourceVersion": "sha256:8d9498f5a1763844b14c694d8c95c73b920b29d3c3b243523aa55bd0edc816a7",
+          "lineStart": 51,
+          "lineEnd": 57
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewerName": "praxiskieu",
+        "reviewedAt": "2026-12-24T08:41:22.719Z",
+        "contentDigest": "sha256:3c2a64a75502faf2a25dbca5908243447fbf31cc0fe4347afb11be40f93b0eda"
+      }
+    },
+    {
+      "id": "fe-30",
+      "quizId": "ktether-frontend-developer",
+      "type": "multiple_answer",
+      "prompt": "Which two details make the score discoverable to an assistive technology user after submission?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "The Quiz results heading gets programmatic focus."
+        },
+        {
+          "id": "b",
+          "text": "The heading is given the same ID as every result row."
+        },
+        {
+          "id": "c",
+          "text": "The heading references the score through aria-describedby."
+        },
+        {
+          "id": "d",
+          "text": "The score is announced solely by a blue highlight."
+        }
+      ],
+      "correctChoiceIds": [
+        "a",
+        "c"
+      ],
+      "explanation": "The results component focuses the heading and links its accessible description to the score paragraph.",
+      "sourceRefs": [
+        {
+          "sourceFileId": "source-308838a1726368dd7f2988c389c3ec24",
+          "sourceVersion": "sha256:8d9498f5a1763844b14c694d8c95c73b920b29d3c3b243523aa55bd0edc816a7",
+          "lineStart": 81,
+          "lineEnd": 97
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewerName": "praxiskieu",
+        "reviewedAt": "2026-12-24T08:41:22.719Z",
+        "contentDigest": "sha256:475406f355e71aa6c629c90b5a55e9b25e71f2b345632c21505261513dcf4998"
+      }
+    },
+    {
+      "id": "fe-31",
+      "quizId": "ktether-frontend-developer",
+      "type": "single_answer",
+      "prompt": "How does the results view keep review rows in the quiz’s question order?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "It iterates over quiz.questionIds and looks up each question and submitted answer by ID."
+        },
+        {
+          "id": "b",
+          "text": "It sorts all incorrect answers above correct answers."
+        },
+        {
+          "id": "c",
+          "text": "It lists results in the order the learner chose their answers."
+        },
+        {
+          "id": "d",
+          "text": "It renders entries directly in the insertion order of the answers map."
+        }
+      ],
+      "correctChoiceIds": [
+        "a"
+      ],
+      "explanation": "ID maps provide lookups while quiz.questionIds supplies the order of the displayed rows.",
+      "sourceRefs": [
+        {
+          "sourceFileId": "source-308838a1726368dd7f2988c389c3ec24",
+          "sourceVersion": "sha256:8d9498f5a1763844b14c694d8c95c73b920b29d3c3b243523aa55bd0edc816a7",
+          "lineStart": 86,
+          "lineEnd": 105
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewerName": "praxiskieu",
+        "reviewedAt": "2026-12-24T08:41:22.719Z",
+        "contentDigest": "sha256:73498fa451773668d4a3f2ffdbb16ea468dba7f5d753079669bc0d6f85bfe6eb"
+      }
+    },
+    {
+      "id": "fe-32",
+      "quizId": "ktether-frontend-developer",
+      "type": "single_answer",
+      "prompt": "When a keyboard user focuses Skip to content, how does it become visible?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Its focus rule clears the transform that places it above the page."
+        },
+        {
+          "id": "b",
+          "text": "Its focus rule changes its display property from none to block."
+        },
+        {
+          "id": "c",
+          "text": "Focus scrolls the browser to the footer where the link lives."
+        },
+        {
+          "id": "d",
+          "text": "A React effect inserts it into the header on focus."
+        }
+      ],
+      "correctChoiceIds": [
+        "a"
+      ],
+      "explanation": "The link remains focusable while translated above the viewport and is translated back into view on focus.",
+      "sourceRefs": [
+        {
+          "sourceFileId": "source-94331e1ae0bd6e2bc8a174c2e0837be4",
+          "sourceVersion": "sha256:d7e0e1fe986d597b48136f21a93fd079ba9bb3c7baa47add3e12b75137135065",
+          "lineStart": 22,
+          "lineEnd": 41
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewerName": "praxiskieu",
+        "reviewedAt": "2026-12-24T08:41:22.719Z",
+        "contentDigest": "sha256:e2687934e829198411c2eef5fe5189bc37472298d868d51dd03bfbb996228e27"
+      }
+    },
+    {
+      "id": "fe-33",
+      "quizId": "ktether-frontend-developer",
+      "type": "single_answer",
+      "prompt": "What maximum width does the stylesheet apply to the question layout?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "1000 px."
+        },
+        {
+          "id": "b",
+          "text": "900 px."
+        },
+        {
+          "id": "c",
+          "text": "680 px."
+        },
+        {
+          "id": "d",
+          "text": "1440 px."
+        }
+      ],
+      "correctChoiceIds": [
+        "b"
+      ],
+      "explanation": "The question-layout class sets a maximum width of 900 px.",
+      "sourceRefs": [
+        {
+          "sourceFileId": "source-94331e1ae0bd6e2bc8a174c2e0837be4",
+          "sourceVersion": "sha256:d7e0e1fe986d597b48136f21a93fd079ba9bb3c7baa47add3e12b75137135065",
+          "lineStart": 42,
+          "lineEnd": 75
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewerName": "praxiskieu",
+        "reviewedAt": "2026-12-24T08:41:22.719Z",
+        "contentDigest": "sha256:c218477f7e7b1392af0dc90467164eaebdae65170057298ff4deed131a9bfad0"
+      }
+    },
+    {
+      "id": "fe-34",
+      "quizId": "ktether-frontend-developer",
+      "type": "multiple_answer",
+      "prompt": "Which two grid layouts become single-column at viewport widths of 600 px or less?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "The submission dialog’s action group."
+        },
+        {
+          "id": "b",
+          "text": "The results answer columns."
+        },
+        {
+          "id": "c",
+          "text": "The catalogue quiz rows."
+        },
+        {
+          "id": "d",
+          "text": "The native radio-button option rows."
+        }
+      ],
+      "correctChoiceIds": [
+        "b",
+        "c"
+      ],
+      "explanation": "The narrow media query changes both the catalogue row grid and the results answer grid to one track.",
+      "sourceRefs": [
+        {
+          "sourceFileId": "source-94331e1ae0bd6e2bc8a174c2e0837be4",
+          "sourceVersion": "sha256:d7e0e1fe986d597b48136f21a93fd079ba9bb3c7baa47add3e12b75137135065",
+          "lineStart": 363,
+          "lineEnd": 381
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewerName": "praxiskieu",
+        "reviewedAt": "2026-12-24T08:41:22.719Z",
+        "contentDigest": "sha256:69f591cd2bb6f038f7cfa4695f8dad7b1508385e1e305ca9e1dfe78f97c27ec2"
+      }
+    },
+    {
+      "id": "fe-35",
+      "quizId": "ktether-frontend-developer",
+      "type": "single_answer",
+      "prompt": "Which condition applies the selected background and border to an answer row?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "The learner has submitted a correct answer for that row."
+        },
+        {
+          "id": "b",
+          "text": "The row contains a checked input."
+        },
+        {
+          "id": "c",
+          "text": "The question is currently the last one in the attempt."
+        },
+        {
+          "id": "d",
+          "text": "The pointer hovers over the row."
+        }
+      ],
+      "correctChoiceIds": [
+        "b"
+      ],
+      "explanation": "The stylesheet uses the checked state of the native input to style its parent answer row.",
+      "sourceRefs": [
+        {
+          "sourceFileId": "source-94331e1ae0bd6e2bc8a174c2e0837be4",
+          "sourceVersion": "sha256:d7e0e1fe986d597b48136f21a93fd079ba9bb3c7baa47add3e12b75137135065",
+          "lineStart": 190,
+          "lineEnd": 221
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewerName": "praxiskieu",
+        "reviewedAt": "2026-12-24T08:41:22.719Z",
+        "contentDigest": "sha256:e1a8a42e53e852dcfe09ce1f7685c4dc1d69a5eaa6a28b8cc7a313e11da57fa6"
+      }
+    },
+    {
+      "id": "fe-36",
+      "quizId": "ktether-frontend-developer",
+      "type": "multiple_answer",
+      "prompt": "Which two stylesheet rules help the confirmation dialog fit a narrow display?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Its action buttons are pinned to the viewport bottom."
+        },
+        {
+          "id": "b",
+          "text": "Its action buttons can wrap."
+        },
+        {
+          "id": "c",
+          "text": "The confirmation dialog has a fixed width of 480 px."
+        },
+        {
+          "id": "d",
+          "text": "Its width is limited to 480 px or the available width minus 32 px, whichever is smaller."
+        }
+      ],
+      "correctChoiceIds": [
+        "b",
+        "d"
+      ],
+      "explanation": "A responsive width calculation leaves side space, and the flex action group wraps when it runs out of horizontal room.",
+      "sourceRefs": [
+        {
+          "sourceFileId": "source-94331e1ae0bd6e2bc8a174c2e0837be4",
+          "sourceVersion": "sha256:d7e0e1fe986d597b48136f21a93fd079ba9bb3c7baa47add3e12b75137135065",
+          "lineStart": 223,
+          "lineEnd": 269
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewerName": "praxiskieu",
+        "reviewedAt": "2026-12-24T08:41:22.719Z",
+        "contentDigest": "sha256:3e207a56171fc7a6f1bfcd7e43a72f52484ad4774ca0c965c2328eb36103eede"
+      }
+    },
+    {
+      "id": "fe-37",
+      "quizId": "ktether-frontend-developer",
+      "type": "single_answer",
+      "prompt": "Which CSS property allows long strings within results containers to break without forcing wider page widths?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "A fixed pixel width on the code element."
+        },
+        {
+          "id": "b",
+          "text": "overflow-wrap: anywhere on the results container."
+        },
+        {
+          "id": "c",
+          "text": "overflow: hidden on the evidence text."
+        },
+        {
+          "id": "d",
+          "text": "white-space: nowrap on the results container."
+        }
+      ],
+      "correctChoiceIds": [
+        "b"
+      ],
+      "explanation": "The results container permits breaks within long strings to avoid forcing the page wider.",
+      "sourceRefs": [
+        {
+          "sourceFileId": "source-94331e1ae0bd6e2bc8a174c2e0837be4",
+          "sourceVersion": "sha256:d7e0e1fe986d597b48136f21a93fd079ba9bb3c7baa47add3e12b75137135065",
+          "lineStart": 271,
+          "lineEnd": 277
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewerName": "praxiskieu",
+        "reviewedAt": "2026-12-24T08:41:22.719Z",
+        "contentDigest": "sha256:e3d5c87bedb058ae3e65114be19b96fa2fdaf8c2c74e1ca85dc7f3f3c7cee134"
+      }
+    },
+    {
+      "id": "fe-38",
+      "quizId": "ktether-frontend-developer",
+      "type": "single_answer",
+      "prompt": "Which action in the UI reference includes every available question in catalogue order?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Try again from a custom result."
+        },
+        {
+          "id": "b",
+          "text": "Customize a single topic."
+        },
+        {
+          "id": "c",
+          "text": "Practice all topics."
+        },
+        {
+          "id": "d",
+          "text": "Select a topic from the reference footer."
+        }
+      ],
+      "correctChoiceIds": [
+        "c"
+      ],
+      "explanation": "Practice all topics uses every question available in the catalogue.",
+      "sourceRefs": [
+        {
+          "sourceFileId": "source-7b14da28bb2c8c6fe6caf5b50d430981",
+          "sourceVersion": "sha256:e9aad632f112aa13c82b9d571d63fb5ebed028b4a0672622594c982f389e652f",
+          "lineStart": 20,
+          "lineEnd": 28
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewerName": "praxiskieu",
+        "reviewedAt": "2026-12-24T08:41:22.719Z",
+        "contentDigest": "sha256:5bcffc583708ee05825f42f8233b03b61e62c8af987f41141d87b08204f34c34"
+      }
+    },
+    {
+      "id": "fe-39",
+      "quizId": "ktether-frontend-developer",
+      "type": "single_answer",
+      "prompt": "Two topics are selected in the custom practice prototype. After one share is set to 30%, what is the other share?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "100%."
+        },
+        {
+          "id": "b",
+          "text": "30%."
+        },
+        {
+          "id": "c",
+          "text": "50%."
+        },
+        {
+          "id": "d",
+          "text": "70%."
+        }
+      ],
+      "correctChoiceIds": [
+        "d"
+      ],
+      "explanation": "When exactly two topics are selected, the input handler assigns the other topic 100 minus the edited percentage.",
+      "sourceRefs": [
+        {
+          "sourceFileId": "source-8fc22364775a459346c1f0a4d22a3f7c",
+          "sourceVersion": "sha256:e41698d1b257456feb3c1546e6db98c96b164ed7d4ca23e837342e5cc1835506",
+          "lineStart": 476,
+          "lineEnd": 486
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewerName": "praxiskieu",
+        "reviewedAt": "2026-12-24T08:41:22.719Z",
+        "contentDigest": "sha256:25f6100501e1c0eb2b4e7b1789a81f8bd70917b96e0943b2cf5942a6866e3c8f"
+      }
+    },
+    {
+      "id": "fe-40",
+      "quizId": "ktether-frontend-developer",
+      "type": "single_answer",
+      "prompt": "Two selected topics have equal fractional remainders and only one question remains to assign. Which topic gets it?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "A topic chosen randomly for each attempt."
+        },
+        {
+          "id": "b",
+          "text": "The topic that comes first in the input order."
+        },
+        {
+          "id": "c",
+          "text": "The topic with the longest title."
+        },
+        {
+          "id": "d",
+          "text": "The topic that comes last in the input order."
+        }
+      ],
+      "correctChoiceIds": [
+        "b"
+      ],
+      "explanation": "The allocation sorts largest remainders first and breaks equal remainders by the original topic index.",
+      "sourceRefs": [
+        {
+          "sourceFileId": "source-8fc22364775a459346c1f0a4d22a3f7c",
+          "sourceVersion": "sha256:e41698d1b257456feb3c1546e6db98c96b164ed7d4ca23e837342e5cc1835506",
+          "lineStart": 347,
+          "lineEnd": 360
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewerName": "praxiskieu",
+        "reviewedAt": "2026-12-24T08:41:22.719Z",
+        "contentDigest": "sha256:06e3f81e59ca12c8942e983e16e0b8ad7b3024ef966068876c251c1d95e0007e"
+      }
+    },
+    {
+      "id": "fe-41",
+      "quizId": "ktether-frontend-developer",
+      "type": "multiple_answer",
+      "prompt": "Which two cases prevent Start practice from being enabled in the custom prototype?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "A topic’s allocated count exceeds its available questions."
+        },
+        {
+          "id": "b",
+          "text": "Two topics have equal valid shares and enough questions."
+        },
+        {
+          "id": "c",
+          "text": "Exactly two topics are selected."
+        },
+        {
+          "id": "d",
+          "text": "Selected shares do not add up to 100%."
+        }
+      ],
+      "correctChoiceIds": [
+        "a",
+        "d"
+      ],
+      "explanation": "The prototype reports invalid percentage totals and shortages before enabling the start action.",
+      "sourceRefs": [
+        {
+          "sourceFileId": "source-8fc22364775a459346c1f0a4d22a3f7c",
+          "sourceVersion": "sha256:e41698d1b257456feb3c1546e6db98c96b164ed7d4ca23e837342e5cc1835506",
+          "lineStart": 443,
+          "lineEnd": 469
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewerName": "praxiskieu",
+        "reviewedAt": "2026-12-24T08:41:22.719Z",
+        "contentDigest": "sha256:86f332fcc0e45a9d6e6013c3ef451e91485b51b32594e3035e407bc697431277"
+      }
+    },
+    {
+      "id": "fe-42",
+      "quizId": "ktether-frontend-developer",
+      "type": "single_answer",
+      "prompt": "What is the footer screen selector in the interactive reference intended for?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Jumping to UI states during design review."
+        },
+        {
+          "id": "b",
+          "text": "Filtering published quizzes for learners."
+        },
+        {
+          "id": "c",
+          "text": "Saving the learner’s preferred question type."
+        },
+        {
+          "id": "d",
+          "text": "Changing which questions count toward a result."
+        }
+      ],
+      "correctChoiceIds": [
+        "a"
+      ],
+      "explanation": "The design guide identifies the footer selector as a design-review control.",
+      "sourceRefs": [
+        {
+          "sourceFileId": "source-7b14da28bb2c8c6fe6caf5b50d430981",
+          "sourceVersion": "sha256:e9aad632f112aa13c82b9d571d63fb5ebed028b4a0672622594c982f389e652f",
+          "lineStart": 25,
+          "lineEnd": 37
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewerName": "praxiskieu",
+        "reviewedAt": "2026-12-24T08:41:22.719Z",
+        "contentDigest": "sha256:9156fae25695d8af56e6759617fb2f2045677132d3864c8c271226c406ed4a56"
+      }
+    },
+    {
+      "id": "fe-43",
+      "quizId": "ktether-frontend-developer",
+      "type": "single_answer",
+      "prompt": "What error code does the quiz detail endpoint return when an ID is absent from the published index?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "HTTP 404 with an error code of quiz_not_found."
+        },
+        {
+          "id": "b",
+          "text": "HTTP 200 with an empty quiz object."
+        },
+        {
+          "id": "c",
+          "text": "HTTP 400 with an error code of invalid_host."
+        },
+        {
+          "id": "d",
+          "text": "HTTP 204 with no response body."
+        }
+      ],
+      "correctChoiceIds": [
+        "a"
+      ],
+      "explanation": "The quiz detail endpoint returns a documented 404 for an ID absent from the published index.",
+      "sourceRefs": [
+        {
+          "sourceFileId": "source-c725dfb9764fc883d4846aec37e880c1",
+          "sourceVersion": "sha256:c63c23f9352caad66d48f60e961379d565d31a8bc76cb830e9ebeb8ffbe56d35",
+          "lineStart": 177,
+          "lineEnd": 186
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewerName": "praxiskieu",
+        "reviewedAt": "2026-12-24T08:41:22.719Z",
+        "contentDigest": "sha256:0e723c840aeb9a3e640281b99d55c39ed5310f1e3f1e5f71ea52d9c800e2d5d2"
+      }
+    },
+    {
+      "id": "fe-44",
+      "quizId": "ktether-frontend-developer",
+      "type": "multiple_answer",
+      "prompt": "Which two statements describe where learner answers are stored and scored during an attempt?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "The browser sends each selection to the server as it changes."
+        },
+        {
+          "id": "b",
+          "text": "A POST endpoint stores each finished attempt."
+        },
+        {
+          "id": "c",
+          "text": "The browser keeps selected choices in memory."
+        },
+        {
+          "id": "d",
+          "text": "The browser scores the answers without sending attempt results to the server."
+        }
+      ],
+      "correctChoiceIds": [
+        "c",
+        "d"
+      ],
+      "explanation": "The API is read-only, and the browser keeps attempt state and applies shared scoring locally.",
+      "sourceRefs": [
+        {
+          "sourceFileId": "source-c725dfb9764fc883d4846aec37e880c1",
+          "sourceVersion": "sha256:c63c23f9352caad66d48f60e961379d565d31a8bc76cb830e9ebeb8ffbe56d35",
+          "lineStart": 188,
+          "lineEnd": 192
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewerName": "praxiskieu",
+        "reviewedAt": "2026-12-24T08:41:22.719Z",
+        "contentDigest": "sha256:c13b6616549122c7d28620a6dfbf603b5e297c9401bc7c98241f51a6b5d9e31d"
+      }
+    },
+    {
+      "id": "fe-45",
+      "quizId": "ktether-frontend-developer",
+      "type": "single_answer",
+      "prompt": "A new approved package replaces the file while a learner is mid-quiz. Which version does their loaded attempt use?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "The new version only when the learner submits."
+        },
+        {
+          "id": "b",
+          "text": "The version already downloaded for that attempt."
+        },
+        {
+          "id": "c",
+          "text": "A version selected separately for each question."
+        },
+        {
+          "id": "d",
+          "text": "The new version starting with the next question."
+        }
+      ],
+      "correctChoiceIds": [
+        "b"
+      ],
+      "explanation": "Later requests see the new snapshot, while the client retains the package it loaded when the attempt began.",
+      "sourceRefs": [
+        {
+          "sourceFileId": "source-c725dfb9764fc883d4846aec37e880c1",
+          "sourceVersion": "sha256:c63c23f9352caad66d48f60e961379d565d31a8bc76cb830e9ebeb8ffbe56d35",
+          "lineStart": 237,
+          "lineEnd": 243
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewerName": "praxiskieu",
+        "reviewedAt": "2026-12-24T08:41:22.719Z",
+        "contentDigest": "sha256:85950afd639a8ce81074b3a62f65fb90f2642cd27bf25def2810d6fb90b66afc"
+      }
+    },
+    {
+      "id": "fe-46",
+      "quizId": "ktether-frontend-developer",
+      "type": "single_answer",
+      "prompt": "What happens to a valid published package if its original source directory is unavailable?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "The server can still load the package and display the recorded evidence version."
+        },
+        {
+          "id": "b",
+          "text": "The server serves the working draft instead of the published package."
+        },
+        {
+          "id": "c",
+          "text": "The quiz disappears because the server verifies the original bytes before every detail response."
+        },
+        {
+          "id": "d",
+          "text": "The server recreates the original documents from the quiz."
+        }
+      ],
+      "correctChoiceIds": [
+        "a"
+      ],
+      "explanation": "Serving uses package-only validation, which does not open the original source paths.",
+      "sourceRefs": [
+        {
+          "sourceFileId": "source-c725dfb9764fc883d4846aec37e880c1",
+          "sourceVersion": "sha256:c63c23f9352caad66d48f60e961379d565d31a8bc76cb830e9ebeb8ffbe56d35",
+          "lineStart": 230,
+          "lineEnd": 235
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewerName": "praxiskieu",
+        "reviewedAt": "2026-12-24T08:41:22.719Z",
+        "contentDigest": "sha256:83ffe7c1b1a6b6e8849252fddfc3167727d4e1793afc4698f38addb5feb3186a"
+      }
+    },
+    {
+      "id": "fe-47",
+      "quizId": "ktether-frontend-developer",
+      "type": "single_answer",
+      "prompt": "Which narrow viewport width does the Chromium learner acceptance suite use alongside desktop?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "390 px."
+        },
+        {
+          "id": "b",
+          "text": "600 px."
+        },
+        {
+          "id": "c",
+          "text": "900 px."
+        },
+        {
+          "id": "d",
+          "text": "320 px."
+        }
+      ],
+      "correctChoiceIds": [
+        "a"
+      ],
+      "explanation": "The browser test plan calls for desktop and 390 px Chromium runs.",
+      "sourceRefs": [
+        {
+          "sourceFileId": "source-8ddfeeb3047533a911da6d53dfc2f515",
+          "sourceVersion": "sha256:f0a0d3196da272ec01238129a6c3f2631ab7a010bd10b24cc2a9a9defd2ac170",
+          "lineStart": 79,
+          "lineEnd": 84
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewerName": "praxiskieu",
+        "reviewedAt": "2026-12-24T08:41:22.719Z",
+        "contentDigest": "sha256:d7d43fd7e117201b9815723f4546583e2cc4e3254e46779700d98b5583934964"
+      }
+    },
+    {
+      "id": "fe-48",
+      "quizId": "ktether-frontend-developer",
+      "type": "multiple_answer",
+      "prompt": "Which two observations belong in the keyboard acceptance check for submission and results?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "After confirmation, the results heading receives focus and is associated with the score."
+        },
+        {
+          "id": "b",
+          "text": "Escape returns focus to Submit quiz and preserves the choices."
+        },
+        {
+          "id": "c",
+          "text": "The correct options must appear before the learner submits."
+        },
+        {
+          "id": "d",
+          "text": "Escape sends the current result for scoring."
+        }
+      ],
+      "correctChoiceIds": [
+        "a",
+        "b"
+      ],
+      "explanation": "The test plan checks cancellation focus and retained selections, then checks focus and score association after submission.",
+      "sourceRefs": [
+        {
+          "sourceFileId": "source-8ddfeeb3047533a911da6d53dfc2f515",
+          "sourceVersion": "sha256:f0a0d3196da272ec01238129a6c3f2631ab7a010bd10b24cc2a9a9defd2ac170",
+          "lineStart": 97,
+          "lineEnd": 104
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewerName": "praxiskieu",
+        "reviewedAt": "2026-12-24T08:41:22.719Z",
+        "contentDigest": "sha256:91c7bcf411513601e94231c9206c49fc209cd2e6241cc41b675ae393db466c75"
+      }
+    },
+    {
+      "id": "fe-49",
+      "quizId": "ktether-frontend-developer",
+      "type": "single_answer",
+      "prompt": "What should a browser test observe when a synthetic question contains literal HTML or script-like text?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "The text is removed before the question appears."
+        },
+        {
+          "id": "b",
+          "text": "The markup is shown as text and no script executes."
+        },
+        {
+          "id": "c",
+          "text": "Allowed markup becomes interactive HTML."
+        },
+        {
+          "id": "d",
+          "text": "A script runs only if the explanation has been expanded."
+        }
+      ],
+      "correctChoiceIds": [
+        "b"
+      ],
+      "explanation": "The safe-text check requires literal rendering without creating HTML elements or executing script.",
+      "sourceRefs": [
+        {
+          "sourceFileId": "source-8ddfeeb3047533a911da6d53dfc2f515",
+          "sourceVersion": "sha256:f0a0d3196da272ec01238129a6c3f2631ab7a010bd10b24cc2a9a9defd2ac170",
+          "lineStart": 99,
+          "lineEnd": 106
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewerName": "praxiskieu",
+        "reviewedAt": "2026-12-24T08:41:22.719Z",
+        "contentDigest": "sha256:230de6a4a5fff86ea5c884e85144ef492130e2969f48afd5a9a0815148d0b3a8"
+      }
+    },
+    {
+      "id": "fe-50",
+      "quizId": "ktether-frontend-developer",
+      "type": "single_answer",
+      "prompt": "A learner selects every correct answer plus one extra option. How should the multiple-answer acceptance test score it?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Incorrect."
+        },
+        {
+          "id": "b",
+          "text": "Partially correct, because only one selected choice is wrong."
+        },
+        {
+          "id": "c",
+          "text": "Unanswered, because the choice count differs."
+        },
+        {
+          "id": "d",
+          "text": "Correct, because the submission contains all the expected choices."
+        }
+      ],
+      "correctChoiceIds": [
+        "a"
+      ],
+      "explanation": "The acceptance case awards credit only for the exact correct set.",
+      "sourceRefs": [
+        {
+          "sourceFileId": "source-8ddfeeb3047533a911da6d53dfc2f515",
+          "sourceVersion": "sha256:f0a0d3196da272ec01238129a6c3f2631ab7a010bd10b24cc2a9a9defd2ac170",
+          "lineStart": 85,
+          "lineEnd": 95
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewerName": "praxiskieu",
+        "reviewedAt": "2026-12-24T08:41:22.719Z",
+        "contentDigest": "sha256:acc49f3e9fcc69dbc457e017754db80b4db72382dcde035e4a7836ee8f893cfd"
+      }
+    }
+  ],
+  "quiz": {
+    "id": "ktether-frontend-developer",
+    "title": "Ktether frontend development",
+    "topicId": "ktether-frontend-developer",
+    "contentVersion": "1",
+    "questionIds": [
+      "fe-01",
+      "fe-02",
+      "fe-03",
+      "fe-04",
+      "fe-05",
+      "fe-06",
+      "fe-07",
+      "fe-08",
+      "fe-09",
+      "fe-10",
+      "fe-11",
+      "fe-12",
+      "fe-13",
+      "fe-14",
+      "fe-15",
+      "fe-16",
+      "fe-17",
+      "fe-18",
+      "fe-19",
+      "fe-20",
+      "fe-21",
+      "fe-22",
+      "fe-23",
+      "fe-24",
+      "fe-25",
+      "fe-26",
+      "fe-27",
+      "fe-28",
+      "fe-29",
+      "fe-30",
+      "fe-31",
+      "fe-32",
+      "fe-33",
+      "fe-34",
+      "fe-35",
+      "fe-36",
+      "fe-37",
+      "fe-38",
+      "fe-39",
+      "fe-40",
+      "fe-41",
+      "fe-42",
+      "fe-43",
+      "fe-44",
+      "fe-45",
+      "fe-46",
+      "fe-47",
+      "fe-48",
+      "fe-49",
+      "fe-50"
+    ]
+  },
+  "sourceSet": {
+    "id": "ktether-frontend-developer-50",
+    "roots": [
+      {
+        "id": "ktether",
+        "path": "/home/azureuser/project/ktether"
+      }
+    ],
+    "selectedPaths": [
+      "/home/azureuser/project/ktether/apps/web/src/app.tsx",
+      "/home/azureuser/project/ktether/apps/web/src/confirmation-dialog.tsx",
+      "/home/azureuser/project/ktether/apps/web/src/index.tsx",
+      "/home/azureuser/project/ktether/apps/web/src/quiz-attempt.tsx",
+      "/home/azureuser/project/ktether/apps/web/src/quiz-results.tsx",
+      "/home/azureuser/project/ktether/apps/web/src/styles.css",
+      "/home/azureuser/project/ktether/assets/ui-reference/README.md",
+      "/home/azureuser/project/ktether/assets/ui-reference/prototype.html",
+      "/home/azureuser/project/ktether/docs/API_AND_DATA_CONTRACTS.md",
+      "/home/azureuser/project/ktether/docs/TEST_PLAN.md"
+    ],
+    "collectionConfig": {
+      "additionalExtensions": [
+        ".css",
+        ".html"
+      ],
+      "maxFileBytes": 1048576,
+      "maxFiles": 200,
+      "maxTotalBytes": 20971520
+    }
+  },
+  "sourceFiles": [
+    {
+      "id": "source-0ba6061945446e086bf6ba5ccd9b1efd",
+      "sourceSetId": "ktether-frontend-developer-50",
+      "rootId": "ktether",
+      "path": "apps/web/src/app.tsx",
+      "version": "sha256:488f58b271f8d914802d6ec9db5f6412bcfeafb7ffbed4f569317fc62d481b0c",
+      "kind": "git",
+      "gitCommit": "3671fea81fe012d130fa7a2ee45ee0a6ff71d46481bde98b947339294c16834e"
+    },
+    {
+      "id": "source-517d7af1e4af28fad7eaa1c59059f763",
+      "sourceSetId": "ktether-frontend-developer-50",
+      "rootId": "ktether",
+      "path": "apps/web/src/confirmation-dialog.tsx",
+      "version": "sha256:ea469aa64379e55005f2736e4699935d427f03162bca1c55e670b0606cfc3eb6",
+      "kind": "git",
+      "gitCommit": "3671fea81fe012d130fa7a2ee45ee0a6ff71d46481bde98b947339294c16834e"
+    },
+    {
+      "id": "source-bed34492e8bec49394918da58b2ea402",
+      "sourceSetId": "ktether-frontend-developer-50",
+      "rootId": "ktether",
+      "path": "apps/web/src/index.tsx",
+      "version": "sha256:a0d102beffec305218cfacb2c51e6ed393cbf74eb8a73b8a14a26084d06b696c",
+      "kind": "git",
+      "gitCommit": "3671fea81fe012d130fa7a2ee45ee0a6ff71d46481bde98b947339294c16834e"
+    },
+    {
+      "id": "source-1e3cdd091e509a281184fa8acd3e73aa",
+      "sourceSetId": "ktether-frontend-developer-50",
+      "rootId": "ktether",
+      "path": "apps/web/src/quiz-attempt.tsx",
+      "version": "sha256:e630e944ca1cf69ec6ab10f6b67e7c9f6fcb508af4305ef9a55dfd052c3bb3ca",
+      "kind": "git",
+      "gitCommit": "3671fea81fe012d130fa7a2ee45ee0a6ff71d46481bde98b947339294c16834e"
+    },
+    {
+      "id": "source-308838a1726368dd7f2988c389c3ec24",
+      "sourceSetId": "ktether-frontend-developer-50",
+      "rootId": "ktether",
+      "path": "apps/web/src/quiz-results.tsx",
+      "version": "sha256:8d9498f5a1763844b14c694d8c95c73b920b29d3c3b243523aa55bd0edc816a7",
+      "kind": "git",
+      "gitCommit": "3671fea81fe012d130fa7a2ee45ee0a6ff71d46481bde98b947339294c16834e"
+    },
+    {
+      "id": "source-94331e1ae0bd6e2bc8a174c2e0837be4",
+      "sourceSetId": "ktether-frontend-developer-50",
+      "rootId": "ktether",
+      "path": "apps/web/src/styles.css",
+      "version": "sha256:d7e0e1fe986d597b48136f21a93fd079ba9bb3c7baa47add3e12b75137135065",
+      "kind": "git",
+      "gitCommit": "3671fea81fe012d130fa7a2ee45ee0a6ff71d46481bde98b947339294c16834e"
+    },
+    {
+      "id": "source-7b14da28bb2c8c6fe6caf5b50d430981",
+      "sourceSetId": "ktether-frontend-developer-50",
+      "rootId": "ktether",
+      "path": "assets/ui-reference/README.md",
+      "version": "sha256:e9aad632f112aa13c82b9d571d63fb5ebed028b4a0672622594c982f389e652f",
+      "kind": "git",
+      "gitCommit": "3671fea81fe012d130fa7a2ee45ee0a6ff71d46481bde98b947339294c16834e"
+    },
+    {
+      "id": "source-8fc22364775a459346c1f0a4d22a3f7c",
+      "sourceSetId": "ktether-frontend-developer-50",
+      "rootId": "ktether",
+      "path": "assets/ui-reference/prototype.html",
+      "version": "sha256:e41698d1b257456feb3c1546e6db98c96b164ed7d4ca23e837342e5cc1835506",
+      "kind": "git",
+      "gitCommit": "3671fea81fe012d130fa7a2ee45ee0a6ff71d46481bde98b947339294c16834e"
+    },
+    {
+      "id": "source-c725dfb9764fc883d4846aec37e880c1",
+      "sourceSetId": "ktether-frontend-developer-50",
+      "rootId": "ktether",
+      "path": "docs/API_AND_DATA_CONTRACTS.md",
+      "version": "sha256:c63c23f9352caad66d48f60e961379d565d31a8bc76cb830e9ebeb8ffbe56d35",
+      "kind": "git",
+      "gitCommit": "3671fea81fe012d130fa7a2ee45ee0a6ff71d46481bde98b947339294c16834e"
+    },
+    {
+      "id": "source-8ddfeeb3047533a911da6d53dfc2f515",
+      "sourceSetId": "ktether-frontend-developer-50",
+      "rootId": "ktether",
+      "path": "docs/TEST_PLAN.md",
+      "version": "sha256:f0a0d3196da272ec01238129a6c3f2631ab7a010bd10b24cc2a9a9defd2ac170",
+      "kind": "git",
+      "gitCommit": "3671fea81fe012d130fa7a2ee45ee0a6ff71d46481bde98b947339294c16834e"
+    }
+  ],
+  "engineeringProcesses": [],
+  "contentWorkflow": {
+    "id": "local-authoring",
+    "version": "1",
+    "steps": [
+      "collect",
+      "draft",
+      "review",
+      "validate",
+      "publish-locally"
+    ]
+  },
+  "generationRun": {
+    "id": "366bbf35-dfc0-4a05-9860-fe3839619bf0",
+    "contentWorkflowId": "local-authoring",
+    "sourceSetId": "ktether-frontend-developer-50",
+    "topicId": "ktether-frontend-developer",
+    "requestedQuestionCount": 50,
+    "instructionsVersion": "1",
+    "generatedAt": "2026-12-24T08:31:27Z"
+  }
+}
