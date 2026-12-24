@@ -2,6 +2,8 @@
 
 [Watch the recording](synthetic-demo.webm). It uses the production browser app and CLI with the built-in synthetic retry fixture. The recording has no audio. The terminal scenes present excerpts from actual CLI output.
 
+The screenshots below show the current learner UI. The [UI reference gallery](../ui-reference/index.html) uses them as the baseline for the proposed **Practice all topics** and **Custom practice** flows.
+
 | Step | What the demo shows |
 | --- | --- |
 | Choose a quiz | [Catalogue screenshot](catalogue.png). **Practice quizzes** lists three synthetic topics. The recording opens **Retry procedure**. |

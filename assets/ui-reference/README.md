@@ -1,63 +1,41 @@
-# Ktether UI reference — v2
+# Ktether UI reference
 
-Open [index.html](index.html) in a browser for the full visual gallery, or [prototype.html](prototype.html) for the interactive learner flow. Both work directly from the filesystem without dependencies, fonts, servers, or network access. The prototype is a design reference, not the platform implementation.
+Open the [interactive prototype](prototype.html) to try practice across topics, or browse the [reference gallery](index.html). Both open directly from this checkout. They load the learner app’s local stylesheet and use the three synthetic topics from the [current demo](../demo/README.md).
 
-## Deliverables
+## Visual references
 
-| File | Purpose |
-| --- | --- |
-| [01-catalogue.svg](01-catalogue.svg) | 1440 × 1024 desktop list of three quizzes |
-| [02-question.svg](02-question.svg) | 1440 × 1024 multiple-answer question and navigation |
-| [03-results.svg](03-results.svg) | 1440 × 1024 result, explanation, and evidence treatment |
-| [04-mobile-question.svg](04-mobile-question.svg) | 390 × 844 mobile question composition |
-| [prototype.html](prototype.html) | Responsive catalogue → single answer → multiple answer → submission confirmation → results |
+| Screen | Reference | Current demo |
+| --- | --- | --- |
+| Home | [Desktop Home](01-catalogue.svg) | [Catalogue](../demo/catalogue.png) |
+| Practice popups | [Custom practice drawing](05-custom-practice.svg), [interactive custom setup](prototype.html#custom), and [all topics summary](prototype.html#all) | |
+| Question | [Desktop question](02-question.svg) and [mobile question](04-mobile-question.svg) | [Multiple-answer question](../demo/question.png) |
+| Results | [Desktop results capture](03-results.png) and [editable drawing](03-results.svg) | [Score and expanded evidence](../demo/results-evidence.png) |
 
-SVGs contain editable text and vector geometry. They can be opened in a browser or imported into a design tool. The HTML files are the responsive behavior reference; the SVGs are static composition references, not screenshots. No image-generation tool or external assets were used.
+The shipped demo starts an individual quiz from each topic row. The reference adds the proposed practice actions to that familiar layout. Its SVGs are editable compositions, and the prototype demonstrates interactive behavior with static synthetic data.
 
 ## Design decisions
 
-Use a conventional practice-quiz interface: a small navigation bar, topic list, question, and results. [ExamPrepper](https://www.examprepper.co/) is the reference for straightforward topic browsing; this is an original layout, not a reproduction of its branding or exam content. The main actions are choosing a topic, answering, and reviewing answers. Avoid accounts, rankings, progress history, generation controls, or browser approval tools: those would imply features outside the local MVP.
-
-Use white backgrounds, black text and navigation, light grey dividers, and blue links/buttons/selection states. Use ordinary Arial/Helvetica typography, 27–30 px page headings, modest 4 px control corners, and a single content column. Remove hero copy, decorative icons, coloured information panels, numbered cards, and the question sidebar. Correctness is written as “Correct” or “Incorrect”; it does not depend on colour. No gradients, promotional slogans, or remote font dependencies.
-
-| Token | Value | Use |
-| --- | --- | --- |
-| Background | `#FFFFFF` | Main canvas |
-| Surface | `#FFFFFF` | Cards, controls, question panel |
-| Ink | `#111111` | Headings and body |
-| Muted | `#555555` | Supporting text |
-| Action | `#185ADB` | Primary buttons, selected controls |
-| Tint | `#F1F5FF` | Selected answer background |
-| Border | `#DDDDDD` | Decorative dividers and card boundaries |
-| Focus | `#185ADB` | Visible keyboard focus |
-| Navigation | `#111111` with white text | Header |
-| Spacing | 4, 8, 12, 16, 24, 32, 48 px | Layout and component rhythm |
-| Corners | 4 px controls; flat sections | Consistent surface hierarchy |
-
-Native radio and checkbox controls retain platform affordances; border tokens for decorative panels are not intended to be the sole indicator of an interactive state. Review contrast on actual target browsers before production acceptance.
+The original reference used straightforward topic browsing as a design cue. The current learner stylesheet now supplies the reference’s typography, spacing, and controls. [Original browsing reference](https://www.examprepper.co/)
 
 ## Interaction rules
 
-- Catalogue: show learning goal, question count, and recorded review status. “Reviewed” means the content has a human review record, not authenticated reviewer identity or current evidence freshness.
-- Question: single answers use radio controls; multiple answers use checkboxes and “Select all that apply.” Choices remain in memory while navigating. No answer correctness is displayed before submission.
-- Submission: a modal explicitly confirms submission; blank questions count as incorrect after confirmation. Cancelling preserves answers. Leaving a started attempt also asks before discarding selections. Reloading or closing loses the attempt.
-- Results: use exact-set scoring. Show selected and correct answers, explanation, and recorded path/location/version. Open incorrect question details initially; correct question details remain expandable.
-- Evidence: display a location to open outside the app. Do not create a browser file-read endpoint or pretend source paths are clickable integrations. Always say freshness is unchecked. Fingerprints and line locations in this reference are illustrative placeholders, not validated evidence.
-- Retake: explicitly start a fresh in-memory attempt. No history, login, server submission, telemetry, or storage is implied.
-- Designer preview: the footer selector can jump to single answer, multiple answer, results, loading, empty, and error states. It is a reference-only control and must not ship in the learner product. Empty/error retry controls return to synthetic catalogue data; they do not call a server.
+- **Practice all topics** opens a popup showing all topics, their question counts, their share of the session, and the total. **Start practice** includes every available question in catalogue order.
+- **Custom practice** starts with a total question count. Then select topics and enter a whole percentage for each. **Customize** preselects its topic. Changing the topic selection splits 100% as evenly as possible. With two topics, editing either share gives the other topic the remainder.
+- **Question allocation** requires exactly 100% across the selected topics. For a 50-question session, shares of 30% and 70% allocate 15 and 35 questions when the catalogue has enough. If a share yields a fraction, allocate whole questions first, then give the remaining questions to the largest fractions with ties resolved in catalogue order. **Start practice** is available when every selected topic receives at least one question and has enough questions for its allocation.
+- **Questions** show progress against the session length. A mixed session identifies the topic on each question. Single-answer questions use radio buttons and multiple-answer questions use checkboxes. Answers stay selected when navigating back and forth. Confirming submission counts unanswered questions as incorrect. Cancelling submission preserves all selections. Leaving an attempt with answers also requires confirmation.
+- **Results** show exact-set scores, selected and correct answers, explanations, and evidence per question. Incorrect answers open automatically. A retake uses the same question set with fresh selections.
+- **Source evidence** uses the demo’s synthetic files and locations. The reference abbreviates version fingerprints and shows paths relative to the synthetic workspace. Evidence stays text and its freshness is unchecked.
 
-## Responsive and accessibility handoff
+## Responsive and accessible behavior
 
-Desktop: cap the main container at 1000 px including 24 px gutters; the question container narrows to 900 px. Catalogue items are flat rows with the Start quiz button to the right. At 600 px or less, use 20 px gutters and smaller headings. Question options remain full-width. There is no question sidebar. Use natural page scrolling, with no fixed controls covering content.
+Use the demo’s 64 px header, 1000 px page container, 900 px question and results container, and 44 px actions. At 600 px and below, the page has 20 px gutters, the Home practice actions stack, and the popup keeps counts and shares aligned with their topics. Results use two answer columns at desktop widths and one column on narrow screens.
 
-Use semantic headings, fieldset/legend, real labelled inputs, native buttons, and native details/summary. Preserve visible focus, a skip link, logical tab order, text status, and minimum 44 px button targets. Focus returns to the main region on screen changes. Respect reduced motion. Test a full keyboard flow, dialog focus return/Escape, screen-reader result announcement, 200% zoom, and narrow widths in production; no browser accessibility certification is claimed here.
+Use semantic headings and lists, labelled native controls, visible focus, and text for correctness. Focus moves to the question on navigation and to the results heading on submission. Dialogs retain keyboard focus and return it to the triggering control when cancelled. The footer screen selector is for design review.
 
-## Scope and verification
+## Scope
 
-All three topics, questions, answer keys, review labels, evidence locations, and scores are synthetic design data. The preview does not validate package schemas or evidence, prepare approval digests, access source files, or run AI. Its tiny scoring routine illustrates the intended behavior; production must use the shared core scoring module.
-
-Source references: [User journeys](../../docs/USER_JOURNEYS.md), [API and data contracts](../../docs/API_AND_DATA_CONTRACTS.md), [MVP delivery plan](../../docs/MVP_DELIVERY_PLAN.md), and [MVP tasks](../../docs/MVP_TASKS.md), especially MVP-034–MVP-040. These references supplement those tasks without marking any complete.
+The reference uses static fixtures, in-memory selections, and local assets. The shipped learner scores published packages with the shared core module. See the [MVP delivery plan](../../docs/MVP_DELIVERY_PLAN.md) and [learner acceptance tests](../../docs/TEST_PLAN.md).
 
 ## Verification
 
-SVG XML, HTML local references, and Markdown links were checked. A browser renderer is unavailable in this environment; real-browser layout, native dialogs, keyboard behavior, and screen-reader behavior still need verification.
+Chromium compared the reference with the running synthetic demo and exercised both practice popups, total-first allocation and percentage validation, keyboard focus and cancellation, and question counts at desktop and narrow widths.

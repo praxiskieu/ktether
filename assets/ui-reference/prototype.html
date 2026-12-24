@@ -1,24 +1,757 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ktether - KnowledgeTether | Interactive UI reference</title>
+<link rel="stylesheet" href="../../apps/web/src/styles.css">
 <style>
-:root{--bg:#fff;--paper:#fff;--ink:#111;--muted:#555;--blue:#185adb;--line:#ddd;--tint:#f1f5ff}*{box-sizing:border-box}body{margin:0;background:white;color:var(--ink);font:16px/1.55 Arial,Helvetica,sans-serif}button,input,select{font:inherit}button,a{touch-action:manipulation}button{cursor:pointer;min-height:44px;border:1px solid #bbb;border-radius:4px;background:white;color:#111;padding:9px 18px}button:hover{background:#f5f5f5}button:disabled{opacity:.45;cursor:default}a{color:var(--blue)}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--blue);outline-offset:3px}.primary{background:var(--blue);border-color:var(--blue);color:white}.primary:hover{background:#1248b3}.quiet{border:0;background:transparent;padding:0;color:var(--blue);text-align:left}.quiet:hover{background:transparent;text-decoration:underline}.topbar{background:#111;color:white;min-height:64px;padding:0 max(24px,calc((100vw - 1000px)/2));display:flex;align-items:center;justify-content:space-between;gap:20px}.brand{color:white;font-size:22px;font-weight:700;text-decoration:none}.subtitle{font-size:14px;font-weight:400;margin-left:24px;color:#ddd}.workspace-label{font-size:13px;color:#ddd}main{max-width:1000px;min-height:calc(100vh - 240px);margin:0 auto;padding:36px 24px 48px}h1{font-size:30px;line-height:1.3;margin:0 0 12px;font-weight:700;letter-spacing:-.4px}h2{font-size:20px;margin:28px 0 16px}h3{font-size:18px;margin:0 0 6px}.muted{color:#555}.catalogue-intro{margin:0 0 32px;color:#555}.quiz-list{border-top:1px solid var(--line)}.quiz-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:center;border-bottom:1px solid var(--line);padding:24px 0}.quiz-row h2{margin:0 0 8px;font-size:20px}.quiz-row h2 button{border:0;padding:0;min-height:28px;color:var(--blue);font-weight:700;background:transparent;text-align:left}.quiz-row h2 button:hover{text-decoration:underline}.quiz-row p{margin:4px 0;font-size:14px;color:#555}.quiz-row small{font-size:13px;color:#555}.note{margin-top:28px;font-size:13px;color:#555;max-width:760px}.note strong{color:#111}.pill{font-size:12px;font-weight:700;display:inline-block;color:var(--blue)}.pill.warn{color:#111}.eyebrow{font-size:12px;font-weight:700;color:#555}.back{margin-bottom:24px}.quiz-title{font-size:27px;margin:0 0 6px}.quiz-meta{font-size:14px;color:#555;margin:0 0 24px}progress{display:block;width:100%;height:4px;background:#e5e5e5;border:0}progress::-webkit-progress-bar{background:#e5e5e5}progress::-webkit-progress-value{background:var(--blue)}progress::-moz-progress-bar{background:var(--blue)}.progress-label{display:flex;justify-content:space-between;margin:16px 0 24px;font-size:13px}.attempt-layout{max-width:100%}.question-card{padding:0;border:0;background:white}.attempt-aside{display:none}fieldset{padding:0;margin:16px 0 0;border:0;min-width:0}legend{font-size:23px;line-height:1.4;font-weight:600;margin-bottom:8px;max-width:800px}.hint{font-size:14px;color:#555;margin:0 0 20px}.choice{display:flex;align-items:center;gap:12px;padding:15px 16px;border:1px solid #bbb;border-radius:4px;margin:12px 0;min-height:56px;cursor:pointer}.choice:hover{border-color:#555}.choice:has(input:checked){background:#f1f5ff;border-color:var(--blue)}.choice input{width:19px;height:19px;margin:0;accent-color:var(--blue);flex-shrink:0}.actions{display:flex;justify-content:space-between;gap:16px;margin-top:28px}.score{display:flex;gap:40px;align-items:center;border-top:1px solid #ddd;border-bottom:1px solid #ddd;padding:24px 0;margin:28px 0}.score-num{font-size:38px;font-weight:700;line-height:1.2}.score h2{margin:0 0 8px;font-size:20px}.score p{margin:4px 0;font-size:14px}.review{border-bottom:1px solid #ddd;padding:20px 0}.review summary{cursor:pointer;font-size:17px;min-height:44px;line-height:1.6}.review summary .pill{margin-right:16px}.review-content{padding:0 0 12px 20px;max-width:850px}.label{font-weight:700;font-size:12px;margin-top:16px}.review-content p{font-size:15px;margin:6px 0 16px}.answer-good{color:var(--blue)}.evidence{border-left:3px solid var(--blue);background:#f7f7f7;padding:12px 16px;margin:20px 0;overflow-wrap:anywhere}.evidence p{font-size:13px;margin:6px 0}.state-panel{border:1px solid #ddd;border-radius:4px;padding:28px;margin:24px 0;max-width:680px}.state-panel h1{font-size:24px}.skeleton{height:100px;background:#f5f5f5;margin-top:20px}.dialog{border:1px solid #aaa;border-radius:5px;max-width:480px;padding:24px;color:#111}.dialog h2{margin-top:0}dialog::backdrop{background:#0006}footer{max-width:1000px;margin:auto;padding:20px 24px;border-top:1px solid #ddd;font-size:12px;color:#555;display:flex;justify-content:space-between;gap:20px}.reference{padding:16px 24px;font-size:12px;background:#f7f7f7;border-top:1px solid #ddd;text-align:center;color:#555}.reference select{padding:6px;margin:0 10px;background:white;border:1px solid #bbb;border-radius:3px;color:#111}@media(min-width:760px){body:has(.question-card) main{max-width:900px}}@media(max-width:600px){.topbar{padding:0 20px;min-height:58px}.subtitle{display:none}main{padding:28px 20px 36px}h1{font-size:27px}.quiz-row{gap:14px;align-items:start}.quiz-row>.primary{padding:8px 12px}.quiz-row h2{font-size:18px}.quiz-row p{font-size:13px}.quiz-row small{font-size:12px}legend{font-size:21px}.choice{font-size:14px;padding:14px 12px}.score{gap:20px;align-items:start}.score-num{font-size:32px}.score h2{font-size:18px}.review-content{padding-left:0}.review summary .pill{display:block;margin-bottom:6px}.review summary{font-size:16px}footer{flex-direction:column;gap:5px}.reference label{display:block;margin-bottom:8px}.reference select{margin-left:0}.dialog{max-width:calc(100vw - 32px)}}
-</style></head><body><a href="#main" style="position:absolute;left:-9999px" onfocus="this.style.left='16px'" onblur="this.style.left='-9999px'">Skip to content</a><header class="topbar"><a class="brand" href="#" id="brand">Ktether<span class="subtitle">Practice quizzes</span></a><span class="workspace-label">Local practice</span></header><main id="main" tabindex="-1"></main><footer><span>Ktether · UI reference</span><span>Local · No saved history</span></footer><div class="reference"><label for="preview">Reference screens:</label><select id="preview"><option value="catalogue">Catalogue</option><option value="question">Single answer</option><option value="multiple">Multiple answer</option><option value="results">Results & evidence</option><option value="loading">Loading</option><option value="empty">Empty catalogue</option><option value="error">Load error</option></select><a href="index.html">View all reference screens</a> · Synthetic data only</div><dialog class="dialog" id="confirm"><h2>Submit your quiz?</h2><p id="confirm-copy"></p><p class="muted">After submission, you can review the correct answers and their evidence.</p><div class="actions"><button id="cancel-submit">Keep answering</button><button class="primary" id="confirm-submit">Submit quiz</button></div></dialog>
+  .practice-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-block: 0 24px;
+  }
+  .quiz-row { position: relative; }
+  .configure-topic::after { content: ""; position: absolute; inset: 0; }
+  .quiz-row:has(.configure-topic:hover) h2 { text-decoration: underline; }
+  .practice-dialog { max-height: calc(100% - 32px); overflow-y: auto; }
+  .practice-dialog .practice-intro { margin-bottom: 16px; color: var(--muted); }
+  .practice-topics { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .practice-topics th, .practice-topics td {
+    padding: 8px 0;
+    border-bottom: 1px solid var(--divider);
+    vertical-align: middle;
+    text-align: start;
+  }
+  .practice-topics thead th { color: var(--muted); }
+  .practice-topics th:first-child { width: 100%; }
+  .practice-topics :is(th, td):not(:first-child) { padding-inline-start: 12px; text-align: end; }
+  .practice-topic-label { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+  label.practice-topic-label { cursor: pointer; }
+  .practice-topic-label input {
+    width: 18px;
+    height: 18px;
+    flex: none;
+    margin: 0;
+    accent-color: var(--link);
+  }
+  .practice-length { margin-bottom: 16px; }
+  .practice-length label { margin-inline-end: 8px; font-weight: 700; }
+  .practice-length .practice-available { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+  .practice-number {
+    width: 72px;
+    min-height: 44px;
+    padding: 4px;
+    border: 1px solid #767676;
+    border-radius: 4px;
+    background: #fff;
+    color: inherit;
+    font: inherit;
+  }
+  .practice-topic-share { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .practice-percentage .practice-number { width: 48px; margin-inline-end: 2px; }
+  .practice-number::-webkit-inner-spin-button, .practice-number::-webkit-outer-spin-button { appearance: none; }
+  .practice-number { appearance: textfield; }
+  .practice-summary { margin: 16px 0 24px; }
+  .practice-dialog .practice-summary p { margin: 0; }
+  .practice-total { font-weight: 700; }
+  .practice-feedback { color: var(--muted); font-size: 14px; }
+  .practice-plan { white-space: nowrap; }
+  .practice-topic-availability { display: block; color: var(--muted); font-weight: 400; }
+  .result-detail-content .result-topic { margin-block: 4px 12px; font-size: 14px; color: var(--muted); }
+  .reference {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    max-width: var(--page-width);
+    margin: 60px auto 0;
+    padding: 20px var(--gutter);
+    border-top: 1px solid var(--divider);
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .reference select { min-height: 44px; max-width: 100%; padding: 4px 8px; font: inherit; }
+  @media (max-width: 600px) {
+    .practice-actions > button { width: 100%; }
+    .practice-dialog { padding: 16px; }
+    .practice-topics :is(th, td):not(:first-child) { padding-inline-start: 8px; }
+  }
+</style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header"><div class="site-header-inner">Ktether</div></header>
+  <main class="page" id="main" tabindex="-1"></main>
+  <footer class="reference">
+    <label for="preview">Reference screens</label>
+    <select id="preview">
+      <option value="catalogue">Home</option><option value="custom">Custom practice</option>
+      <option value="all">Practice all topics</option>
+      <option value="question">Single answer</option><option value="multiple">Multiple answer</option>
+      <option value="results">Results and evidence</option><option value="loading">Loading</option>
+      <option value="empty">Empty catalogue</option><option value="error">Load error</option>
+    </select>
+    <a href="index.html">Reference gallery</a>
+  </footer>
+  <dialog class="submission-dialog" id="confirm" aria-labelledby="confirm-title" aria-describedby="confirm-copy">
+    <h2 id="confirm-title"></h2>
+    <p id="confirm-copy"></p>
+    <div class="submission-actions">
+      <button class="secondary" id="cancel-dialog">Keep answering</button>
+      <button class="primary" id="confirm-dialog"></button>
+    </div>
+  </dialog>
+  <dialog class="submission-dialog practice-dialog" id="practice" aria-labelledby="practice-title" aria-describedby="practice-intro">
+    <form id="practice-form" novalidate>
+      <h2 id="practice-title"></h2>
+      <p id="practice-intro" class="practice-intro"></p>
+      <div class="practice-length" id="practice-length">
+        <label for="practice-length-input">Total questions</label>
+        <input id="practice-length-input" class="practice-number" type="number" min="1" step="1" aria-describedby="practice-available" required>
+        <p id="practice-available" class="practice-available"></p>
+      </div>
+      <table class="practice-topics">
+        <thead><tr><th scope="col">Topic</th><th scope="col" id="practice-questions-heading">Questions</th><th scope="col">Share</th></tr></thead>
+        <tbody id="practice-topics"></tbody>
+      </table>
+      <div class="practice-summary" role="status">
+        <p id="practice-total" class="practice-total"></p>
+        <p id="practice-feedback" class="practice-feedback"></p>
+      </div>
+      <div class="submission-actions">
+        <button type="button" class="secondary" id="cancel-practice">Cancel</button>
+        <button type="submit" class="primary" id="start-practice">Start practice</button>
+      </div>
+    </form>
+  </dialog>
 <script>
 'use strict';
-const datasets=[{title:'Reliable retries',team:'Platform engineering',goal:'Know when to retry, back off, and protect downstream services.',file:'runbooks/retries.md',heading:'Retry safeguards',questions:[{prompt:'When should a failed request be retried?',type:'single_answer',choices:['After every failure, without a limit.','Only for a documented transient failure within the retry budget.','Only after disabling request timeouts.'],correct:[1],explanation:'The synthetic runbook permits retries for transient failures within a bounded budget. Permanent failures need a different response.'},{prompt:'Which safeguards should be applied before retrying a failed request?',type:'multiple_answer',choices:['Use a bounded retry budget.','Retry every failure immediately.','Add jitter to the backoff delay.'],correct:[0,2],explanation:'A budget caps repeated work. Jitter spreads retries over time so clients do not retry together.'}]},{title:'Safer deployments',team:'Release engineering',goal:'Check your understanding of rollout gates and rollback signals.',file:'runbooks/deployments.md',heading:'Rollout gates',questions:[{prompt:'What should happen before expanding a canary rollout?',type:'single_answer',choices:['Check the documented health gates.','Ignore the error rate.','Disable monitoring.'],correct:[0],explanation:'The synthetic deployment runbook requires the health gates to pass before expanding a rollout.'},{prompt:'Which signals should be checked during a rollout?',type:'multiple_answer',choices:['Error rate against its threshold.','Latency against its threshold.','The release author’s favourite colour.'],correct:[0,1],explanation:'The synthetic runbook uses error rate and latency as health gates.'}]},{title:'Incident handoff',team:'Operations',goal:'Carry context clearly from one responder to the next.',file:'runbooks/handoff.md',heading:'Handoff checklist',questions:[{prompt:'What should a handoff describe first?',type:'single_answer',choices:['Current impact and incident status.','An unrelated roadmap.','A private account password.'],correct:[0],explanation:'The synthetic handoff checklist starts with current impact and status.'},{prompt:'What belongs in the handoff?',type:'multiple_answer',choices:['Actions already taken.','The next owner and next action.','Unrelated customer records.'],correct:[0,1],explanation:'Actions taken and the next owner help the incoming responder continue the work.'}]}];
-const main=document.querySelector('main'),select=document.querySelector('#preview'),modal=document.querySelector('#confirm');let current=0,qindex=0,answers=[[],[]],submitted=false,screen='catalogue';
-const el=(tag,content,cls)=>{const n=document.createElement(tag);if(content!==undefined)n.textContent=content;if(cls)n.className=cls;return n;};
-function action(label,fn,cls=''){const b=el('button',label,cls);b.type='button';b.onclick=fn;return b;}
-function moveFocus(){main.focus();window.scrollTo(0,0);}
-function back(){if(!submitted&&answers.some(a=>a.length)){if(!window.confirm('Leave this attempt? Your selections will be cleared.'))return;}catalogue();moveFocus();}
-function catalogue(){screen='catalogue';submitted=false;answers=[[],[]];select.value='catalogue';main.replaceChildren();main.append(el('h1','Practice quizzes'),el('p','Choose a topic to get started.','catalogue-intro'));const list=el('div',undefined,'quiz-list');datasets.forEach((d,i)=>{const row=el('article',undefined,'quiz-row'),body=el('div'),heading=el('h2');heading.append(action(d.title,()=>start(i)));body.append(heading,el('p',d.goal),el('small',`${d.team} · 2 questions · Reviewed`));const begin=action('Start quiz',()=>start(i),'primary');begin.setAttribute('aria-label',`Start ${d.title}`);row.append(body,begin);list.append(row);});main.append(list,el('p','Read the original material before you start. Answers and source references appear after submission.','note'));}
+// Static learner-facing copy from the synthetic demo fixtures.
+const datasets = [
+  {
+    "title": "Deployment rollback",
+    "product": "Synthetic checkout service",
+    "audience": "Release engineering",
+    "learningGoal": "Recognize the rollback trigger and verify recovery.",
+    "contentVersion": "1",
+    "questions": [
+      {
+        "prompt": "When does the synthetic runbook call for a rollback?",
+        "type": "single_answer",
+        "choices": [
+          "The checkout error rate stays above 5% for three consecutive minutes.",
+          "The checkout error rate briefly reaches 5%.",
+          "The rollout completes without errors."
+        ],
+        "correct": [
+          0
+        ],
+        "explanation": "The runbook requires an error rate above 5% for three consecutive minutes after rollout.",
+        "evidence": {
+          "file": "sources/markdown/deployment-rollback.md",
+          "location": "Heading: Rollback trigger"
+        }
+      },
+      {
+        "prompt": "What should you verify before closing the rollout incident?",
+        "type": "multiple_answer",
+        "choices": [
+          "The stable version is serving traffic.",
+          "Another rollout has already started.",
+          "The checkout error rate has returned to baseline."
+        ],
+        "correct": [
+          0,
+          2
+        ],
+        "explanation": "Both the stable version serving traffic and a return to baseline errors are required by the recovery checks.",
+        "evidence": {
+          "file": "sources/markdown/deployment-rollback.md",
+          "location": "Heading: Recovery checks"
+        }
+      }
+    ]
+  },
+  {
+    "title": "Incident handoff",
+    "product": "Synthetic alerting service",
+    "audience": "On-call engineering",
+    "learningGoal": "Transfer incident ownership and record what the incoming responder needs.",
+    "contentVersion": "1",
+    "questions": [
+      {
+        "prompt": "When does ownership transfer to the incoming responder?",
+        "type": "single_answer",
+        "choices": [
+          "When the outgoing responder's shift ends.",
+          "When the incoming responder accepts ownership in the incident record.",
+          "When the first handoff note is drafted."
+        ],
+        "correct": [
+          1
+        ],
+        "explanation": "The outgoing responder stays responsible until the incoming responder explicitly accepts in the incident record.",
+        "evidence": {
+          "file": "sources/markdown/incident-handoff.md",
+          "location": "Heading: Ownership transfer"
+        }
+      },
+      {
+        "prompt": "Which details belong in the handoff notes?",
+        "type": "multiple_answer",
+        "choices": [
+          "The current customer impact.",
+          "The next action and its owner.",
+          "An unrelated closed incident."
+        ],
+        "correct": [
+          0,
+          1
+        ],
+        "explanation": "The handoff notes record current customer impact and identify the next action and its owner.",
+        "evidence": {
+          "file": "sources/markdown/incident-handoff.md",
+          "location": "Heading: Handoff notes"
+        }
+      }
+    ]
+  },
+  {
+    "product": "Synthetic retry service",
+    "title": "Retry procedure",
+    "audience": "engineering",
+    "learningGoal": "Identify the checks and wait time before retrying.",
+    "contentVersion": "1",
+    "questions": [
+      {
+        "prompt": "How long does the retry policy wait before retrying?",
+        "type": "single_answer",
+        "choices": [
+          "30 seconds",
+          "5 seconds"
+        ],
+        "correct": [
+          0
+        ],
+        "explanation": "The policy sets retryDelaySeconds to 30.",
+        "evidence": {
+          "file": "sources/git/retry-policy.json",
+          "location": "Line 3"
+        }
+      },
+      {
+        "prompt": "Which actions does the runbook call for before retrying?",
+        "type": "multiple_answer",
+        "choices": [
+          "Check the previous attempt",
+          "Record the failure",
+          "Discard the incident notes"
+        ],
+        "correct": [
+          0,
+          1
+        ],
+        "explanation": "The Before retrying section requires both checks.",
+        "evidence": {
+          "file": "sources/markdown/retry-runbook.md",
+          "location": "Heading: Before retrying"
+        }
+      }
+    ]
+  }
+];
+const main = document.querySelector('#main');
+const preview = document.querySelector('#preview');
+const modal = document.querySelector('#confirm');
+const cancelDialog = document.querySelector('#cancel-dialog');
+const confirmDialog = document.querySelector('#confirm-dialog');
+const practice = document.querySelector('#practice');
+const practiceForm = document.querySelector('#practice-form');
+const cancelPractice = document.querySelector('#cancel-practice');
+const startPractice = document.querySelector('#start-practice');
+const practiceLength = document.querySelector('#practice-length');
+const practiceLengthInput = document.querySelector('#practice-length-input');
+const practiceTotal = document.querySelector('#practice-total');
+const practiceFeedback = document.querySelector('#practice-feedback');
+const formatShare = new Intl.NumberFormat('en', { style: 'percent', maximumFractionDigits: 1 });
+let confirmAction;
+let attempt;
 
-function start(i){current=i;qindex=0;answers=[[],[]];submitted=false;question();moveFocus();}
-function question(){screen='question';const d=datasets[current],q=d.questions[qindex];select.value=qindex?'multiple':'question';main.replaceChildren();main.append(action('← All quizzes',back,'quiet back'),el('h1',d.title,'quiz-title'),el('p',`${d.team} / ${d.heading}`,'quiz-meta'));const progress=el('progress');progress.max=2;progress.value=qindex+1;progress.setAttribute('aria-label',`Question ${qindex+1} of 2`);main.append(progress);const pl=el('div',undefined,'progress-label');pl.append(el('span',`QUESTION ${qindex+1} OF 2`,'eyebrow'),el('span',`${answers.filter(a=>a.length).length} of 2 answered`,'muted'));main.append(pl);const layout=el('div',undefined,'attempt-layout'),panel=el('section',undefined,'question-card');panel.append(el('span',q.type==='single_answer'?'Single answer':'Multiple answer','pill'));const fs=el('fieldset');fs.append(el('legend',q.prompt));const hint=el('p',q.type==='single_answer'?'Choose one answer.':'Select all that apply.','hint');hint.id='answer-hint';fs.setAttribute('aria-describedby','answer-hint');fs.append(hint);q.choices.forEach((c,i)=>{const label=el('label',undefined,'choice'),input=el('input');input.type=q.type==='single_answer'?'radio':'checkbox';input.name='answer';input.value=i;input.checked=answers[qindex].includes(i);input.onchange=()=>{if(q.type==='single_answer')answers[qindex]=[i];else if(input.checked)answers[qindex].push(i);else answers[qindex]=answers[qindex].filter(x=>x!==i);pl.lastChild.textContent=`${answers.filter(a=>a.length).length} of 2 answered`;};label.append(input,el('span',c));fs.append(label);});panel.append(fs);const aside=el('aside',undefined,'attempt-aside');aside.append(el('div','YOUR ATTEMPT','eyebrow'),el('h3','Keep moving. Come back.'),el('p','Your choices stay in this tab. You can revisit either question before submitting.'),el('p','Answers appear after submission.','muted'));layout.append(panel,aside);const actions=el('div',undefined,'actions');const prev=action('← Previous',()=>{qindex--;question();moveFocus();});prev.disabled=qindex===0;actions.append(prev,qindex===0?action('Next question →',()=>{qindex++;question();moveFocus();},'primary'):action('Submit quiz →',confirmSubmit,'primary'));main.append(layout,actions,el('p','Closing or reloading this page clears this attempt.','note'));}
-function confirmSubmit(){const blanks=answers.filter(a=>!a.length).length;document.querySelector('#confirm-copy').textContent=blanks?`${blanks} unanswered question${blanks===1?'':'s'} will count as incorrect. Submit anyway?`:'You have answered every question. Ready to review?';modal.showModal();document.querySelector('#cancel-submit').focus();}
-function isCorrect(q,i){return q.correct.length===answers[i].length&&q.correct.every(v=>answers[i].includes(v));}
-function results(){submitted=true;screen='results';select.value='results';const d=datasets[current],correct=d.questions.filter(isCorrect).length;main.replaceChildren();main.append(action('← All quizzes',back,'quiet back'),el('h1','Quiz results'),el('p',`${d.title} · Attempt complete`,'muted'));const score=el('section',undefined,'score');score.setAttribute('aria-label',`${correct} of 2 questions correct`);const total=el('div');total.append(el('div',`${correct} / 2`,'score-num'),el('p','questions correct','muted'));const copy=el('div');copy.append(el('h2',correct===2?'All answers correct':'Review your answers'),el('p','See the correct answers and explanations below.','muted'),el('p','Practice result · This attempt is not saved.','muted'));score.append(total,copy);const heading=el('h2','Review your answers');heading.setAttribute('role','status');main.append(score,heading);d.questions.forEach((q,i)=>{const ok=isCorrect(q,i),details=el('details',undefined,'review');details.open=!ok;const summary=el('summary');summary.append(el('span',ok?'Correct':'Incorrect',ok?'pill':'pill warn'),el('span',`0${i+1}  ${q.prompt}`));const body=el('div',undefined,'review-content'),a=el('div'),b=el('div');a.append(el('div','YOUR ANSWER','label'),el('p',answers[i].map(x=>q.choices[x]).join(' + ')||'Not answered'),el('div','CORRECT ANSWER','label'),el('p',q.correct.map(x=>q.choices[x]).join(' + '),'answer-good'));b.append(el('div','WHY THIS MATTERS','label'),el('p',q.explanation));const evidence=el('div',undefined,'evidence');evidence.append(el('div','SOURCE EVIDENCE','eyebrow'),el('p',`${d.file} · ${d.heading} · lines 18–26`),el('p','Recorded version: sha256:6d42…91af · Freshness unchecked','muted'),el('p','Open the original document outside this app.','muted'));b.append(evidence);body.append(a,b);details.append(summary,body);main.append(details);});main.append(action('Try again',()=>start(current),'primary'));}
-function state(kind){screen=kind;select.value=kind;main.replaceChildren(action('← All quizzes',back,'quiet back'));const box=el('section',undefined,'state-panel');if(kind==='loading'){box.setAttribute('role','status');box.append(el('h1','Loading your quizzes…'),el('p','Reading the local quiz catalogue.','muted'),el('div',undefined,'skeleton'));}if(kind==='empty'){box.append(el('span','Your workspace','pill'),el('h1','No quizzes available'),el('p','No reviewed quizzes are available yet. Ask the quiz creator to validate and export a reviewed quiz, then reload.','muted'),action('Reload catalogue',()=>{catalogue();moveFocus();},'primary'));}if(kind==='error'){box.setAttribute('role','alert');box.append(el('h1','Unable to load quizzes'),el('p','Check that the local quiz server is running, then try again. Your source files have not been opened.','muted'),action('Try again',()=>{catalogue();moveFocus();},'primary'));}main.append(box);}
-select.onchange=()=>{const v=select.value;if(v==='catalogue')catalogue();else if(v==='results'){current=0;answers=[[1],[0]];results();}else if(v==='question'||v==='multiple'){current=0;answers=[[1],[0,2]];submitted=false;qindex=v==='multiple'?1:0;question();}else state(v);moveFocus();};document.querySelector('#brand').onclick=e=>{e.preventDefault();back();};document.querySelector('#cancel-submit').onclick=()=>modal.close();document.querySelector('#confirm-submit').onclick=()=>{modal.close();results();moveFocus();};
-catalogue();
+function el(tag, text, className) {
+  const element = document.createElement(tag);
+  if (text !== undefined) element.textContent = text;
+  if (className) element.className = className;
+  return element;
+}
+
+function action(label, onClick, className) {
+  const button = el('button', label, className);
+  button.type = 'button';
+  button.onclick = onClick;
+  return button;
+}
+
+function questionCount(count) {
+  return count + (count === 1 ? ' question' : ' questions');
+}
+
+function moveFocus() {
+  main.focus();
+  window.scrollTo(0, 0);
+}
+
+function back() {
+  if (attempt && !attempt.submitted && answeredCount() > 0) {
+    openDialog('Leave this attempt?', 'Your selections will be cleared.', 'Leave quiz', showCatalogue);
+    return;
+  }
+  showCatalogue();
+}
+
+function showCatalogue() {
+  catalogue();
+  moveFocus();
+}
+
+function catalogue() {
+  attempt = undefined;
+  main.classList.remove('question-layout');
+  preview.value = 'catalogue';
+  const actions = el('div', undefined, 'practice-actions');
+  actions.append(
+    action('Practice all topics', () => openPractice('all'), 'primary'),
+    action('Custom practice', () => openPractice('custom'), 'secondary'),
+  );
+
+  const list = el('ul', undefined, 'quiz-list');
+  list.setAttribute('aria-label', 'Available topics');
+  for (const topic of datasets) {
+    const row = el('li', undefined, 'quiz-row');
+    const description = el('div');
+    description.append(
+      el('h2', topic.title),
+      el('p', topic.learningGoal),
+      el('p', [topic.product, topic.audience, questionCount(topic.questions.length), 'Reviewed'].join(' · '), 'quiz-meta'),
+    );
+    const configure = action('Customize', () => openPractice('custom', topic), 'secondary configure-topic');
+    configure.setAttribute('aria-label', 'Customize ' + topic.title);
+    row.append(description, configure);
+    list.append(row);
+  }
+  main.replaceChildren(
+    el('h1', 'Practice quizzes'),
+    actions,
+    list,
+    el('p', 'Reviewed means a human review was recorded. Reviewer identity and source freshness are unchecked.', 'review-note'),
+  );
+}
+
+function allocateQuestions(total, shares) {
+  const quotas = shares.map((share, index) => ({
+    index,
+    whole: Math.floor(total * share / 100),
+    remainder: total * share % 100,
+  }));
+  const counts = quotas.map(({ whole }) => whole);
+  const remaining = total - counts.reduce((sum, count) => sum + count, 0);
+  quotas.sort((left, right) => right.remainder - left.remainder || left.index - right.index);
+  for (const { index } of quotas.slice(0, remaining)) counts[index]++;
+  return counts;
+}
+
+function practiceRow(topic, allTopics, initialTopic) {
+  const row = el('tr');
+  const name = el('th');
+  name.scope = 'row';
+  const topicLabel = el(allTopics ? 'span' : 'label', undefined, 'practice-topic-label');
+  const topicText = el('span', topic.title);
+  const questions = el('td', undefined, 'practice-plan');
+  const share = el('td', undefined, 'practice-topic-share');
+  name.append(topicLabel);
+  row.append(name, questions, share);
+  if (allTopics) {
+    topicLabel.append(topicText);
+    questions.textContent = topic.questions.length;
+    return { topic, row, share };
+  }
+
+  const toggle = el('input');
+  toggle.type = 'checkbox';
+  toggle.disabled = topic.questions.length === 0;
+  toggle.checked = !toggle.disabled && topic === initialTopic;
+  toggle.setAttribute('aria-label', topic.title);
+  topicText.append(el('small', topic.questions.length + ' available', 'practice-topic-availability'));
+  topicLabel.append(toggle, topicText);
+
+  const percentage = el('input', undefined, 'practice-number');
+  percentage.type = 'number';
+  percentage.min = '1';
+  percentage.max = '100';
+  percentage.step = '1';
+  percentage.setAttribute('aria-label', 'Percentage for ' + topic.title);
+  const editor = el('span', undefined, 'practice-percentage');
+  editor.append(percentage, el('span', '%'));
+  const unused = el('span', '—');
+  share.append(editor, unused);
+  return { topic, row, toggle, percentage, questions, editor, unused };
+}
+
+function openPractice(mode, initialTopic) {
+  const allTopics = mode === 'all';
+  const available = datasets.reduce((sum, topic) => sum + topic.questions.length, 0);
+  preview.value = mode;
+  document.querySelector('#practice-title').textContent = allTopics ? 'Practice all topics' : 'Custom practice';
+  document.querySelector('#practice-intro').textContent = allTopics
+    ? 'This session includes every available question.'
+    : 'Set a total, then choose topics and their percentages.';
+  practiceLength.hidden = allTopics;
+  practiceLengthInput.disabled = allTopics;
+  practiceLengthInput.value = '';
+  practiceLengthInput.max = String(available);
+  document.querySelector('#practice-available').textContent = questionCount(available) + ' available';
+  document.querySelector('#practice-questions-heading').textContent = allTopics ? 'Questions' : 'Planned';
+
+  const rows = datasets.map((topic) => practiceRow(topic, allTopics, initialTopic));
+  document.querySelector('#practice-topics').replaceChildren(...rows.map(({ row }) => row));
+  practiceFeedback.textContent = '';
+
+  function selectedRows() {
+    return rows.filter(({ toggle }) => toggle.checked);
+  }
+
+  function setDefaultShares(selected) {
+    if (selected.length === 0) return;
+    const evenShare = Math.floor(100 / selected.length);
+    const remaining = 100 % selected.length;
+    selected.forEach(({ percentage }, index) => {
+      percentage.value = String(evenShare + (index < remaining ? 1 : 0));
+    });
+  }
+
+  function updateSummary() {
+    if (allTopics) {
+      for (const { topic, share } of rows) {
+        share.textContent = formatShare.format(available ? topic.questions.length / available : 0);
+      }
+      practiceTotal.textContent = 'Total questions: ' + available;
+      startPractice.disabled = available === 0;
+      return rows.map(({ topic }) => ({ topic, count: topic.questions.length }));
+    }
+
+    const selected = selectedRows();
+    const shares = selected.map(({ percentage }) => percentage.valueAsNumber);
+    const assigned = shares.reduce((sum, share) => sum + (Number.isFinite(share) ? share : 0), 0);
+    const wholeShares = shares.every((share) => Number.isInteger(share) && share >= 1 && share <= 100);
+    const total = practiceLengthInput.valueAsNumber;
+    const wholeTotal = Number.isSafeInteger(total) && total >= 1 && Number.isSafeInteger(total * 100);
+    const counts = wholeTotal && wholeShares && assigned === 100 ? allocateQuestions(total, shares) : [];
+    const plan = selected.map(({ topic }, index) => ({ topic, count: counts[index] }));
+    const byTopic = new Map(plan.map(({ topic, count }) => [topic, count]));
+    for (const { topic, toggle, percentage, questions, editor, unused } of rows) {
+      percentage.disabled = !toggle.checked;
+      editor.hidden = !toggle.checked;
+      unused.hidden = toggle.checked;
+      questions.textContent = byTopic.get(topic) ?? '—';
+    }
+
+    const shortfall = plan.find(({ count, topic }) => count > topic.questions.length);
+    let message = '';
+    if (!wholeTotal) message = 'Enter a whole number of questions.';
+    else if (total > available) message = 'Choose up to ' + questionCount(available) + '.';
+    else if (selected.length === 0) message = 'Select at least one topic.';
+    else if (!wholeShares) message = 'Enter a whole percentage from 1 to 100 for each selected topic.';
+    else if (assigned !== 100) message = 'Topic percentages must add up to 100%.';
+    else if (shortfall) message = shortfall.topic.title + ' has only ' + questionCount(shortfall.topic.questions.length) + ' available.';
+    else if (plan.some(({ count }) => count === 0)) message = 'Adjust the total or shares so each selected topic gets at least one question.';
+
+    practiceTotal.textContent = 'Assigned: ' + assigned + '% of 100%';
+    practiceFeedback.textContent = message;
+    startPractice.disabled = Boolean(message);
+    return plan;
+  }
+
+  practiceForm.oninput = ({ target }) => {
+    if (allTopics) return;
+    const selected = selectedRows();
+    if (rows.some(({ toggle }) => toggle === target)) {
+      setDefaultShares(selected);
+    } else if (selected.length === 2 && selected.some(({ percentage }) => percentage === target)) {
+      const share = target.valueAsNumber;
+      if (Number.isInteger(share) && share > 0 && share < 100) {
+        const other = selected.find(({ percentage }) => percentage !== target);
+        other.percentage.value = String(100 - share);
+      }
+    }
+    updateSummary();
+  };
+  practiceForm.onsubmit = (event) => {
+    event.preventDefault();
+    const plan = updateSummary();
+    if (startPractice.disabled) return;
+    const title = allTopics ? 'All topics' : plan.length === 1 ? plan[0].topic.title : 'Custom practice';
+    const items = plan.flatMap(({ topic, count }) => questionsFrom(topic, count));
+    practice.close();
+    startAttempt(title, items);
+  };
+  if (!allTopics) setDefaultShares(selectedRows());
+  updateSummary();
+  practice.showModal();
+  if (allTopics) cancelPractice.focus();
+  else practiceLengthInput.focus();
+}
+
+function questionsFrom(topic, count = topic.questions.length) {
+  return topic.questions.slice(0, count).map((question) => ({ topic, question }));
+}
+
+function startAttempt(title, items) {
+  attempt = { title, items, index: 0, answers: items.map(() => []), submitted: false };
+  showQuestion();
+  moveFocus();
+}
+
+function goToQuestion(index) {
+  attempt.index = index;
+  showQuestion().focus();
+}
+
+function answeredCount() {
+  return attempt.answers.filter((answer) => answer.length > 0).length;
+}
+
+function showQuestion() {
+  const { title, items, index, answers } = attempt;
+  const { topic, question } = items[index];
+  const single = question.type === 'single_answer';
+  preview.value = single ? 'question' : 'multiple';
+  const progressText = 'Question ' + (index + 1) + ' of ' + items.length;
+  main.classList.add('question-layout');
+  const progress = el('progress', undefined, 'attempt-progress');
+  progress.max = items.length;
+  progress.value = index + 1;
+  progress.setAttribute('aria-label', progressText);
+  const labels = el('div', undefined, 'question-progress');
+  const answered = el('span', answeredCount() + ' of ' + items.length + ' answered');
+  answered.setAttribute('role', 'status');
+  const position = el('span', progressText);
+  position.id = 'question-position';
+  labels.append(position, answered);
+
+  const panel = el('section', undefined, 'question-panel');
+  panel.tabIndex = -1;
+  panel.setAttribute('aria-labelledby', position.id);
+  panel.append(progress, labels, el('p', single ? 'Single answer' : 'Multiple answer', 'question-type'));
+  const choices = el('fieldset', undefined, 'answer-fieldset');
+  const hint = el('p', single ? 'Choose one answer.' : 'Select all that apply.', 'answer-hint');
+  hint.id = 'answer-hint';
+  choices.setAttribute('aria-describedby', hint.id);
+  choices.append(el('legend', question.prompt, 'question-prompt'), hint);
+  question.choices.forEach((choice, choiceIndex) => {
+    const label = el('label', undefined, 'answer-row');
+    const input = el('input');
+    input.type = single ? 'radio' : 'checkbox';
+    input.name = 'answer';
+    input.checked = answers[index].includes(choiceIndex);
+    input.onchange = () => {
+      if (single) answers[index] = [choiceIndex];
+      else if (input.checked) answers[index].push(choiceIndex);
+      else answers[index] = answers[index].filter((value) => value !== choiceIndex);
+      answered.textContent = answeredCount() + ' of ' + items.length + ' answered';
+    };
+    label.append(input, el('span', choice));
+    choices.append(label);
+  });
+  panel.append(choices);
+
+  const actions = el('nav', undefined, 'question-navigation');
+  actions.setAttribute('aria-label', 'Question navigation');
+  const previous = action('Previous', () => goToQuestion(index - 1), 'secondary');
+  previous.disabled = index === 0;
+  const next = index + 1 < items.length
+    ? action('Next', () => goToQuestion(index + 1), 'primary')
+    : action('Submit quiz', confirmSubmit, 'primary');
+  actions.append(previous, next);
+  main.replaceChildren(action('All quizzes', back, 'text-action'), el('h1', title));
+  if (title !== topic.title) main.append(el('p', topic.title, 'result-context'));
+  main.append(panel, actions, el('p', 'Reloading or closing this tab clears your attempt.', 'review-note'));
+  return panel;
+}
+
+function openDialog(title, message, label, onConfirm) {
+  document.querySelector('#confirm-title').textContent = title;
+  document.querySelector('#confirm-copy').textContent = message;
+  confirmDialog.textContent = label;
+  confirmAction = onConfirm;
+  modal.showModal();
+  cancelDialog.focus();
+}
+
+function confirmSubmit() {
+  const blanks = attempt.items.length - answeredCount();
+  const message = blanks
+    ? blanks + ' unanswered ' + (blanks === 1 ? 'question' : 'questions') + ' will count as incorrect.'
+    : 'You have answered every question.';
+  openDialog('Submit your quiz?', message, 'Submit quiz', results);
+}
+
+function isCorrect(question, answer) {
+  return question.correct.length === answer.length && question.correct.every((choice) => answer.includes(choice));
+}
+
+function answerList(question, indices) {
+  if (!indices.length) return el('p', 'Not answered');
+  const list = el('ul');
+  list.append(...indices.map((index) => el('li', question.choices[index])));
+  return list;
+}
+
+function results() {
+  attempt.submitted = true;
+  preview.value = 'results';
+  const { title, items, answers } = attempt;
+  const topics = new Set(items.map(({ topic }) => topic));
+  const mixed = topics.size > 1;
+  const { product, audience, contentVersion } = items[0].topic;
+  const context = mixed ? title + ' · ' + topics.size + ' topics' :
+    [title, product, audience, 'Version ' + contentVersion].join(' · ');
+  const correct = items.filter(({ question }, index) => isCorrect(question, answers[index])).length;
+  const score = el('p', undefined, 'result-score');
+  score.id = 'result-score';
+  score.append(el('strong', correct + ' of ' + items.length), ' questions correct');
+  const heading = el('h1', 'Quiz results');
+  heading.tabIndex = -1;
+  heading.setAttribute('aria-describedby', score.id);
+  const review = el('div', undefined, 'quiz-results');
+  const detailsList = el('div');
+  review.append(
+    heading,
+    el('p', context, 'result-context'),
+    score,
+    el('p', 'Practice result · This attempt is not saved'),
+    el('h2', 'Review your answers'),
+    detailsList,
+  );
+
+  items.forEach(({ topic, question }, index) => {
+    const correct = isCorrect(question, answers[index]);
+    const details = el('details', undefined, 'result-detail');
+    details.open = !correct;
+    const summary = el('summary');
+    summary.append(el('strong', correct ? 'Correct' : 'Incorrect'), el('span', question.prompt));
+    const body = el('div', undefined, 'result-detail-content');
+    if (mixed) body.append(el('p', topic.title, 'result-topic'));
+
+    const answerColumns = el('div', undefined, 'result-answers');
+    const selected = el('section');
+    selected.append(el('h3', 'Your answer'), answerList(question, answers[index]));
+    const expected = el('section');
+    expected.append(el('h3', 'Correct answer'), answerList(question, question.correct));
+    answerColumns.append(selected, expected);
+
+    const explanation = el('section');
+    explanation.append(el('h3', 'Explanation'), el('p', question.explanation));
+    const evidence = el('section', undefined, 'result-evidence');
+    const references = el('ul');
+    const reference = el('li');
+    const path = el('p');
+    path.append(el('code', question.evidence.file));
+    const version = el('p', 'Recorded version: ');
+    version.append(el('code', 'sha256:… (illustrative)'));
+    reference.append(path, el('p', question.evidence.location), version);
+    references.append(reference);
+    evidence.append(
+      el('h3', 'Source evidence'),
+      el('p', 'Freshness unchecked. Open the original document outside this app.'),
+      references,
+    );
+    body.append(answerColumns, explanation, evidence);
+    details.append(summary, body);
+    detailsList.append(details);
+  });
+
+  main.replaceChildren(
+    action('All quizzes', back, 'text-action'),
+    review,
+    action('Try again', () => startAttempt(title, items), 'primary retake-action'),
+  );
+  heading.focus();
+}
+
+function state(kind) {
+  attempt = undefined;
+  main.classList.remove('question-layout');
+  preview.value = kind;
+  const heading = el('h1', 'Practice quizzes');
+  const box = el('div', undefined, 'load-status');
+  if (kind === 'loading') {
+    const message = el('p', 'Loading quizzes…');
+    message.setAttribute('role', 'status');
+    main.replaceChildren(heading, message);
+  } else {
+    const empty = kind === 'empty';
+    const message = el('p', empty
+      ? 'No quizzes available. Export a reviewed quiz to add it to the catalogue.'
+      : 'Could not load the quiz catalogue.');
+    if (!empty) message.setAttribute('role', 'alert');
+    box.append(message, action(empty ? 'Reload catalogue' : 'Try again', back, 'primary'));
+    main.replaceChildren(heading, box);
+  }
+  moveFocus();
+}
+
+preview.onchange = () => {
+  const screen = preview.value;
+  if (screen === 'catalogue') {
+    catalogue();
+    moveFocus();
+  } else if (screen === 'custom' || screen === 'all') {
+    showCatalogue();
+    openPractice(screen);
+  } else if (['question', 'multiple', 'results'].includes(screen)) {
+    const topic = datasets.at(-1);
+    startAttempt(topic.title, questionsFrom(topic));
+    attempt.answers = [[0], [0, 1]];
+    if (screen === 'results') {
+      results();
+      main.querySelector('details:last-child').open = true;
+    }
+    else goToQuestion(screen === 'multiple' ? 1 : 0);
+  } else {
+    state(screen);
+  }
+};
+
+cancelDialog.onclick = () => modal.close();
+confirmDialog.onclick = () => {
+  modal.close();
+  confirmAction();
+};
+cancelPractice.onclick = () => practice.close();
+practice.onclose = () => {
+  if (!practice.open && !attempt) preview.value = 'catalogue';
+};
+
+function retainDialogFocus(event) {
+  if (event.key !== 'Tab' || event.altKey || event.ctrlKey || event.metaKey) return;
+  const controls = [...event.currentTarget.querySelectorAll(
+    'button:not(:disabled), input:not(:disabled)',
+  )];
+  const first = controls[0];
+  const last = controls.at(-1);
+  if (event.shiftKey && event.target === first) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && event.target === last) {
+    event.preventDefault();
+    first.focus();
+  }
+}
+
+modal.addEventListener('keydown', retainDialogFocus);
+practice.addEventListener('keydown', retainDialogFocus);
+
+const startingScreen = window.location.hash.slice(1);
+if (['custom', 'all', 'question', 'multiple', 'results'].includes(startingScreen)) {
+  preview.value = startingScreen;
+  preview.onchange();
+} else catalogue();
 </script></body></html>
