@@ -244,7 +244,7 @@ The CLI's `checkPublishedSources(input, configPath)` checks published evidence a
 
 ## Validation diagnostics
 
-The authoring CLI runs package validation first. It then matches cited source records against the local manifest, limits access to the project's configured selections, and uses fresh bytes to verify fingerprints and evidence locations. Draft validation checks all citations and reports `evidence_unresolved` by question ID. Reviewed validation checks citations on approved questions and their linked engineering process. Neither stage writes review metadata, the manifest, or published content.
+`ktether validate` runs package validation first. It then matches cited source records against the local manifest, limits access to the project's configured selections, and uses fresh bytes to verify fingerprints and evidence locations. Draft validation checks all citations and reports `evidence_unresolved` by question ID. Reviewed validation checks citations on approved questions and their linked engineering process. Neither stage writes review metadata, the manifest, or published content.
 
 Use `validatePackageJson(text, stage)` from `@quiz/core/package-validation` for JSON text, or `validateDraftPackage`, `validateReviewedPackage`, and `validatePublishedPackage` for parsed values. The stage is `draft`, `reviewed`, or `published`. Failures include stable issue codes, the affected record and related IDs where available, and the relevant field or schema pointer. Malformed JSON returns `invalid_json` with a line and column when the parser supplies them.
 

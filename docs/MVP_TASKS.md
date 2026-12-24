@@ -190,9 +190,9 @@ Continue with **MVP-019** after provider-independent authoring instructions. The
 
 - [x] **Status:** Complete.
 - **Owner:** Developer
-- **Description:** Add root npm script forwarding and shared argument handling as commands become available.
+- **Description:** Provide Python CLI dispatch, command help, and shared argument handling for the authoring and recovery commands.
 - **DoD:** Unknown commands or flags return 2; operation/validation failures return 1; success returns 0; help lists implemented commands only; command errors use the safe formatter.
-- **Example:** npm run validate -- --stage unsupported returns 2.
+- **Example:** ktether validate --stage unsupported returns 2.
 - **Dependencies:** [MVP-001](#mvp-001), [MVP-011](#mvp-011)
 - **References:** [Delivery plan](MVP_DELIVERY_PLAN.md)
 - **Completion evidence:** A clean install and `npm run check` passed on Linux x64 with all 139 Vitest tests. Subprocess tests covered help, npm argument forwarding, exit codes 0/1/2, reviewed approval failures, and safe diagnostics for bad arguments, unreadable input, and malformed JSON.

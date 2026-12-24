@@ -40,6 +40,7 @@ jobs:
           fi
           uname -rm
           git --version
+          python3 --version
           node --version
           npm --version
           test "$(npm --version)" = "$(node -p 'require("./package.json").engines.npm')"

@@ -49,7 +49,7 @@ You can draft questions manually or use an optional AI tool with selected, stage
 
 ## Run the developer checks
 
-Use Node.js 26.15.1 and npm 11.21.3, as pinned in [package.json](package.json). Git is required for the synthetic fixture tests. From the repository root, install the locked dependencies and run the shared check after each implementation change.
+Use Node.js 26.15.1 and npm 11.21.3, as pinned in [package.json](package.json). Git and Python 3 are required for the synthetic CLI tests. From the repository root, install the locked dependencies and run the shared check after each implementation change.
 
 ```bash
 npm ci
@@ -87,19 +87,41 @@ Select **Start quiz** to load the approved package into the browser. Choose one 
 
 Open `http://127.0.0.1:4317/api/v1/quizzes` to view the JSON catalogue. It returns `[]` when there are no valid published packages. Append a quiz ID from the catalogue to the URL to retrieve its approved package.
 
+## Set up the CLI
+
+Install Python 3 and make sure `python3` and the pinned Node.js version are on `PATH`. From the repository root, install the dependencies, build the workspaces, and add the checkout's `bin` directory to your shell's `PATH`.
+
+```bash
+npm ci
+npm run build
+export PATH="$PWD/bin:$PATH"
+ktether --help
+ktether review --help
+```
+
+Use `ktether COMMAND --help` for any command. Relative input, configuration, and destination paths resolve from your current directory. Commands with `--config` default to `./quiz.config.json`.
+
+Use `--json-logs` before the command to emit diagnostics and completion status as JSON Lines on stderr. Command results stay on stdout, including batch review previews. Redirect stderr to keep a log.
+
+```bash
+ktether --json-logs collect --config ./quiz.config.json 2>collect.jsonl
+```
+
 ## Collect and stage sources, then validate quiz JSON
 
 To author from chat, invoke `$quiz-authoring` with an audience, topic, learning goal, question count, and the exact files, folders, or document links to use. The skill asks for missing details and checks every selected source before drafting. An invalid or inaccessible source stops the run. See the [chat intake workflow](docs/CONTENT_GENERATION_WORKFLOW.md#start-from-chat).
 
-After building the workspaces, list the available commands.
-
 ```bash
-npm run --silent quiz -- --help
+ktether collect --config ./quiz.config.json
+ktether stage --config ./quiz.config.json
+ktether validate --stage draft --input ./drafts/quiz.json --config ./quiz.config.json
 ```
 
-Collection writes `source-manifest.json` under the configured inputs directory. Staging checks the current selection against that manifest, copies the matching bytes into a run-specific input directory, and creates a separate directory for drafts. See the [generation workflow](docs/CONTENT_GENERATION_WORKFLOW.md#3-create-a-draft) for the run layout.
+Collection writes `source-manifest.json` under the configured inputs directory. Staging checks the selection against that manifest, copies the matching bytes into a run-specific input directory, and creates a drafts directory. [Generation workflow](docs/CONTENT_GENERATION_WORKFLOW.md#3-create-a-draft)
 
 Follow the [v1 authoring instructions](instructions/authoring-v1.md) to write a draft by hand or with an external agent. Try the [manual walkthrough](examples/retry-runbook/README.md#edit-and-validate-a-draft-by-hand) with synthetic evidence.
+
+Use `--stage reviewed` to check reviewed content.
 
 Draft validation checks cited evidence and reports unresolved questions. Reviewed validation checks recorded approvals and rereads the evidence for approved questions and their linked process. The [installation walkthrough](docs/DEPLOYMENT_RUNBOOK.md#collect-and-validate-a-draft) shows how to validate a synthetic draft against a freshly collected manifest.
 
@@ -113,26 +135,26 @@ config="./quiz.config.json"
 reviewer="Your Name"
 preview=$(mktemp)
 
-npm run --silent review -- --input "$draft" --config "$config" \
+ktether review --input "$draft" --config "$config" \
   --all-drafts --decision approved --reviewer "$reviewer" > "$preview"
 ```
 
 Open the saved preview in your editor. When you have reviewed the selected questions, run the second command in your terminal and type the displayed confirmation, such as `approve 50`. If the draft, decision, reviewer, or selected evidence changed, generate a fresh preview before confirming. Ktether records the batch in one save with a separate approval for each question. Use the [single-question flow](docs/CONTENT_GENERATION_WORKFLOW.md#5-get-engineering-approval) for individual decisions.
 
 ```bash
-npm run --silent review -- --input "$draft" --config "$config" \
+ktether review --input "$draft" --config "$config" \
   --all-drafts --decision approved --reviewer "$reviewer" \
   --apply --from-preview "$preview"
 ```
 
-After review, run `npm run export -- --input "$draft" --config "$config"` to publish the approved questions.
+After review, run `ktether export --input "$draft" --config "$config"` to publish the approved questions.
 
 ## Back up a workspace
 
 After every successful export and before upgrading the application, run the backup command with an existing approved destination outside the project and its source roots.
 
 ```bash
-npm run backup -- --config ./quiz.config.json --destination /approved-backup/quiz
+ktether backup --config ./quiz.config.json --destination /approved-backup/quiz
 ```
 
 The command prints the snapshot ID and keeps the five newest verified snapshots for this project at that destination. If your organization requires a different count, pass it with `--retain` each time. Each snapshot includes a SHA-256 manifest, the selected quiz working files, and copies of selected standalone Markdown. See the [deployment runbook](docs/DEPLOYMENT_RUNBOOK.md#backup) for the snapshot layout and failure handling.
@@ -142,7 +164,7 @@ The command prints the snapshot ID and keeps the five newest verified snapshots 
 After building, select a finalized snapshot and a new or empty destination with an existing parent directory.
 
 ```bash
-npm run restore -- --snapshot /approved-backup/quiz/snapshot-id --destination ./restored-quiz
+ktether restore --snapshot /approved-backup/quiz/snapshot-id --destination ./restored-quiz
 npm start -- --published ./restored-quiz/published
 ```
 

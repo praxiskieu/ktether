@@ -1,7 +1,7 @@
 import { spawn } from "node:child_process";
 import { appendFile, mkdtemp, open, readFile, realpath, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { delimiter, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, expect, test } from "vitest";
 import { createRetryRunbookFixtures } from "../examples/retry-runbook/create-fixtures.mjs";
@@ -10,7 +10,7 @@ import { computeReviewedContentDigest } from "../packages/core/src/review-digest
 import { draftQuiz } from "./fixtures/draft-quiz.js";
 import { reviewedQuiz } from "./fixtures/reviewed-quiz.js";
 
-const cli = fileURLToPath(new URL("../packages/cli/dist/cli.js", import.meta.url));
+const commandPath = fileURLToPath(new URL("../bin/", import.meta.url));
 const marker = "DUMMY-SECRET-CLI";
 let directory: string;
 let retryFixture: string;
@@ -29,7 +29,8 @@ afterAll(async () => {
   if (retryFixture) await rm(retryFixture, { recursive: true, force: true });
 });
 
-async function run(program: string, args: string[], cwd?: string) {
+async function runKtether(args: string[], cwd = directory) {
+  const PATH = [commandPath, process.env.PATH].filter(Boolean).join(delimiter);
   const capture = await mkdtemp(join(directory, "capture-"));
   const stdoutPath = join(capture, "stdout");
   const stderrPath = join(capture, "stderr");
@@ -38,7 +39,7 @@ async function run(program: string, args: string[], cwd?: string) {
 
   try {
     const code = await new Promise<number | null>((resolve, reject) => {
-      const child = spawn(program, args, { cwd, stdio: ["ignore", stdout.fd, stderr.fd] });
+      const child = spawn("ktether", args, { cwd, env: { ...process.env, PATH }, stdio: ["ignore", stdout.fd, stderr.fd] });
       child.once("error", reject);
       child.once("close", resolve);
     });
@@ -48,58 +49,48 @@ async function run(program: string, args: string[], cwd?: string) {
   }
 }
 
-function runCli(...args: string[]) {
-  return run(process.execPath, [cli, ...args], directory);
-}
+const publicCommands = ["collect", "stage", "validate", "review", "export", "check-sources", "backup", "restore"];
 
-test("the root quiz script forwards --help and lists only the implemented commands", async () => {
-  const result = await run("npm", ["run", "--silent", "quiz", "--", "--help"]);
+test("lists the commands and opens identical help through the quiz alias", async () => {
+  const result = await runKtether(["--help"]);
   expect(result).toMatchObject({ code: 0, stderr: "" });
-  expect(result.stdout).toContain("  validate  ");
-  expect(result.stdout).toContain("  collect  ");
-  expect(result.stdout).toContain("  stage  ");
-  expect(result.stdout).toContain("  review  ");
-  expect(result.stdout).toContain("  export  ");
-  expect(result.stdout).toContain("  check-sources  ");
-  expect(result.stdout).toContain("  backup  ");
-  expect(result.stdout).toContain("  restore  ");
-  expect(result.stdout).not.toMatch(/^  demo\b/m);
+  for (const command of publicCommands) expect(result.stdout).toContain(command);
+  await expect(runKtether(["quiz", "--help"])).resolves.toEqual(result);
+  await expect(runKtether([])).resolves.toEqual(result);
+});
+
+test.each(publicCommands)("shows help for %s without opening a workspace", async (command) => {
+  const result = await runKtether(["help", command]);
+  expect(result).toMatchObject({ code: 0, stderr: "" });
+  expect(result.stdout).toContain("usage: ktether " + command);
 });
 
 test("shows validation-specific help without requiring an input", async () => {
-  const result = await runCli("validate", "-h");
+  const result = await runKtether(["validate", "-h"]);
   expect(result).toMatchObject({ code: 0, stderr: "" });
-  expect(result.stdout).toContain("--stage <draft|reviewed> --input <file>");
+  expect(result.stdout).toMatch(/usage: ktether validate/);
+  expect(result.stdout).toContain("--stage {draft,reviewed}");
+  expect(result.stdout).toContain("--input FILE");
 });
 
-test("forwards validation options through the root npm script", async () => {
-  const result = await run("npm", ["run", "--silent", "validate", "--", "--stage", "draft", "--input",
+test("forwards validation options through ktether on PATH", async () => {
+  const result = await runKtether(["validate", "--stage", "draft", "--input",
     join(retryFixture, "drafts", "handoff.draft.json"), "--config", join(retryFixture, "quiz.config.json")]);
   expect(result).toEqual({ code: 0, stdout: "[draft] Validation passed.\n", stderr: "" });
 });
 
-test("preserves exit 2 through the root validate script for an unsupported stage", async () => {
-  const result = await run("npm", ["run", "--silent", "validate", "--", "--stage", "unsupported"]);
-  expect(result).toMatchObject({ code: 2, stdout: "" });
-  expect(result.stderr).toContain("[cli] invalid_arguments");
-});
-
 test("returns exit 0 for a reviewed document containing only draft questions", async () => {
-  const result = await runCli("validate", "--stage", "reviewed", "--input", "draft.json");
+  const result = await runKtether(["validate", "--stage", "reviewed", "--input", "draft.json"]);
   expect(result).toEqual({ code: 0, stdout: "[reviewed] Validation passed.\n", stderr: "" });
 });
 
-test("accepts named options with equals signs and resolves input from the caller directory", async () => {
-  const result = await run(process.execPath, [cli, "validate", "--stage=draft", "--input=drafts/handoff.draft.json"], retryFixture);
+test("accepts equals signs and resolves input and the default config from the caller directory", async () => {
+  const result = await runKtether(["validate", "--stage=draft", "--input=drafts/handoff.draft.json"], retryFixture);
   expect(result).toEqual({ code: 0, stdout: "[draft] Validation passed.\n", stderr: "" });
 });
 
 test.each([
   [marker],
-  ["export", "--out", "published"],
-  ["export", "--input", "draft.json", "--out", ""],
-  ["check-sources", "--config", "quiz.config.json"],
-  ["check-sources", "--input", "draft.json", "--config", ""],
   ["validate", "--stage", "unsupported", "--input", "draft.json"],
   ["validate", "--stage", "draft", "--input", "draft.json", `--${marker}`],
   ["validate", "--stage", "draft"],
@@ -108,6 +99,10 @@ test.each([
   ["validate", "--stage", "draft", "--stage", "reviewed", "--input", "draft.json"],
   ["validate", "--stage", "draft", "--input", "draft.json", "extra"],
   ["validate", "--stage", "draft", "--input", "draft.json", "--config", ""],
+  ["export", "--out", "published"],
+  ["export", "--input", "draft.json", "--out", ""],
+  ["check-sources", "--config", "quiz.config.json"],
+  ["check-sources", "--input", "draft.json", "--config", ""],
   ["review", "--input", "draft.json", "--question", "q-1"],
   ["review", "--input", "draft.json", "--question", "q-1", "--decision", "draft"],
   ["review", "--input", "draft.json", "--question", "q-1", "--decision", "approved", "--reviewer", ""],
@@ -115,16 +110,36 @@ test.each([
   ["review", "--input", "draft.json", "--all-drafts", "--question", "q-1", "--decision", "approved"],
   ["review", "--input", "draft.json", "--all-drafts", "--decision", "approved", "--reviewer", "Synthetic reviewer", "--apply"],
   ["review", "--input", "draft.json", "--question", "q-1", "--exclude", "q-2", "--decision", "approved"],
-])("returns exit 2 for invalid arguments: %j", async (...args) => {
-  const result = await runCli(...args);
+  ["review", "--input", "draft.json", "--all-drafts", "--decision", "rejected", "--exclude", "q-1", "--exclude", "q-1"],
+])("ktether returns exit 2 for invalid arguments: %j", async (...args) => {
+  const result = await runKtether(args);
   expect(result).toMatchObject({ code: 2, stdout: "" });
   expect(result.stderr).toContain("[cli] invalid_arguments");
   expect(result.stderr).not.toContain(marker);
 });
 
+test("writes a safe JSON diagnostic for invalid arguments", async () => {
+  const result = await runKtether(["--json-logs", "collect", "--" + marker]);
+  expect(result).toMatchObject({ code: 2, stdout: "" });
+  expect(JSON.parse(result.stderr)).toMatchObject({ level: "error", stage: "cli", code: "invalid_arguments" });
+  expect(result.stderr).not.toContain(marker);
+});
+
+test("writes a safe JSON diagnostic and status for malformed input", async () => {
+  const result = await runKtether(["--json-logs", "validate", "--stage", "draft", "--input", "malformed.json"]);
+  expect(result).toMatchObject({ code: 1, stdout: "" });
+  const records = result.stderr.trim().split("\n").map((line) => JSON.parse(line));
+  expect(records).toMatchObject([
+    { level: "error", stage: "draft", code: "invalid_json" },
+    { level: "error", event: "command_finished", command: "validate", exitCode: 1 },
+  ]);
+  expect(result.stderr).not.toContain(marker);
+  expect(result.stderr).not.toContain(directory);
+});
+
 test("review requires an interactive terminal before displaying any candidate content", async () => {
-  const result = await runCli("review", "--input", join(retryFixture, "drafts", "retry.draft.json"),
-    "--question", "q-1", "--decision", "approved", "--config", join(retryFixture, "quiz.config.json"));
+  const result = await runKtether(["review", "--input", join(retryFixture, "drafts", "retry.draft.json"),
+    "--question", "q-1", "--decision", "approved", "--config", join(retryFixture, "quiz.config.json")]);
   expect(result).toMatchObject({ code: 1, stdout: "" });
   expect(result.stderr).toContain("[review] review_terminal_required");
   expect(result.stderr).not.toContain(retryFixture);
@@ -133,8 +148,8 @@ test("review requires an interactive terminal before displaying any candidate co
 test("applying a named review still requires a terminal and leaves the draft unchanged", async () => {
   const input = join(retryFixture, "drafts", "retry.draft.json");
   const before = await readFile(input);
-  const result = await runCli("review", "--input", input, "--question", "q-1", "--decision", "approved",
-    "--reviewer", "Synthetic reviewer", "--apply", "--config", join(retryFixture, "quiz.config.json"));
+  const result = await runKtether(["review", "--input", input, "--question", "q-1", "--decision", "approved",
+    "--reviewer", "Synthetic reviewer", "--apply", "--config", join(retryFixture, "quiz.config.json")]);
   expect(result).toMatchObject({ code: 1, stdout: "" });
   expect(result.stderr).toContain("[review] review_terminal_required");
   expect(await readFile(input)).toEqual(before);
@@ -144,38 +159,42 @@ test("previews all eligible drafts in quiz order with explicit exclusions", asyn
   const input = join(retryFixture, "drafts", "retry.draft.json");
   const config = join(retryFixture, "quiz.config.json");
   const before = await readFile(input);
-  const args = ["review", "--input", input, "--all-drafts", "--exclude", "q-3", "--exclude", "q-4",
+  const args = ["--json-logs", "review", "--input", input, "--all-drafts", "--exclude", "q-3", "--exclude", "q-4",
     "--decision", "approved", "--reviewer", "Synthetic reviewer", "--config", config];
-  const preview = await runCli(...args);
-  expect(preview).toMatchObject({ code: 0, stderr: "" });
+  const preview = await runKtether(args);
+  expect(preview.code).toBe(0);
+  expect(JSON.parse(preview.stderr)).toMatchObject({
+    level: "info", event: "command_finished", command: "review", exitCode: 0,
+  });
+  expect(preview.stderr).not.toContain("q-1");
   expect(JSON.parse(preview.stdout)).toMatchObject({
     questionCount: 2,
     questions: [{ question: { id: "q-1" } }, { question: { id: "q-2" } }],
   });
   const previewPath = join(directory, "review-preview.json");
   await writeFile(previewPath, preview.stdout);
-  const apply = await runCli(...args, "--apply", "--from-preview", previewPath);
+  const apply = await runKtether([...args, "--apply", "--from-preview", previewPath]);
   expect(apply).toMatchObject({ code: 1, stdout: "" });
   expect(apply.stderr).toContain("review_terminal_required");
   expect(await readFile(input)).toEqual(before);
 });
 
 test.each(["missing.json", "bad-utf8.json"])("returns exit 1 for unreadable input %s", async (input) => {
-  const result = await runCli("validate", "--stage", "draft", "--input", input);
+  const result = await runKtether(["validate", "--stage", "draft", "--input", input]);
   expect(result).toMatchObject({ code: 1, stdout: "" });
   expect(result.stderr).toContain("[draft] input_unreadable");
   expect(result.stderr).not.toContain(directory);
 });
 
 test("returns exit 1 for malformed JSON without echoing its text", async () => {
-  const result = await runCli("validate", "--stage", "draft", "--input", "malformed.json");
+  const result = await runKtether(["validate", "--stage", "draft", "--input", "malformed.json"]);
   expect(result).toMatchObject({ code: 1, stdout: "" });
   expect(result.stderr).toContain("[draft] invalid_json");
   expect(result.stderr).not.toContain(marker);
 });
 
 test("returns exit 1 when a reviewed question has a mismatched approval digest", async () => {
-  const result = await runCli("validate", "--stage", "reviewed", "--input", "reviewed.json");
+  const result = await runKtether(["validate", "--stage", "reviewed", "--input", "reviewed.json"]);
   expect(result).toMatchObject({ code: 1, stdout: "" });
   expect(result.stderr).toContain("[reviewed] approval_content_changed (question q-1");
 });
@@ -183,7 +202,7 @@ test("returns exit 1 when a reviewed question has a mismatched approval digest",
 test("forwards collect config options and reports counts without source contents", async () => {
   const fixture = await createRetryRunbookFixtures();
   try {
-    const result = await run("npm", ["run", "--silent", "collect", "--", "--config", join(fixture, "quiz.config.json")]);
+    const result = await runKtether(["collect", "--config", join(fixture, "quiz.config.json")]);
     expect(result).toMatchObject({ code: 0, stderr: "" });
     expect(result.stdout).toMatch(/^\[collect\] Wrote source-manifest.json with 2 files, \d+ bytes, and 0 skipped entries\.\n$/);
     const written = JSON.parse(await readFile(join(fixture, "inputs", "source-manifest.json"), "utf8"));
@@ -198,10 +217,10 @@ test("forwards stage config options and reports the run without paths or content
   const fixture = await createRetryRunbookFixtures();
   try {
     const config = join(fixture, "quiz.config.json");
-    const collected = await runCli("collect", "--config", config);
+    const collected = await runKtether(["quiz", "collect", "--config", config]);
     expect(collected.code).toBe(0);
 
-    const result = await run("npm", ["run", "--silent", "stage", "--", "--config", config]);
+    const result = await runKtether(["stage", "--config", config]);
     expect(result).toMatchObject({ code: 0, stderr: "" });
     expect(result.stdout).toMatch(/^\[stage\] Staged 2 files for run [a-f0-9-]{36}\.\n$/);
     expect(result.stdout).not.toContain(fixture);
@@ -223,11 +242,15 @@ test("validates a manually edited retry draft with the v1 instructions and unres
     conflict.evidenceGap = marker;
     await writeFile(input, JSON.stringify(draft));
 
-    const result = await runCli("validate", "--stage", "draft", "--input", input,
-      "--config", join(fixture, "quiz.config.json"));
+    const result = await runKtether(["--json-logs", "validate", "--stage", "draft", "--input", input,
+      "--config", join(fixture, "quiz.config.json")]);
     expect(result).toMatchObject({ code: 0, stdout: "[draft] Validation passed.\n" });
-    expect(result.stderr).toContain("[draft] evidence_unresolved (question q-3, evidenceGap)");
-    expect(result.stderr).toContain("[draft] evidence_unresolved (question q-4, evidenceGap)");
+    const records = result.stderr.trim().split("\n").map((line) => JSON.parse(line));
+    expect(records).toMatchObject([
+      { level: "warning", stage: "draft", code: "evidence_unresolved", message: expect.stringContaining("question q-3") },
+      { level: "warning", stage: "draft", code: "evidence_unresolved", message: expect.stringContaining("question q-4") },
+      { level: "info", event: "command_finished", command: "validate", exitCode: 0 },
+    ]);
     expect(result.stderr).not.toContain(marker);
   } finally {
     await rm(fixture, { recursive: true, force: true });
@@ -257,8 +280,8 @@ test("validates fresh approved sources and leaves drafts, approvals, and the man
     });
     const manifest = join(fixture, "inputs", "source-manifest.json");
     const before = await readFile(manifest);
-    const result = await runCli("validate", "--stage", "reviewed", "--input", input,
-      "--config", join(fixture, "quiz.config.json"));
+    const result = await runKtether(["validate", "--stage", "reviewed", "--input", input,
+      "--config", join(fixture, "quiz.config.json")]);
     expect(result).toEqual({ code: 0, stdout: "[reviewed] Validation passed.\n", stderr: "" });
     expect(await readFile(input, "utf8")).toBe(text);
     expect(await readFile(manifest)).toEqual(before);
@@ -275,8 +298,8 @@ test("rejects changed evidence used only by the process linked to an approved qu
     });
     await appendFile(join(fixture, "sources", "markdown", "retry-runbook.md"), `\n${marker}\n`);
 
-    const result = await runCli("validate", "--stage", "reviewed", "--input", input,
-      "--config", join(fixture, "quiz.config.json"));
+    const result = await runKtether(["validate", "--stage", "reviewed", "--input", input,
+      "--config", join(fixture, "quiz.config.json")]);
     expect(result).toMatchObject({ code: 1, stdout: "" });
     expect(result.stderr).toContain("[reviewed] evidence_source_changed (engineeringProcess retry-process, sourceRefs, related ID retry-runbook)");
     expect(result.stderr).not.toContain(marker);
@@ -294,8 +317,8 @@ test.each(["missing", "symlink"] as const)("rejects a %s approved source without
     await rm(source);
     if (scenario === "symlink") await symlink(input, source);
 
-    const result = await runCli("validate", "--stage", "reviewed", "--input", input,
-      "--config", join(fixture, "quiz.config.json"));
+    const result = await runKtether(["validate", "--stage", "reviewed", "--input", input,
+      "--config", join(fixture, "quiz.config.json")]);
     expect(result).toMatchObject({ code: 1, stdout: "" });
     expect(result.stderr).toContain(scenario === "missing" ? "[reviewed] source_unreadable" : "[reviewed] source_symlink");
     expect(result.stderr).not.toContain(fixture);
@@ -313,14 +336,14 @@ test("checks draft locations and rejects a package claiming a different source r
   const args = ["validate", "--stage", "draft", "--input", edited,
     "--config", join(retryFixture, "quiz.config.json")];
 
-  const location = await runCli(...args);
+  const location = await runKtether(args);
   expect(location).toMatchObject({ code: 1, stdout: "" });
   expect(location.stderr).toContain("[draft] evidence_heading_missing (question handoff-q-1, sourceRefs, related ID retry-runbook)");
   expect(location.stderr).not.toContain(marker);
 
   draft.sourceSet.roots.find(({ id }) => id === "runbook-folder")!.path = directory;
   await writeFile(edited, JSON.stringify(draft));
-  const scope = await runCli(...args);
+  const scope = await runKtether(args);
   expect(scope).toMatchObject({ code: 1, stdout: "" });
   expect(scope.stderr).toContain("[draft] evidence_source_mismatch (sourceFile retry-runbook)");
   expect(scope.stderr).not.toContain(directory);
@@ -335,24 +358,24 @@ test("reviewed validation reads only evidence used by approved questions and the
     });
     await rm(join(fixture, "sources", "markdown"), { recursive: true });
 
-    const result = await runCli("validate", "--stage", "reviewed", "--input", input,
-      "--config", join(fixture, "quiz.config.json"));
+    const result = await runKtether(["validate", "--stage", "reviewed", "--input", input,
+      "--config", join(fixture, "quiz.config.json")]);
     expect(result).toEqual({ code: 0, stdout: "[reviewed] Validation passed.\n", stderr: "" });
   } finally {
     await rm(fixture, { recursive: true, force: true });
   }
 });
 
-test("the root export script publishes the approved quiz without printing its contents", async () => {
+test("ktether export publishes the approved quiz without printing its contents", async () => {
   const fixture = await createRetryRunbookFixtures();
   try {
     const { input, text } = await syntheticReviewed(fixture);
     const out = join(fixture, "published");
-    const result = await run("npm", ["run", "--silent", "export", "--", "--input", input,
+    const result = await runKtether(["export", "--input", input,
       "--config", join(fixture, "quiz.config.json"), "--out", out]);
     expect(result).toEqual({
       code: 0,
-      stdout: "[export] Published 2 approved question(s).\n[export] Back up the workspace now with npm run backup.\n",
+      stdout: "[export] Published 2 approved question(s).\n[export] Back up the workspace now with ktether backup.\n",
       stderr: "",
     });
     const written = JSON.parse(await readFile(join(out, "retry-quiz.json"), "utf8"));
@@ -363,23 +386,23 @@ test("the root export script publishes the approved quiz without printing its co
   }
 });
 
-test("the root check-sources script reports a fresh publication and exits 1 for stale evidence", async () => {
+test("ktether check-sources reports a fresh publication and exits 1 for stale evidence", async () => {
   const fixture = await createRetryRunbookFixtures();
   try {
     const { input } = await syntheticReviewed(fixture);
     const config = join(fixture, "quiz.config.json");
     const published = join(fixture, "published", "retry-quiz.json");
-    const exported = await runCli("export", "--input", input, "--config", config);
+    const exported = await runKtether(["export", "--input", input, "--config", config]);
     expect(exported.code).toBe(0);
 
-    const args = ["run", "--silent", "check-sources", "--", "--input", published, "--config", config];
-    const before = await run("npm", args);
+    const args = ["--input", published, "--config", config];
+    const before = await runKtether(["check-source", ...args]);
     expect(before).toEqual({
       code: 0, stdout: "[check-sources] All cited source bytes match their recorded versions.\n", stderr: "",
     });
     const previous = await readFile(published);
     await appendFile(join(fixture, "sources", "markdown", "retry-runbook.md"), `\n${marker}\n`);
-    const result = await run("npm", args);
+    const result = await runKtether(["check-sources", ...args]);
     expect(result).toMatchObject({ code: 1, stdout: "" });
     expect(result.stderr).toContain("[check-sources] source_content_changed (sourceFile retry-runbook, affected question IDs q-1, q-2)");
     expect(result.stderr).not.toContain(marker);

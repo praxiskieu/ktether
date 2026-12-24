@@ -6,7 +6,7 @@ Ktether turns selected local Git and Markdown sources into reviewed engineering 
 
 ### Included
 
-- A local TypeScript CLI to collect and stage selected source files, validate version 1 drafts, preview and record explicit human review decisions, and export approved questions.
+- A Python `ktether` CLI for collection, staging, validation, human review, export, source checks, backup, and restore, with command help and optional JSON Lines diagnostics. [CLI setup](README.md#set-up-the-cli)
 - A read-only loopback server with a browser catalogue, single-answer and multiple-answer questions, explicit submission, and explanations and recorded evidence after submission.
 - A source-change report that identifies affected question IDs, including evidence cited through an engineering process.
 - Hashed backups with configurable retention and restore to a new or empty workspace. Restored packages can be served while their original sources are offline.

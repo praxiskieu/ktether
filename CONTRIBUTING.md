@@ -4,7 +4,7 @@ Ktether is a local engineering quiz app. You can make the first contribution wit
 
 ## Set up a checkout
 
-Use a clean checkout of the trusted source with Git, Node.js 26.15.1, and npm 11.21.3. From the repository root, verify your versions and install the locked dependencies.
+Use a clean checkout of the trusted source with Git, Node.js 26.15.1, npm 11.21.3, and Python 3. From the repository root, verify your versions and install the locked dependencies.
 
 ```bash
 git --version
@@ -12,12 +12,15 @@ node --version
 npm --version
 npm ci
 npm run build
+export PATH="$PWD/bin:$PATH"
+ktether --help
 ```
 
 The [installation runbook](docs/DEPLOYMENT_RUNBOOK.md#install-from-a-clean-checkout) covers the runtime setup and records which environments have been exercised. If you want to see the app first, run `npm run demo`, open the printed loopback URL, and press Ctrl+C to stop it.
 
 ## Find the right workspace
 
+- `bin/ktether` owns argument parsing and help for the Python CLI.
 - `packages/core` owns the versioned draft, reviewed, and published schemas, shared validation, and scoring.
 - `packages/cli` owns collection, staging, review, export, and source-change checks.
 - `apps/server` serves browser assets and validated published packages on loopback. `apps/web` owns the learner experience.
@@ -63,7 +66,7 @@ The [retry runbook](examples/retry-runbook/sources/markdown/retry-runbook.md#ret
 
    ```bash
    fixture_dir=$(node examples/retry-runbook/create-fixtures.mjs)
-   npm run --silent validate -- --stage draft \
+   ktether validate --stage draft \
      --input "$fixture_dir/drafts/handoff.draft.json" \
      --config "$fixture_dir/quiz.config.json"
    npm test -- tests/retry-runbook-fixtures.test.ts

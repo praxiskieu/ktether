@@ -104,4 +104,6 @@ Confluence collection, a shared server, user authentication, separate approval r
 
 ## Implementation and release decision
 
+The Python `ktether` CLI handles command help and argument parsing, then invokes the built operations in `packages/cli`. Package checks remain in `packages/core`, and authoring operations share the live evidence checks in `packages/cli`.
+
 The selected modules, runtime, supported OS targets, command contract, pilot criteria, and staged platform roadmap are defined in [MVP delivery plan](docs/MVP_DELIVERY_PLAN.md). These are resolved design choices with outstanding implementation gates. The local MVP remains the first release; portable learner bundles are next, and shared hosting requires its own architecture decision.

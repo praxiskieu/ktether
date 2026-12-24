@@ -22,15 +22,6 @@
     "typecheck": "npm run typecheck --workspaces && tsc -p tsconfig.test.json",
     "test": "vitest run",
     "test:e2e": "npm run build && playwright test --config tests/playwright.config.ts",
-    "quiz": "node packages/cli/dist/cli.js",
-    "validate": "node packages/cli/dist/cli.js validate",
-    "collect": "node packages/cli/dist/cli.js collect",
-    "stage": "node packages/cli/dist/cli.js stage",
-    "review": "node packages/cli/dist/cli.js review",
-    "export": "node packages/cli/dist/cli.js export",
-    "check-sources": "node packages/cli/dist/cli.js check-sources",
-    "backup": "node packages/cli/dist/cli.js backup",
-    "restore": "node packages/cli/dist/cli.js restore",
     "check": "npm run lint && npm run build && npm run typecheck && npm test"
   },
   "devDependencies": {

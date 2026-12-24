@@ -1,6 +1,7 @@
 import { execFile } from "node:child_process";
 import { appendFile, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { createRetryRunbookFixtures } from "../examples/retry-runbook/create-fixtures.mjs";
@@ -9,6 +10,7 @@ import { formatValidationErrors, validationFailure, type ReviewedQuizDocument, t
 import { computeReviewedContentDigest } from "../packages/core/src/review-digest.js";
 
 const run = promisify(execFile);
+const ktether = fileURLToPath(new URL("../bin/ktether", import.meta.url));
 let fixture: string;
 let configPath: string;
 let policy: string;
@@ -82,7 +84,7 @@ test("reports the exact dependent question through the CLI for a process-only ev
     ok: false, issues: [{ code: "source_content_changed", id: "retry-runbook", affectedQuestionIds: ["q-1"] }],
   });
   const expected = "[check-sources] source_content_changed (sourceFile retry-runbook, affected question IDs q-1)";
-  const outcome = await run("npm", ["run", "--silent", "check-sources", "--", "--input", packagePath, "--config", configPath])
+  const outcome = await run(ktether, ["check-sources", "--input", packagePath, "--config", configPath])
     .catch((error: unknown) => error);
   expect(outcome).toMatchObject({ code: 1, stdout: "", stderr: expect.stringContaining(expected) });
   expect(outcome).not.toMatchObject({ stderr: expect.stringContaining(marker) });

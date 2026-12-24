@@ -9,6 +9,7 @@ import type { DraftQuizDocument } from "@quiz/core";
 import { expect, test } from "vitest";
 
 const run = promisify(execFile);
+const ktether = fileURLToPath(new URL("../bin/ktether", import.meta.url));
 const generator = fileURLToPath(new URL("../examples/pilot-teams/create-drafts.mjs", import.meta.url));
 
 test("generates ten sourced questions of both types per demo team and blocks unreviewed export", async () => {
@@ -38,8 +39,7 @@ test("generates ten sourced questions of both types per demo team and blocks unr
 
       const input = join(workspace, "drafts", runId, "quiz.draft.json");
       const configPath = join(workspace, "quiz.config.json");
-      const cli = fileURLToPath(new URL("../packages/cli/dist/cli.js", import.meta.url));
-      await expect(run(process.execPath, [cli, "validate", "--stage", "draft", "--input", input, "--config", configPath]))
+      await expect(run(ktether, ["validate", "--stage", "draft", "--input", input, "--config", configPath]))
         .resolves.toEqual({ stdout: "[draft] Validation passed.\n", stderr: "" });
       await expect(publishApprovedPackage(draft, { configPath })).resolves.toMatchObject({
         ok: false, issues: [{ code: "export_no_approved_questions" }],

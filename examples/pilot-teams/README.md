@@ -20,14 +20,14 @@ printf '%s\n' "$pilot_dir"
 
 The generator creates a new temporary directory. Each team workspace has a configuration, copied source documents, a collected manifest, staged sources, and one draft under `drafts/<run-id>/quiz.draft.json`. Before returning, the generator checks every draft against the schema and confirms that each cited heading resolves in the recorded source bytes.
 
-For example, validate the Technical draft again through the CLI.
+Set up the Python CLI, then validate the Technical draft again. [CLI setup](../../README.md#set-up-the-cli)
 
 ```bash
 team="$pilot_dir/technical"
 set -- "$team"/drafts/*/quiz.draft.json
 draft="$1"
 config="$team/quiz.config.json"
-npm run --silent validate -- --stage draft --input "$draft" --config "$config"
+ktether validate --stage draft --input "$draft" --config "$config"
 ```
 
 Use `sales` or `training` in place of `technical` to inspect the other workspaces. Keep the temporary directory for the rehearsal or remove it after you finish.
@@ -37,7 +37,7 @@ Use `sales` or `training` in place of `technical` to inspect the other workspace
 The generator leaves all questions in draft status. The independent reviewer checks the prompt, choices, correct choices, and explanation against the cited Markdown. In an interactive terminal, the reviewer can preview a decision for the first Technical question.
 
 ```bash
-npm run --silent review -- --input "$draft" --question select-evidence \
+ktether review --input "$draft" --question select-evidence \
   --decision approved --reviewer "Your name" --config "$config"
 ```
 
@@ -46,9 +46,9 @@ After checking the evidence, the reviewer adds `--apply` and confirms their deci
 Once the reviewer has recorded all ten approvals, run reviewed validation, export, and check sources.
 
 ```bash
-npm run --silent validate -- --stage reviewed --input "$draft" --config "$config"
-npm run --silent export -- --input "$draft" --config "$config"
-npm run --silent check-sources -- --input "$team/published/pilot-demo-technical.json" --config "$config"
+ktether validate --stage reviewed --input "$draft" --config "$config"
+ktether export --input "$draft" --config "$config"
+ktether check-sources --input "$team/published/pilot-demo-technical.json" --config "$config"
 ```
 
 Use the corresponding quiz ID `pilot-demo-sales` or `pilot-demo-training` for the other teams. The export must report ten approved questions. After export, follow the [backup procedure](../../docs/DEPLOYMENT_RUNBOOK.md#backup).

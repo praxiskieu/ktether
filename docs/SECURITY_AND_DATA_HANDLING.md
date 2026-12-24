@@ -68,6 +68,8 @@ Browser cross-origin rules control whether another origin can read a response, b
 | Validation and export | Quiz ID, schema/content version, question IDs, error codes | Full answers, full source text, credentials |
 | Local server | Endpoint and status if logging is needed | Quiz response bodies, source paths, query strings containing data |
 
+The CLI writes warnings and errors to stderr and supports JSON Lines diagnostics with `ktether --json-logs COMMAND`. Review preview output can contain cited evidence and quiz answers. Store any saved preview with the private working files.
+
 The local server emits startup messages and structured package diagnostics. It does not log request or response bodies.
 
 Error messages should tell the creator which question ID or source ID needs attention without printing private content. Use the shared [validation diagnostics](API_AND_DATA_CONTRACTS.md#validation-diagnostics) for CLI and local operator output. Format the structured failure so parser snippets and raw input values stay out of logs. Avoid logging full AI requests and responses. The team must also check the chosen AI tool's own history and logging settings; this application cannot control a third-party tool's retention.

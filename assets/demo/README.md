@@ -10,10 +10,10 @@
 | Preview review | The CLI displays the candidate for `q-2` and its cited runbook line. The preview leaves the draft unchanged. |
 | Edit evidence and check impact | The creator edits the copied `retry-runbook.md` under **Before retrying**. The CLI reports `source_content_changed` for `q-1` and `q-2`. The earlier package remains available at its recorded version. |
 
-To follow the same sequence locally, run `npm ci` and `npm run demo` from the repository root. Open the printed loopback URL and leave the demo running while you use a second terminal. Set `demo_dir` to the printed synthetic workspace path, then preview `q-2` there.
+To follow the same sequence locally, run `npm ci` and `npm run demo` from the repository root. Open the printed loopback URL and leave the demo running while you use a second terminal. Set `demo_dir` to the printed synthetic workspace path and add the checkout's `bin` directory to `PATH` in that terminal before previewing `q-2`. [CLI setup](../../README.md#set-up-the-cli)
 
 ```bash
-npm run --silent review -- --input "$demo_dir/drafts/retry.draft.json" \
+ktether review --input "$demo_dir/drafts/retry.draft.json" \
   --question q-2 --decision approved --reviewer "Synthetic preview" \
   --config "$demo_dir/quiz.config.json"
 ```
@@ -21,7 +21,7 @@ npm run --silent review -- --input "$demo_dir/drafts/retry.draft.json" \
 Edit the copy at `$demo_dir/sources/markdown/retry-runbook.md`. In the **Before retrying** section, add “and retry time” after “the failure.” Run the check against the existing published package.
 
 ```bash
-npm run --silent check-sources -- --input "$demo_dir/published/retry-quiz.json" \
+ktether check-sources --input "$demo_dir/published/retry-quiz.json" \
   --config "$demo_dir/quiz.config.json"
 ```
 

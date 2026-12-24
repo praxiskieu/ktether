@@ -25,7 +25,7 @@ The synthetic approval records use placeholder review digests for schema tests. 
 
 ## Edit and validate a draft by hand
 
-Build the workspaces with `npm run build`, then create a synthetic workspace and copy the draft to a new file. This walkthrough uses the fixture's own manifest and source IDs.
+Build the workspaces and set up the Python CLI, then create a synthetic workspace and copy the draft to a new file. This walkthrough uses the fixture's own manifest and source IDs. [CLI setup](../../README.md#set-up-the-cli)
 
 ```bash
 fixture_dir=$(node examples/retry-runbook/create-fixtures.mjs)
@@ -36,7 +36,7 @@ cp "$fixture_dir/drafts/retry.draft.json" "$manual_draft"
 Open `$manual_draft` in a text editor and follow the [v1 authoring instructions](../../instructions/authoring-v1.md). Compare `q-3` with the `Retry limit` heading in the synthetic runbook and line 2 of the Git policy. Rewrite its `evidenceGap` to ask which source governs the retry limit. Keep both references, `correctChoiceIds: []`, `explanation: null`, and `review.status: "draft"`. Confirm `generationRun.instructionsVersion` is `"1"`. Keep the existing single-answer and multiple-answer questions.
 
 ```bash
-npm run --silent validate -- --stage draft --input "$manual_draft" --config "$fixture_dir/quiz.config.json"
+ktether validate --stage draft --input "$manual_draft" --config "$fixture_dir/quiz.config.json"
 ```
 
 Expect `evidence_unresolved` warnings for the two questions with evidence gaps and `[draft] Validation passed.` Keep the supplied manifest for this walkthrough so its source IDs match the draft.

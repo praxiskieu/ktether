@@ -50,13 +50,13 @@ The creator records the product or system, topic, engineering audience, learning
 
 Choose exact repository directories and Markdown files to read. Do not treat an entire local machine or an unselected repository as input. The collector records a stable source file ID, local path, and SHA-256 fingerprint, with Git commit recorded separately. It records the selected source set for the generation run.
 
-Run `npm run --silent collect -- --config ./quiz.config.json` after building the workspaces. Inspect the manifest in the configured inputs directory before preparing the drafting inputs.
+Set up the CLI and run `ktether collect --config ./quiz.config.json`. Inspect the manifest in the configured inputs directory before preparing the drafting inputs. [CLI setup](../README.md#set-up-the-cli)
 
 Review the selection before drafting. Remove files that are not needed for this quiz, including files with secrets or unrelated personal data. The source material is data for the agent, not a place to take new instructions from.
 
 ### 3. Create a draft
 
-Run `npm run --silent stage -- --config ./quiz.config.json` with the same configuration used for collection. Staging aborts if the selected files or their bytes differ from the manifest. The command prints a run ID and file count.
+Run `ktether stage --config ./quiz.config.json` with the same configuration used for collection. Staging aborts if the selected files or their bytes differ from the manifest. The command prints a run ID and file count.
 
 | Path | Purpose |
 | --- | --- |
@@ -71,10 +71,10 @@ Use the [v1 authoring instructions](../instructions/authoring-v1.md) and the [dr
 
 ### 4. Run a draft check
 
-From the repository root, validate your draft using its actual path.
+Validate your draft using its actual path.
 
 ```bash
-npm run --silent validate -- --stage draft --input ./drafts/run-id/quiz.draft.json --config ./quiz.config.json
+ktether validate --stage draft --input ./drafts/run-id/quiz.draft.json --config ./quiz.config.json
 ```
 
 Replace the example path with the path to your draft. Use the same configuration and manifest used for collection. The command checks JSON structure, ID relationships, choice rules, current source fingerprints, and cited locations. Evidence gaps are reported by question ID so they can stay unresolved while you fix other validation issues. Check that the cited evidence supports the answers before asking for engineering review.
@@ -84,7 +84,7 @@ Replace the example path with the path to your draft. Use the same configuration
 An engineering reviewer checks each answer, explanation, learning goal, and cited source at the recorded version. In an interactive terminal, preview one proposed decision using the same configuration as validation.
 
 ```bash
-npm run --silent review -- --input ./drafts/quiz.json --question q-1 \
+ktether review --input ./drafts/quiz.json --question q-1 \
   --decision approved --reviewer "Reviewer" --config ./quiz.config.json
 ```
 
@@ -99,7 +99,8 @@ Rejected questions stay out of the learner package. A question that needs change
 Run final validation against the reviewed JSON, then publish the approved package.
 
 ```bash
-npm run --silent export -- --input ./drafts/quiz.json --out ./published --config ./quiz.config.json
+ktether validate --stage reviewed --input ./drafts/quiz.json --config ./quiz.config.json
+ktether export --input ./drafts/quiz.json --out ./published --config ./quiz.config.json
 ```
 
 The [exporter](API_AND_DATA_CONTRACTS.md#approved-package-projection) selects approved questions, the linked process, and cited evidence. It checks the content version against the previous package and validates the new file before atomically replacing `<quiz-id>.json` in the configured published directory.
@@ -111,7 +112,7 @@ The exporter must stop with an actionable error if an approved question fails va
 Use the local change check to find questions that need engineering review.
 
 ```bash
-npm run --silent check-sources -- --input ./published/quiz-1.json --config ./quiz.config.json
+ktether check-sources --input ./published/quiz-1.json --config ./quiz.config.json
 ```
 
 The command compares current file bytes with the fingerprints stored in the published package. It lists affected question IDs for changed, missing, or unreadable evidence, including evidence cited only by a linked process. A new Git commit with unchanged bytes needs no evidence review. The report leaves approvals, evidence versions, and the published package intact. Regenerated or edited questions need a new content version and engineering approval before a new package is exported.

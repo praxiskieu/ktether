@@ -1,8 +1,7 @@
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { createInterface } from "node:readline";
-import { parseArgs, type ParseArgsOptionsConfig } from "node:util";
-import { formatValidationErrors, parseValidationJson, validationFailure, type ValidationFailure } from "@quiz/core";
+import { parseValidationJson, validationFailure, type ValidationFailure, type ValidationStage } from "@quiz/core";
 import { validatePackageJson } from "@quiz/core/package-validation";
 import { validateAuthoringEvidence } from "./authoring-validation.js";
 import { createBackupSnapshot } from "./backup.js";
@@ -16,112 +15,52 @@ import { checkPublishedSources } from "./source-changes.js";
 import { collectSourceManifest } from "./source-manifest.js";
 import { stageSourceInputs } from "./source-staging.js";
 
-type ExitCode = 0 | 1 | 2;
-type OptionValues = Record<string, string | string[] | boolean | undefined>;
+type ExitCode = 0 | 1;
 
-interface Command {
-  usage: string;
-  summary: string;
-  options: ParseArgsOptionsConfig;
-  run: (values: OptionValues) => Promise<ExitCode>;
+interface ConfigOptions {
+  config?: string;
 }
 
-const validationUsage = "Usage: npm run validate -- --stage <draft|reviewed> --input <file> [--config <file>]";
-const collectUsage = "Usage: npm run collect -- [--config <file>]";
-const stageUsage = "Usage: npm run stage -- [--config <file>]";
-const reviewUsage = [
-  "Usage: npm run review -- --input <file> --question <id> --decision <approved|rejected> [--reviewer <name>] [--config <file>] [--apply]",
-  "       npm run review -- --input <file> --all-drafts --decision <approved|rejected> [--exclude <id> ...] [--reviewer <name>] [--config <file>] [--apply --from-preview <file>]",
-].join("\n");
-const exportUsage = "Usage: npm run export -- --input <file> [--out <directory>] [--config <file>]";
-const checkSourcesUsage = "Usage: npm run check-sources -- --input <published-file> [--config <file>]";
-const backupUsage = "Usage: npm run backup -- --destination <directory> [--config <file>] [--retain <count>]";
-const restoreUsage = "Usage: npm run restore -- --snapshot <directory> --destination <directory>";
-const commands = new Map<string, Command>([
-  ["collect", {
-    usage: collectUsage,
-    summary: "Collect selected sources and write a fingerprinted manifest.",
-    options: { config: { type: "string" } },
-    run: collect,
-  }],
-  ["stage", {
-    usage: stageUsage,
-    summary: "Stage selected sources that match the recorded manifest.",
-    options: { config: { type: "string" } },
-    run: stage,
-  }],
-  ["validate", {
-    usage: validationUsage,
-    summary: "Validate a draft or reviewed quiz against its recorded and current evidence.",
-    options: { stage: { type: "string" }, input: { type: "string" }, config: { type: "string" } },
-    run: validate,
-  }],
-  ["review", {
-    usage: reviewUsage,
-    summary: "Preview and confirm a review decision for one question or a batch of drafts.",
-    options: {
-      input: { type: "string" }, question: { type: "string" }, decision: { type: "string" },
-      reviewer: { type: "string" }, config: { type: "string" }, apply: { type: "boolean" },
-      "all-drafts": { type: "boolean" }, exclude: { type: "string", multiple: true },
-      "from-preview": { type: "string" },
-    },
-    run: review,
-  }],
-  ["export", {
-    usage: exportUsage,
-    summary: "Validate and atomically publish an approved quiz package.",
-    options: { input: { type: "string" }, out: { type: "string" }, config: { type: "string" } },
-    run: exportQuiz,
-  }],
-  ["check-sources", {
-    usage: checkSourcesUsage,
-    summary: "Report questions affected by changed or unavailable published evidence.",
-    options: { input: { type: "string" }, config: { type: "string" } },
-    run: checkSources,
-  }],
-  ["backup", {
-    usage: backupUsage,
-    summary: "Create a hashed snapshot in the approved backup directory.",
-    options: { config: { type: "string" }, destination: { type: "string" }, retain: { type: "string" } },
-    run: backup,
-  }],
-  ["restore", {
-    usage: restoreUsage,
-    summary: "Verify and restore a snapshot into a new or empty workspace.",
-    options: { snapshot: { type: "string" }, destination: { type: "string" } },
-    run: restore,
-  }],
-]);
-
-function generalHelp(): string {
-  const lines = [...commands].map(([name, command]) => `  ${name}  ${command.summary}`);
-  return ["Usage: npm run quiz -- <command> [options]", "", "Commands", ...lines,
-    "", "Use --help after a command for its options."].join("\n");
+interface InputOptions extends ConfigOptions {
+  input: string;
 }
 
-function reportFailure(failure: ValidationFailure): void {
-  process.stderr.write(`${formatValidationErrors(failure)}\n`);
+interface ReviewOptions extends InputOptions {
+  question?: string;
+  all_drafts: boolean;
+  decision: ReviewDecision;
+  reviewer?: string;
+  apply: boolean;
+  exclude?: string[];
+  from_preview?: string;
 }
 
-function argumentFailure(usage: string): 2 {
-  reportFailure(validationFailure("cli", [{ code: "invalid_arguments" }]));
-  process.stderr.write(`${usage}\n`);
-  return 2;
+export interface CommandOptions {
+  collect: ConfigOptions;
+  stage: ConfigOptions;
+  validate: InputOptions & { stage: "draft" | "reviewed" };
+  review: ReviewOptions;
+  export: InputOptions & { out?: string };
+  "check-sources": InputOptions;
+  backup: ConfigOptions & { destination: string; retain?: number };
+  restore: { snapshot: string; destination: string };
 }
 
-async function collect({ config }: OptionValues): Promise<ExitCode> {
-  if (config !== undefined && (typeof config !== "string" || !config.trim())) {
-    return argumentFailure(collectUsage);
-  }
+export interface CommandLog {
+  failure(failure: ValidationFailure, level?: "error" | "warning"): void;
+  warning(stage: ValidationStage, code: string, message: string): void;
+}
+
+async function collect({ config }: ConfigOptions, log: CommandLog): Promise<ExitCode> {
   const loaded = await loadProjectConfig(config);
   if (!loaded.ok) {
-    reportFailure(loaded);
+    log.failure(loaded);
     return 1;
   }
 
   const result = await collectSourceManifest(loaded.value);
   if (!result.ok) {
-    reportFailure(result);
+    log.failure(result);
     return 1;
   }
 
@@ -130,19 +69,16 @@ async function collect({ config }: OptionValues): Promise<ExitCode> {
   return 0;
 }
 
-async function stage({ config }: OptionValues): Promise<ExitCode> {
-  if (config !== undefined && (typeof config !== "string" || !config.trim())) {
-    return argumentFailure(stageUsage);
-  }
+async function stage({ config }: ConfigOptions, log: CommandLog): Promise<ExitCode> {
   const loaded = await loadProjectConfig(config);
   if (!loaded.ok) {
-    reportFailure(loaded);
+    log.failure(loaded);
     return 1;
   }
 
   const result = await stageSourceInputs(loaded.value);
   if (!result.ok) {
-    reportFailure(result);
+    log.failure(result);
     return 1;
   }
 
@@ -151,23 +87,18 @@ async function stage({ config }: OptionValues): Promise<ExitCode> {
   return 0;
 }
 
-async function validate({ stage, input, config }: OptionValues): Promise<ExitCode> {
-  if ((stage !== "draft" && stage !== "reviewed") || typeof input !== "string" || !input.trim()
-    || (config !== undefined && (typeof config !== "string" || !config.trim()))) {
-    return argumentFailure(validationUsage);
-  }
-
+async function validate({ stage, input, config }: CommandOptions["validate"], log: CommandLog): Promise<ExitCode> {
   let text: string;
   try {
     text = new TextDecoder("utf-8", { fatal: true }).decode(await readFile(input));
   } catch {
-    reportFailure(validationFailure(stage, [{ code: "input_unreadable" }]));
+    log.failure(validationFailure(stage, [{ code: "input_unreadable" }]));
     return 1;
   }
 
   const result = validatePackageJson(text, stage);
   if (!result.ok) {
-    reportFailure(result);
+    log.failure(result);
     return 1;
   }
 
@@ -177,12 +108,12 @@ async function validate({ stage, input, config }: OptionValues): Promise<ExitCod
       const issues = unresolved.map(({ id }) => ({
         code: "evidence_unresolved", record: "question", id, field: "evidenceGap",
       } as const));
-      reportFailure(validationFailure("draft", issues));
+      log.failure(validationFailure("draft", issues), "warning");
     }
   }
   const evidence = await validateAuthoringEvidence(result.value, stage, config);
   if (!evidence.ok) {
-    reportFailure(evidence);
+    log.failure(evidence);
     return 1;
   }
 
@@ -204,34 +135,15 @@ function confirmReview(token: string): Promise<boolean> {
   });
 }
 
-async function review({
-  input, question, decision, reviewer, config, apply, "all-drafts": allDrafts, exclude, "from-preview": fromPreview,
-}: OptionValues): Promise<ExitCode> {
-  if (typeof input !== "string" || !input.trim()
-    || (decision !== "approved" && decision !== "rejected")
-    || (reviewer !== undefined && (typeof reviewer !== "string" || !reviewer.trim()))
-    || (config !== undefined && (typeof config !== "string" || !config.trim()))
-    || (apply === true && decision === "approved" && reviewer === undefined)) {
-    return argumentFailure(reviewUsage);
+async function review(options: ReviewOptions, log: CommandLog): Promise<ExitCode> {
+  const { input, question, decision, reviewer, config, apply, all_drafts: allDrafts,
+    exclude = [], from_preview: fromPreview } = options;
+  if (allDrafts) {
+    return reviewBatch(input, decision, config, reviewer?.trim(), exclude, fromPreview, log);
   }
-  if (allDrafts === true) {
-    if (question !== undefined
-      || (exclude !== undefined && (!Array.isArray(exclude) || exclude.some((id) => !id.trim())
-        || new Set(exclude).size !== exclude.length))) {
-      return argumentFailure(reviewUsage);
-    }
-    if (apply === true) {
-      if (typeof fromPreview !== "string" || !fromPreview.trim()) return argumentFailure(reviewUsage);
-      return reviewBatch(input, decision, config, reviewer?.trim(), exclude ?? [], fromPreview);
-    }
-    if (fromPreview !== undefined) return argumentFailure(reviewUsage);
-    return reviewBatch(input, decision, config, reviewer?.trim(), exclude ?? [], undefined);
-  }
-  if (typeof question !== "string" || !question.trim() || exclude !== undefined || fromPreview !== undefined) {
-    return argumentFailure(reviewUsage);
-  }
+  if (question === undefined) throw new Error("Missing review question");
   if (!process.stdin.isTTY || !process.stdout.isTTY) {
-    reportFailure(validationFailure("review", [{ code: "review_terminal_required" }]));
+    log.failure(validationFailure("review", [{ code: "review_terminal_required" }]));
     return 1;
   }
 
@@ -239,7 +151,7 @@ async function review({
   let document;
   if (snapshot) {
     if (!snapshot.ok) {
-      reportFailure(snapshot);
+      log.failure(snapshot);
       return 1;
     }
     document = snapshot.value.document;
@@ -248,12 +160,12 @@ async function review({
     try {
       text = new TextDecoder("utf-8", { fatal: true }).decode(await readFile(input));
     } catch {
-      reportFailure(validationFailure("review", [{ code: "input_unreadable" }]));
+      log.failure(validationFailure("review", [{ code: "input_unreadable" }]));
       return 1;
     }
     const parsed = validatePackageJson(text, "reviewed");
     if (!parsed.ok) {
-      reportFailure(parsed);
+      log.failure(parsed);
       return 1;
     }
     document = parsed.value;
@@ -262,7 +174,7 @@ async function review({
   const candidate = await prepareReviewCandidate(document, question, decision, config,
     apply === true ? reviewer?.trim() : reviewer);
   if (!candidate.ok) {
-    reportFailure(candidate);
+    log.failure(candidate);
     return 1;
   }
   process.stdout.write(`${formatReviewCandidate(candidate.value)}\n`);
@@ -273,7 +185,7 @@ async function review({
     }
     const saved = await persistReviewDecision(snapshot.value, candidate.value, config);
     if (!saved.ok) {
-      reportFailure(saved);
+      log.failure(saved);
       return 1;
     }
     process.stdout.write("[review] Decision saved.\n");
@@ -283,10 +195,10 @@ async function review({
 
 async function reviewBatch(
   input: string, decision: ReviewDecision, config: string | undefined, reviewer: string | undefined,
-  exclusions: readonly string[], fromPreview: string | undefined,
+  exclusions: readonly string[], fromPreview: string | undefined, log: CommandLog,
 ): Promise<ExitCode> {
   function fail(failure: ValidationFailure): 1 {
-    reportFailure(failure);
+    log.failure(failure);
     return 1;
   }
   if (fromPreview !== undefined && (!process.stdin.isTTY || !process.stdout.isTTY)) {
@@ -307,7 +219,7 @@ async function reviewBatch(
   const ids = document.quiz.questionIds.filter((id) => drafts.has(id) && !excluded.has(id));
   if (ids.length === 0) {
     if (fromPreview !== undefined) return fail(validationFailure("review", [{ code: "review_preview_mismatch" }]));
-    process.stderr.write("[review] No draft questions selected.\n");
+    log.warning("review", "no_drafts_selected", "No draft questions selected.");
     return 0;
   }
 
@@ -337,136 +249,91 @@ async function reviewBatch(
   return 0;
 }
 
-async function exportQuiz({ input, out, config }: OptionValues): Promise<ExitCode> {
-  if (typeof input !== "string" || !input.trim()
-    || (out !== undefined && (typeof out !== "string" || !out.trim()))
-    || (config !== undefined && (typeof config !== "string" || !config.trim()))) {
-    return argumentFailure(exportUsage);
-  }
-
+async function exportQuiz({ input, out, config }: CommandOptions["export"], log: CommandLog): Promise<ExitCode> {
   let text: string;
   try {
     text = new TextDecoder("utf-8", { fatal: true }).decode(await readFile(input));
   } catch {
-    reportFailure(validationFailure("export", [{ code: "input_unreadable" }]));
+    log.failure(validationFailure("export", [{ code: "input_unreadable" }]));
     return 1;
   }
   const inputDocument = parseValidationJson(text, "reviewed");
   if (!inputDocument.ok) {
-    reportFailure(inputDocument);
+    log.failure(inputDocument);
     return 1;
   }
 
   const result = await publishApprovedPackage(inputDocument.value, { configPath: config, out });
   if (!result.ok) {
-    reportFailure(result);
+    log.failure(result);
     return 1;
   }
   process.stdout.write(`[export] Published ${result.value.package.questions.length} approved question(s).\n`);
-  process.stdout.write("[export] Back up the workspace now with npm run backup.\n");
+  process.stdout.write("[export] Back up the workspace now with ktether backup.\n");
   return 0;
 }
 
-async function checkSources({ input, config }: OptionValues): Promise<ExitCode> {
-  if (typeof input !== "string" || !input.trim()
-    || (config !== undefined && (typeof config !== "string" || !config.trim()))) {
-    return argumentFailure(checkSourcesUsage);
-  }
-
+async function checkSources({ input, config }: InputOptions, log: CommandLog): Promise<ExitCode> {
   let text: string;
   try {
     text = new TextDecoder("utf-8", { fatal: true }).decode(await readFile(input));
   } catch {
-    reportFailure(validationFailure("check-sources", [{ code: "input_unreadable" }]));
+    log.failure(validationFailure("check-sources", [{ code: "input_unreadable" }]));
     return 1;
   }
   const document = parseValidationJson(text, "published");
   if (!document.ok) {
-    reportFailure(document);
+    log.failure(document);
     return 1;
   }
 
   const result = await checkPublishedSources(document.value, config);
   if (!result.ok) {
-    reportFailure(result);
+    log.failure(result);
     return 1;
   }
   process.stdout.write("[check-sources] All cited source bytes match their recorded versions.\n");
   return 0;
 }
 
-async function backup({ config, destination, retain }: OptionValues): Promise<ExitCode> {
-  const count = typeof retain === "string" && /^[1-9][0-9]*$/.test(retain) ? Number(retain) : undefined;
-  if (typeof destination !== "string" || !destination.trim()
-    || (config !== undefined && (typeof config !== "string" || !config.trim()))
-    || (retain !== undefined && !Number.isSafeInteger(count))) {
-    return argumentFailure(backupUsage);
-  }
-  const result = await createBackupSnapshot(destination, config, count);
+async function backup({ config, destination, retain }: CommandOptions["backup"], log: CommandLog): Promise<ExitCode> {
+  const result = await createBackupSnapshot(destination, config, retain);
   if (!result.ok) {
-    reportFailure(result);
+    log.failure(result);
     return 1;
   }
   process.stdout.write(`[backup] Created snapshot ${result.value.snapshotId} with ${result.value.fileCount} files.\n`);
   if (result.value.prunedCount === null) {
-    process.stderr.write("[backup] Snapshot saved. Retention did not finish. Check the backup destination and retry.\n");
+    log.warning("backup", "retention_incomplete", "Snapshot saved. Retention did not finish. Check the backup destination and retry.");
   } else if (result.value.prunedCount > 0) {
     process.stdout.write(`[backup] Pruned ${result.value.prunedCount} expired snapshot(s).\n`);
   }
   return 0;
 }
 
-async function restore({ snapshot, destination }: OptionValues): Promise<ExitCode> {
-  if (typeof snapshot !== "string" || !snapshot.trim() || typeof destination !== "string" || !destination.trim()) {
-    return argumentFailure(restoreUsage);
-  }
+async function restore({ snapshot, destination }: CommandOptions["restore"], log: CommandLog): Promise<ExitCode> {
   const result = await restoreBackupSnapshot(snapshot, destination);
   if (!result.ok) {
-    reportFailure(result);
+    log.failure(result);
     return 1;
   }
   process.stdout.write(`[restore] Restored ${result.value.fileCount} verified files.\n`);
   return 0;
 }
 
-export async function runCli(args: readonly string[]): Promise<ExitCode> {
-  const [name, ...rest] = args;
-  if (name === undefined || (rest.length === 0 && ["--help", "-h", "help"].includes(name))) {
-    process.stdout.write(`${generalHelp()}\n`);
-    return 0;
-  }
+export const commands: { [Name in keyof CommandOptions]: (options: CommandOptions[Name], log: CommandLog) => Promise<ExitCode> } = {
+  collect,
+  stage,
+  validate,
+  review,
+  export: exportQuiz,
+  "check-sources": checkSources,
+  backup,
+  restore,
+};
 
-  const command = commands.get(name);
-  if (!command) return argumentFailure(generalHelp());
-
-  let values: OptionValues;
-  try {
-    const parsed = parseArgs({
-      args: rest,
-      options: { ...command.options, help: { type: "boolean", short: "h" } },
-      strict: true,
-      allowPositionals: false,
-      tokens: true,
-    });
-    const seen = new Set<string>();
-    for (const token of parsed.tokens) {
-      if (token.kind !== "option") continue;
-      if (seen.has(token.name) && !command.options[token.name]?.multiple) return argumentFailure(command.usage);
-      seen.add(token.name);
-    }
-    values = parsed.values;
-  } catch {
-    return argumentFailure(command.usage);
-  }
-
-  if (values.help) {
-    process.stdout.write(`${command.usage}\n\n${command.summary}\n`);
-    return 0;
-  }
-
-  return command.run(values);
-}
-
-if (import.meta.main) {
-  process.exitCode = await runCli(process.argv.slice(2));
+export function runCommand<Name extends keyof CommandOptions>(
+  name: Name, options: CommandOptions[Name], log: CommandLog,
+): Promise<ExitCode> {
+  return commands[name](options, log);
 }

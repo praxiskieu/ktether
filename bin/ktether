@@ -1,0 +1,181 @@
+#!/usr/bin/env python3
+import argparse
+import json
+import os
+from pathlib import Path
+import re
+import sys
+
+
+class ArgumentError(Exception):
+    def __init__(self, parser):
+        self.parser = parser
+
+
+class ArgumentParser(argparse.ArgumentParser):
+    def error(self, _message):
+        # Keep raw argument values out of diagnostics.
+        raise ArgumentError(self)
+
+
+def nonblank(value):
+    if not value.strip():
+        raise argparse.ArgumentTypeError("expected a nonblank value")
+    return value
+
+
+class StoreOnce(argparse.Action):
+    def __call__(self, parser, namespace, value, option_string=None):
+        if getattr(namespace, self.dest) is not None:
+            parser.error("expected one value")
+        setattr(namespace, self.dest, value)
+
+
+def add_value(parser, option, **kwargs):
+    parser.add_argument(option, action=StoreOnce, type=nonblank, **kwargs)
+
+
+def add_config(parser):
+    add_value(parser, "--config", metavar="FILE",
+              help="Project configuration (default: ./quiz.config.json).")
+
+
+def retention_count(value):
+    if not re.fullmatch(r"[1-9][0-9]{0,15}", value) or int(value) > 2**53 - 1:
+        raise argparse.ArgumentTypeError("expected a positive whole number")
+    return int(value)
+
+
+def build_parser():
+    parser = ArgumentParser(
+        prog="ktether", description="Author and maintain local engineering quizzes.",
+        epilog="Use ktether COMMAND --help for command options. 'quiz' also opens this command group.",
+        allow_abbrev=False,
+    )
+    parser.add_argument("--json-logs", action="store_true",
+                        help="Write JSON Lines diagnostics and command status to stderr.")
+    commands = parser.add_subparsers(title="commands", dest="command", required=True)
+
+    def command(name, summary, **kwargs):
+        subparser = commands.add_parser(
+            name, help=summary, description=summary, allow_abbrev=False, **kwargs,
+        )
+        subparser.set_defaults(command=name)
+        return subparser
+
+    collect = command("collect", "Collect selected sources and write a fingerprinted manifest.")
+    add_config(collect)
+    stage = command("stage", "Stage selected sources that match the recorded manifest.")
+    add_config(stage)
+
+    validate = command("validate", "Check a draft or reviewed quiz against its evidence.")
+    add_value(validate, "--stage", choices=("draft", "reviewed"), required=True,
+              help="Check all draft citations or verify approvals and their evidence.")
+    add_value(validate, "--input", metavar="FILE", required=True, help="Quiz JSON to validate.")
+    add_config(validate)
+
+    review = command(
+        "review", "Preview or record a human review decision.",
+        epilog=("For batch review, save the JSON preview to a file. Apply with the same options "
+                "plus --apply --from-preview FILE, then confirm in an interactive terminal."),
+    )
+    targets = review.add_mutually_exclusive_group(required=True)
+    add_value(targets, "--question", metavar="ID", help="Review one question in a terminal.")
+    targets.add_argument("--all-drafts", action="store_true", help="Select all draft questions.")
+    review.add_argument("--exclude", action="append", type=nonblank, metavar="ID",
+                        help="Exclude a question from a batch. May be repeated.")
+    add_value(review, "--input", metavar="FILE", required=True, help="Draft or reviewed quiz JSON.")
+    add_value(review, "--decision", choices=("approved", "rejected"), required=True,
+              help="Decision to preview or record.")
+    add_value(review, "--reviewer", metavar="NAME", help="Reviewer name, required to apply approval.")
+    add_config(review)
+    review.add_argument("--apply", action="store_true", help="Prompt for confirmation before writing.")
+    add_value(review, "--from-preview", metavar="FILE", help="Saved preview, required for batch apply.")
+    review.set_defaults(review_parser=review)
+
+    export = command("export", "Atomically publish approved questions.")
+    add_value(export, "--input", metavar="FILE", required=True, help="Reviewed quiz JSON.")
+    add_value(export, "--out", metavar="DIRECTORY", help="Published directory from the configuration.")
+    add_config(export)
+
+    check_sources = command(
+        "check-sources", "Report questions affected by changed or unavailable evidence.",
+        aliases=["check-source"],
+    )
+    add_value(check_sources, "--input", metavar="FILE", required=True, help="Published quiz JSON.")
+    add_config(check_sources)
+
+    backup = command("backup", "Create a verified snapshot of a workspace.")
+    add_value(backup, "--destination", metavar="DIRECTORY", required=True,
+              help="Existing backup directory outside the workspace and source roots.")
+    backup.add_argument("--retain", action=StoreOnce, type=retention_count, metavar="COUNT",
+                        help="Number of snapshots to retain for the project (default: 5).")
+    add_config(backup)
+
+    restore = command("restore", "Verify and restore a workspace from a snapshot.")
+    add_value(restore, "--snapshot", metavar="DIRECTORY", required=True, help="Finalized snapshot.")
+    add_value(restore, "--destination", metavar="DIRECTORY", required=True,
+              help="New or empty destination with an existing parent.")
+    return parser
+
+
+def check_review_options(args):
+    parser = args.review_parser
+    if args.apply and args.decision == "approved" and args.reviewer is None:
+        parser.error("approval requires a reviewer")
+    if bool(args.from_preview) != (args.all_drafts and args.apply):
+        parser.error("a saved preview is required for batch apply only")
+    if args.exclude and (not args.all_drafts or len(set(args.exclude)) != len(args.exclude)):
+        parser.error("exclusions require batch mode and must be distinct")
+
+
+def report_error(json_logs, code, message):
+    if json_logs:
+        print(json.dumps({"level": "error", "stage": "cli", "code": code, "message": message}),
+              file=sys.stderr)
+    else:
+        print(f"[cli] {code} — {message}", file=sys.stderr)
+
+
+def main():
+    argv = sys.argv[1:]
+    if argv[:1] == ["quiz"]:
+        argv = argv[1:]
+    json_logs = argv[:1] == ["--json-logs"]
+    offset = int(json_logs)
+    prefix, tokens = argv[:offset], argv[offset:]
+    if tokens[:1] == ["quiz"]:
+        tokens = tokens[1:]
+    if tokens[:1] == ["help"]:
+        tokens = [*tokens[1:], "--help"]
+
+    parser = build_parser()
+    try:
+        args = parser.parse_args(prefix + (tokens or ["--help"]))
+        if args.command == "review":
+            check_review_options(args)
+    except ArgumentError as error:
+        report_error(json_logs, "invalid_arguments", "See ktether --help or ktether COMMAND --help.")
+        if not json_logs:
+            error.parser.print_usage(sys.stderr)
+        return 2
+
+    options = vars(args).copy()
+    command = options.pop("command")
+    options.pop("review_parser", None)
+    options = {key: value for key, value in options.items() if value is not None}
+    runner = Path(__file__).resolve().parent.parent / "packages" / "cli" / "dist" / "command-runner.js"
+    if not runner.is_file():
+        report_error(json_logs, "build_missing", "Run npm run build from the Ktether checkout.")
+        return 1
+
+    try:
+        # Preserve the caller's working directory, terminal, and exit status.
+        os.execvp("node", ["node", str(runner), command, json.dumps(options)])
+    except OSError:
+        report_error(json_logs, "runtime_unavailable", "Check that the pinned Node.js is on PATH.")
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

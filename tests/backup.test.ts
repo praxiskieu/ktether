@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { cp, mkdir, mkdtemp, readFile, readdir, realpath, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { createRetryRunbookFixtures } from "../examples/retry-runbook/create-fixtures.mjs";
@@ -11,6 +12,7 @@ import { computeReviewedContentDigest } from "../packages/core/src/review-digest
 import type { ReviewedQuizDocument } from "../packages/core/src/index.js";
 
 const run = promisify(execFile);
+const ktether = fileURLToPath(new URL("../bin/ktether", import.meta.url));
 let project: string;
 let destination: string;
 let config: string;
@@ -26,7 +28,7 @@ afterEach(async () => {
   if (destination) await rm(destination, { recursive: true, force: true });
 });
 
-test("backs up selected workspace files, standalone evidence and recorded Git commits through npm", async () => {
+test("backs up selected workspace files, standalone evidence and recorded Git commits through ktether", async () => {
   const gitRoot = join(project, "sources", "git");
   const git = { cwd: gitRoot, env: { PATH: process.env.PATH, GIT_CONFIG_NOSYSTEM: "1", GIT_CONFIG_GLOBAL: "/dev/null" } };
   await writeFile(join(gitRoot, "tracked.md"), "# Synthetic Git evidence");
@@ -65,7 +67,7 @@ test("backs up selected workspace files, standalone evidence and recorded Git co
   }
   await writeFile(join(project, "instructions", "authoring-v1.md"), "# Synthetic authoring instructions");
 
-  const result = await run("npm", ["run", "--silent", "backup", "--", "--config", config, "--destination", destination]);
+  const result = await run(ktether, ["backup", "--config", config, "--destination", destination]);
   expect(result.stderr).toBe("");
   const snapshots = await readdir(destination);
   expect(snapshots).toHaveLength(1);
@@ -102,7 +104,7 @@ test("backs up selected workspace files, standalone evidence and recorded Git co
 });
 
 test("rejects missing and overlapping destinations", async () => {
-  await expect(run("npm", ["run", "--silent", "backup", "--", "--config", config]))
+  await expect(run(ktether, ["backup", "--config", config]))
     .rejects.toMatchObject({ code: 2, stderr: expect.stringContaining("invalid_arguments") });
   for (const path of [join(destination, "missing"), project, join(project, "sources", "git")]) {
     await expect(createBackupSnapshot(path, config)).resolves.toMatchObject({
@@ -177,17 +179,17 @@ async function copyWithTimestamp(snapshot: { snapshotPath: string; snapshotId: s
   return path;
 }
 
-test("honors an explicit retention override through npm and rejects invalid counts", async () => {
+test("honors an explicit retention override through ktether and rejects invalid counts", async () => {
   const first = await backupFixture();
-  const args = ["run", "--silent", "backup", "--", "--config", config, "--destination", destination, "--retain"];
+  const args = ["backup", "--config", config, "--destination", destination, "--retain"];
   for (const count of ["0", "1.5", "9007199254740992"]) {
-    await expect(run("npm", [...args, count])).rejects.toMatchObject({
+    await expect(run(ktether, [...args, count])).rejects.toMatchObject({
       code: 2, stdout: "", stderr: expect.stringContaining("invalid_arguments"),
     });
   }
   expect(await readdir(destination)).toEqual([first.snapshotId]);
 
-  const outcome = await run("npm", [...args, "1"]);
+  const outcome = await run(ktether, [...args, "1"]);
   expect(outcome.stderr).toBe("");
   expect(outcome.stdout).toContain("Pruned 1 expired snapshot(s).");
   const [remaining] = await readdir(destination);
@@ -200,7 +202,7 @@ test("keeps a finalized backup and reports retention separately when its timesta
   const first = await backupFixture();
   const future = await copyWithTimestamp(first, "9999-01-01T00:00:00.000Z");
   await rm(first.snapshotPath, { recursive: true });
-  const outcome = await run("npm", ["run", "--silent", "backup", "--", "--config", config, "--destination", destination,
+  const outcome = await run(ktether, ["backup", "--config", config, "--destination", destination,
     "--retain", "1"]);
   expect(outcome.stdout).toContain("Created snapshot");
   expect(outcome.stderr).toContain("Snapshot saved. Retention did not finish.");
@@ -213,8 +215,8 @@ test("fails cleanly when this project already holds a backup lock", async () => 
   const lockKey = createHash("sha256").update("synthetic-retry-runbook").digest("hex");
   const lock = join(destination, `.quiz-backup-${lockKey}.lock`);
   await writeFile(lock, "synthetic lock");
-  const args = ["run", "--silent", "backup", "--", "--config", config, "--destination", destination];
-  await expect(run("npm", args)).rejects.toMatchObject({
+  const args = ["backup", "--config", config, "--destination", destination];
+  await expect(run(ktether, args)).rejects.toMatchObject({
     code: 1, stdout: "", stderr: expect.stringContaining("backup_write_conflict"),
   });
   expect(await readdir(destination)).toEqual([basename(lock), first.snapshotId].sort());

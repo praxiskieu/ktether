@@ -13,7 +13,8 @@ Use a single repository with npm workspaces:
 | Location | Responsibility |
 | --- | --- |
 | `packages/core` | Three JSON Schemas, shared TypeScript types, canonicalization, package validation, scoring, and error codes |
-| `packages/cli` | Collection, manifest checks, candidate review digest, explicit review decisions, export, change reports, backup and restore |
+| `bin/ktether` | Python CLI, command help, and argument validation |
+| `packages/cli` | Collection, authoring validation, manifest checks, candidate review digest, explicit review decisions, export, change reports, backup and restore |
 | `apps/server` | Fastify, static production UI, two existing read-only API endpoints, package-only validation, loopback and host checks |
 | `apps/web` | React/Vite quiz catalogue, question navigation, answer selection, submission, result, explanations, evidence-version notice |
 | `examples/retry-runbook` and `examples/synthetic-topics` | Synthetic sources, regeneration, and published demo topics with both question types |
@@ -27,23 +28,26 @@ The [Native CI workflow](../.github/workflows/native-ci.yml) targets Ubuntu 24.0
 
 ## Command contract
 
-The [developer checks](../README.md#run-the-developer-checks) support `npm ci` and `npm run check`. After building the workspaces, these root CLI scripts forward arguments following `--` to the dispatcher.
+Build the workspaces and add the checkout's `bin` directory to `PATH`. Run `ktether --help` to list commands or `ktether COMMAND --help` to see its options. The `quiz` alias opens the same command group. [CLI setup](../README.md#set-up-the-cli)
 
 ```bash
-npm run quiz -- --help
-npm run collect -- --config ./quiz.config.json
-npm run stage -- --config ./quiz.config.json
-npm run validate -- --stage draft --input ./drafts/quiz.json --config ./quiz.config.json
-npm run validate -- --stage reviewed --input ./drafts/quiz.json --config ./quiz.config.json
-npm run --silent review -- --input ./drafts/quiz.json --question q-1 --reviewer "Reviewer" --decision approved --config ./quiz.config.json
-npm run --silent review -- --input ./drafts/quiz.json --question q-1 --reviewer "Reviewer" --decision approved --config ./quiz.config.json --apply
-npm run export -- --input ./drafts/quiz.json --out ./published --config ./quiz.config.json
-npm run check-sources -- --input ./published/quiz-1.json --config ./quiz.config.json
+ktether --help
+ktether collect --config ./quiz.config.json
+ktether stage --config ./quiz.config.json
+ktether review --input ./drafts/quiz.json --question q-1 --reviewer "Reviewer" --decision approved --config ./quiz.config.json
+ktether review --input ./drafts/quiz.json --question q-1 --reviewer "Reviewer" --decision approved --config ./quiz.config.json --apply
+ktether export --input ./drafts/quiz.json --out ./published --config ./quiz.config.json
+ktether check-sources --input ./published/quiz-1.json --config ./quiz.config.json
 ```
 
 Collection reads the configured selection and writes `source-manifest.json` under `paths.inputs`. Omit `--config` to use `quiz.config.json` in the current directory. The command prints file, byte, and skipped-entry counts. A failed collection or write preserves the previous manifest.
 
 Staging uses the same configuration and reads the existing manifest. It checks the current selection and exact file bytes before creating a run, then prints the run ID and staged file count. The manifest remains unchanged. Review source changes and collect again if staging reports a mismatch.
+
+```bash
+ktether validate --stage draft --input ./drafts/quiz.json --config ./quiz.config.json
+ktether validate --stage reviewed --input ./drafts/quiz.json --config ./quiz.config.json
+```
 
 Validation reads the requested UTF-8 JSON file and checks the package before opening sources. For cited evidence it uses the configuration and its existing source manifest. Omit `--config` to use `quiz.config.json` in the current directory. Draft validation checks all cited locations and prints unresolved question IDs as warnings. An evidence gap alone still returns exit code 0. Reviewed validation verifies approval digests and checks current bytes and locations for approved questions and their linked engineering process. A missing, changed, or invalid cited source returns exit code 1. A reviewed document with zero approvals can pass validation. Export requires approved content.
 
@@ -51,7 +55,9 @@ The `review` command previews one question in an interactive terminal. Choose `-
 
 Export publishes `<quiz-id>.json` under the configured `paths.published` directory. Omit `--out` to use that directory directly. If supplied, `--out` must identify the same directory. A quiz ID starts with an ASCII letter or digit and contains up to 120 letters, digits, periods, underscores, or hyphens. Export validates the previous package, checks the new content version and current evidence, then validates the serialized temporary package before replacing the published file. A failed export preserves the previous file. A successful export prompts the operator to run backup.
 
-`check-sources` validates a published package and checks its recorded fingerprints against the currently configured selections. It reports changed, missing, and unreadable sources by ID with their affected question IDs, including questions linked through an engineering process. It returns 0 when all cited bytes match, 1 for any issue, and 2 for invalid command arguments. Omit `--config` to use `quiz.config.json` in the current directory.
+`check-sources` (also `check-source`) validates a published package and checks its recorded fingerprints against the currently configured selections. It reports changed, missing, and unreadable sources by ID with their affected question IDs, including questions linked through an engineering process. It returns 0 when all cited bytes match, 1 for any issue, and 2 for invalid command arguments. Omit `--config` to use `quiz.config.json` in the current directory.
+
+Command results go to stdout, and warnings and errors go to stderr. Put `--json-logs` before a command to write stderr as JSON Lines. Diagnostics include `level`, `stage`, `code`, and a sanitized `message`. Completed commands also emit a `command_finished` event with the command name, exit code, and elapsed milliseconds. Review previews and confirmation prompts stay on stdout.
 
 | Exit code | Meaning |
 | --- | --- |
@@ -68,13 +74,13 @@ After installing dependencies, run `npm run demo` to build the app, prepare an i
 After each successful export and before upgrading the application, create a backup with an operator-supplied destination. Use `--retain <count>` on each run if your organization requires a count other than five.
 
 ```bash
-npm run backup -- --config ./quiz.config.json --destination /approved-backup/quiz
+ktether backup --config ./quiz.config.json --destination /approved-backup/quiz
 ```
 
 After building, restore a finalized snapshot to a new or empty destination with an existing parent directory.
 
 ```bash
-npm run restore -- --snapshot /approved-backup/quiz/snapshot-id --destination ./restored-quiz
+ktether restore --snapshot /approved-backup/quiz/snapshot-id --destination ./restored-quiz
 ```
 
 ### Project configuration

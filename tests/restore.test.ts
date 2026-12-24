@@ -2,6 +2,7 @@ import { execFile } from "node:child_process";
 import { cp, mkdir, mkdtemp, readFile, readdir, realpath, rename, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import fastify from "fastify";
 import { afterAll, beforeAll, expect, test } from "vitest";
@@ -13,6 +14,7 @@ import type { ReviewedQuizDocument } from "../packages/core/src/index.js";
 import { computeReviewedContentDigest } from "../packages/core/src/review-digest.js";
 
 const run = promisify(execFile);
+const ktether = fileURLToPath(new URL("../bin/ktether", import.meta.url));
 const manifestName = "snapshot-manifest.json";
 const publishedPath = "published/retry-quiz.json";
 const recoveryPath = "recovery/root-2/retry-runbook.md";
@@ -45,13 +47,13 @@ afterAll(async () => {
   if (directory) await rm(directory, { recursive: true, force: true });
 });
 
-test("restores through npm and serves the approved quiz after the original sources disappear", async () => {
+test("restores through ktether and serves the approved quiz after the original sources disappear", async () => {
   const originalSources = join(project, "sources");
   const movedSources = join(project, "offline-sources");
   const destination = join(directory, "new-workspace");
   await rename(originalSources, movedSources);
   try {
-    const result = await run("npm", ["run", "--silent", "restore", "--", "--snapshot", snapshot, "--destination", destination]);
+    const result = await run(ktether, ["restore", "--snapshot", snapshot, "--destination", destination]);
     expect(result).toMatchObject({ stdout: expect.stringContaining("verified files"), stderr: "" });
     await expect(readdir(originalSources)).rejects.toMatchObject({ code: "ENOENT" });
     expect(await readFile(join(destination, configName))).toEqual(await readFile(join(project, configName)));
@@ -120,7 +122,7 @@ test("rejects a tampered file without changing the empty destination or exposing
   await writeFile(join(copy, "workspace", publishedPath), "DUMMY-SYNTHETIC-TAMPERING");
   const before = await readdir(directory);
   try {
-    await run("npm", ["run", "--silent", "restore", "--", "--snapshot", copy, "--destination", destination]);
+    await run(ktether, ["restore", "--snapshot", copy, "--destination", destination]);
     throw new Error("Expected restore to reject the changed file.");
   } catch (error) {
     expect(error).toMatchObject({
@@ -184,7 +186,7 @@ test.each(["file", "directory", "extra", "missing", "snapshot", "manifest"])(
 
 test("requires both CLI options", async () => {
   for (const args of [["--snapshot", snapshot], ["--destination", directory]]) {
-    await expect(run("npm", ["run", "--silent", "restore", "--", ...args])).rejects.toMatchObject({
+    await expect(run(ktether, ["restore", ...args])).rejects.toMatchObject({
       code: 2, stderr: expect.stringContaining("invalid_arguments"),
     });
   }

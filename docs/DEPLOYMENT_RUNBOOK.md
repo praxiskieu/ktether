@@ -20,17 +20,20 @@ The source repository is already available locally through the team's normal Git
 
 ## Install from a clean checkout
 
-Install Git and [Node.js 26.15.1](https://nodejs.org/en/download/archive/v26.15.1) for your machine's architecture. This Node.js release includes npm 11.21.3. Use a browser on the same machine as the application. The first dependency install needs access to the npm registry. The synthetic walkthrough uses no model or provider credentials.
+Install Git and [Node.js 26.15.1](https://nodejs.org/en/download/archive/v26.15.1) for your machine's architecture. This Node.js release includes npm 11.21.3. Install Python 3 for the `ktether` CLI and its tests. Use a browser on the same machine as the application. The first dependency install needs access to the npm registry. The synthetic walkthrough uses no model or provider credentials.
 
 Open a terminal at the root of a clean checkout of the trusted source. Record the revision and confirm the runtime versions before installing.
 
 ```bash
 git rev-parse --short HEAD
 git --version
+python3 --version
 node --version
 npm --version
 npm ci
 npm run build
+export PATH="$PWD/bin:$PATH"
+ktether --help
 ```
 
 Expect `v26.15.1` and `11.21.3`. Run `npm run check` for lint, build, type checking, and the service and CLI test suite. For automated browser acceptance, run `npx playwright install --with-deps chromium` on Ubuntu or `npx playwright install chromium` on macOS, then run `npm run test:e2e`. Ubuntu's browser system dependency install can request administrator access. [Playwright installation for CI](https://playwright.dev/docs/ci)
@@ -52,8 +55,8 @@ fixture_dir=$(node --input-type=module -e '
 ')
 config="$fixture_dir/quiz.config.json"
 working="$fixture_dir/drafts/installation.draft.json"
-npm run --silent collect -- --config "$config"
-npm run --silent stage -- --config "$config"
+ktether collect --config "$config"
+ktether stage --config "$config"
 ```
 
 Collection should report two files and no skipped entries. Stage should report two files and a run ID. The collector assigns its own source IDs, so generate a fresh synthetic draft from the new manifest. This block writes the draft that the remaining steps use.
@@ -71,7 +74,7 @@ const runbook = manifest.sourceFiles.find(({ rootId }) => rootId === "runbook-fo
 const { draft } = buildContent({ ...manifest, sourceFiles: [policy, runbook] });
 await writeFile(output, JSON.stringify(draft, null, 2) + "\n", { flag: "wx" });
 NODE
-npm run --silent validate -- --stage draft --input "$working" --config "$config"
+ktether validate --stage draft --input "$working" --config "$config"
 ```
 
 Expect validation to pass with `evidence_unresolved` warnings for `q-3` and `q-4`. Leave those questions in draft.
@@ -82,21 +85,21 @@ Open the two originals under `$fixture_dir/sources`. In an interactive terminal,
 
 ```bash
 reviewer="Your Name"
-npm run --silent review -- --input "$working" --question q-1 \
+ktether review --input "$working" --question q-1 \
   --decision approved --reviewer "$reviewer" --config "$config"
 ```
 
 After checking the evidence yourself, run the following commands and type `approve` at each prompt. Press Enter without typing the token to cancel. Both approved questions are needed to practise both question types. The first saved decision converts the working file to reviewed content while keeping its filename.
 
 ```bash
-npm run --silent review -- --input "$working" --question q-1 \
+ktether review --input "$working" --question q-1 \
   --decision approved --reviewer "$reviewer" --config "$config" --apply
-npm run --silent review -- --input "$working" --question q-2 \
+ktether review --input "$working" --question q-2 \
   --decision approved --reviewer "$reviewer" --config "$config" --apply
-npm run --silent validate -- --stage reviewed --input "$working" --config "$config"
-npm run --silent export -- --input "$working" --config "$config"
+ktether validate --stage reviewed --input "$working" --config "$config"
+ktether export --input "$working" --config "$config"
 published="$fixture_dir/published/retry-quiz.json"
-npm run --silent check-sources -- --input "$published" --config "$config"
+ktether check-sources --input "$published" --config "$config"
 ```
 
 Expect two approved questions in the export and a report that all cited source bytes match. If validation, export, or the change check fails, resolve the reported issue before continuing.
@@ -116,13 +119,13 @@ The following backup destination is a temporary directory for this exercise. For
 ```bash
 recovery_test_dir=$(mktemp -d "${TMPDIR:-/tmp}/quiz-install.XXXXXX")
 mkdir "$recovery_test_dir/backups"
-npm run --silent backup -- --config "$config" --destination "$recovery_test_dir/backups"
+ktether backup --config "$config" --destination "$recovery_test_dir/backups"
 ```
 
 ```bash
 snapshot_id="PASTE_SNAPSHOT_ID"
 restored="$recovery_test_dir/restored"
-npm run --silent restore -- --snapshot "$recovery_test_dir/backups/$snapshot_id" --destination "$restored"
+ktether restore --snapshot "$recovery_test_dir/backups/$snapshot_id" --destination "$restored"
 cmp "$published" "$restored/published/retry-quiz.json"
 test -f "$restored/recovery/root-2/retry-runbook.md"
 npm start -- --published "$restored/published"
@@ -155,7 +158,7 @@ Let collection, review, and export finish before creating a backup. Build the wo
 
 ```bash
 npm run build
-npm run backup -- --config ./quiz.config.json --destination /approved-backup/quiz
+ktether backup --config ./quiz.config.json --destination /approved-backup/quiz
 ```
 
 The command reports the finalized snapshot ID. `snapshot-manifest.json` records its UTC creation time, project ID, file hashes, and recorded Git commits. `workspace/` preserves project-relative paths. Selected standalone Markdown goes under `recovery/root-N/` for operator placement.
@@ -173,7 +176,7 @@ The application source can be reinstalled from its trusted release or repository
 After each successful backup, the command keeps the five newest verified snapshots for this project at the selected destination. It leaves other projects and incomplete or invalid snapshots in place. To apply an organization-required count, supply it on every run.
 
 ```bash
-npm run backup -- --config ./quiz.config.json --destination /approved-backup/quiz --retain 10
+ktether backup --config ./quiz.config.json --destination /approved-backup/quiz --retain 10
 ```
 
 If backup fails before finalization, earlier snapshots are preserved. If the command prints a snapshot ID and a retention warning, the backup succeeded and retention needs attention. Check destination access and the system clock before retrying. If the command reports a backup lock after an interrupted run, confirm that no backup for the project is running before clearing its stale lock. See the [backup and restore contract](MVP_DELIVERY_PLAN.md#backup-and-restore-contract).
@@ -186,12 +189,12 @@ If backup fails before finalization, earlier snapshots are preserved. If the com
    ```bash
    npm ci
    npm run build
-   npm run restore -- --snapshot /approved-backup/quiz/snapshot-id --destination ./restored-quiz
+   ktether restore --snapshot /approved-backup/quiz/snapshot-id --destination ./restored-quiz
    npm start -- --published ./restored-quiz/published
    ```
 
 3. Use the restored configuration to identify the published directory if it differs from `published/`. Check the quiz list and complete an attempt in the browser. Confirm the expected content version and source reference display. The server validates published packages without opening original sources.
-4. For authoring recovery, compare the saved standalone Markdown under `restored-quiz/recovery/root-N/` with the original locations and place the files explicitly. Use the team's normal Git access to obtain the commits recorded in the snapshot manifest. If source paths change, update the configuration and references, then get a new review. Run `npm run check-sources` and the source-aware validation before exporting a new revision.
+4. For authoring recovery, compare the saved standalone Markdown under `restored-quiz/recovery/root-N/` with the original locations and place the files explicitly. Use the team's normal Git access to obtain the commits recorded in the snapshot manifest. If source paths change, update the configuration and references, then get a new review. Run `ktether check-sources` and the source-aware validation before exporting a new revision.
 
 ## Recover an interrupted review or export
 
