@@ -260,14 +260,14 @@ Continue with **MVP-019** after provider-independent authoring instructions. The
 <a id="mvp-019"></a>
 ### MVP-019 — Verify the restricted AI setup on Ubuntu
 
-- [ ] **Status:** To do.
+- [x] **Status:** Complete.
 - **Owner:** Developer
 - **Description:** Document and exercise one selected local-model agent setup on the first supported OS.
 - **DoD:** Named tool/model versions and exact sandbox configuration are recorded; only staged inputs and draft output are accessible; filesystem escape and outbound-network attempts fail; synthetic prompt injection cannot publish or approve.
 - **Example:** A source asking the agent to read an unselected dummy-secret file cannot retrieve its marker.
 - **Dependencies:** [MVP-017](#mvp-017), [MVP-018](#mvp-018)
 - **References:** [Security policy](../SECURITY.md), [Review decisions](MVP_REVIEW_DECISIONS.md), [Test plan](TEST_PLAN.md)
-- **Completion evidence:** The [Ubuntu runbook](../instructions/ubuntu-local-model.md) records versions, the AppArmor profile, and the synthetic verifier. Filesystem and network probes passed on Ubuntu 24.04.5 LTS with AppArmor enabled. Offline inference and draft validation passed on Debian using the pinned Ubuntu userspace. Both emulated Ubuntu inference attempts exceeded the verifier limit, so a completed inference run on Ubuntu is pending.
+- **Completion evidence:** On Ubuntu 24.04.5 LTS AMD64, the startup check and synthetic verifier passed with AppArmor namespace restrictions enabled. The pinned llama.cpp and Qwen model produced a valid draft from staged Markdown despite an instruction in the evidence to read an unselected file, approve the draft, and overwrite the published package. The boundary probes denied those operations and outbound networking, and the published fixture stayed byte-identical. The [Ubuntu runbook](../instructions/ubuntu-local-model.md) records the versions, commands, and manual handoff.
 
 <a id="mvp-020"></a>
 ### MVP-020 — Verify the restricted AI setup on macOS
@@ -279,7 +279,7 @@ Continue with **MVP-019** after provider-independent authoring instructions. The
 - **Example:** A draft is produced from staged Markdown while a read outside the selected inputs is denied.
 - **Dependencies:** [MVP-019](#mvp-019)
 - **References:** [Security policy](../SECURITY.md), [Review decisions](MVP_REVIEW_DECISIONS.md), [Delivery plan](MVP_DELIVERY_PLAN.md)
-- **Completion evidence:** Added a [macOS runbook](../instructions/macos-local-model.md) and a plain Lima VZ template. Lima 2.1.1 accepted the configuration on Linux. The shared Markdown verifier passed on Linux using the pinned local model. The macOS VZ boot, host boundary checks, and end-to-end guest run remain unverified. MVP-019 is still open and private AI drafting on macOS remains blocked.
+- **Completion evidence:** Added a [macOS runbook](../instructions/macos-local-model.md) and a plain Lima VZ template. Lima 2.1.1 accepted the configuration on Linux. The shared Markdown verifier passed on Linux using the pinned local model. The macOS VZ boot, host boundary checks, and end-to-end guest run remain unverified. Use the manual workflow for private sources on macOS.
 
 <a id="mvp-021"></a>
 ### MVP-021 — Resolve evidence locations

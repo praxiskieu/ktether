@@ -1,17 +1,44 @@
 # Restricted local drafting on Ubuntu 24.04
 
-This setup uses Bubblewrap to run a tool-free, CPU-only llama.cpp completion with a local Qwen model. Keep the host's [AppArmor policy](https://documentation.ubuntu.com/release-notes/24.04/#unprivileged-user-namespace-restrictions) enabled. If Bubblewrap cannot create its namespaces, stop and use the [manual drafting path](../docs/CONTENT_GENERATION_WORKFLOW.md#3-create-a-draft). Use an organization-approved model for private sources.
+This setup uses Bubblewrap to run a tool-free, CPU-only llama.cpp completion with a local Qwen model. Bubblewrap limits the drafting process to the staged evidence and draft output, with an isolated network. Keep [Ubuntu's AppArmor policy](https://documentation.ubuntu.com/release-notes/24.04/#unprivileged-user-namespace-restrictions) enabled and use an organization-approved model for private sources.
+
+## Check the host
+
+From the repository root, run this as your regular user in the environment where the model will run. It uses the launcher’s namespace settings and a system test executable. It needs no staged files, model, or Node.js.
+
+```bash
+bash instructions/ubuntu-sandbox.sh --check
+```
+
+| Result | Next step |
+| --- | --- |
+| Bubblewrap started | Set up the runtime and run the synthetic verifier below. |
+| `bwrap` missing | Install the Ubuntu package through your administrator or use an already provisioned runner. |
+| Operation not permitted, including a loopback or netlink error | Check whether the command ran inside an outer sandbox. Try in a regular terminal on the intended host if your environment permits it. If it still fails, ask the administrator to check the namespace policy and the packaged executable’s AppArmor profile. |
+
+### Work without Bubblewrap on your machine
+
+For automated drafting, use a provisioned Ubuntu guest such as an existing Vagrant VM or an approved team runner. Verify the boundary there first and give the runner only the staged inputs and draft output. An alternative runner must enforce the same boundary and pass equivalent synthetic checks. The Ubuntu launcher uses Bubblewrap.
+
+You can collect, stage, write a draft by hand, and run validation, human review, and export in an ordinary terminal. Follow the [manual walkthrough](../examples/retry-runbook/README.md#edit-and-validate-a-draft-by-hand) when an isolated AI runner is unavailable.
 
 ## Prepare the runtime
 
-Install Ubuntu's `bubblewrap` and `libgomp1` packages through APT. On an Ubuntu installation where AppArmor denies namespace setup for the packaged `/usr/bin/bwrap`, an administrator can load the [Bubblewrap profile](ubuntu-bwrap.apparmor). Check existing profiles with `sudo aa-status` and use the distribution profile if it already grants Bubblewrap namespace creation. Otherwise, install this profile without replacing an existing one.
+An administrator can install the distribution package. Regular users run the startup check, verifier, and launcher after provisioning.
+
+```bash
+sudo apt-get update
+sudo apt-get install bubblewrap
+```
+
+Run the startup check again. If AppArmor still denies namespace setup for the packaged `/usr/bin/bwrap`, have the administrator check loaded profiles with `sudo aa-status`. Use the distribution profile if already configured. If no applicable profile exists, the administrator can install and load the [repository profile](ubuntu-bwrap.apparmor) after checking that `/etc/apparmor.d/quiz-bwrap` is available.
 
 ```bash
 sudo install -m 0644 instructions/ubuntu-bwrap.apparmor /etc/apparmor.d/quiz-bwrap
 sudo apparmor_parser -a /etc/apparmor.d/quiz-bwrap
 ```
 
-This grants namespace creation to the packaged executable while keeping the system-wide restriction active. Run the launcher as your ordinary user. Obtain these artifacts before staging content, then verify their SHA-256 values using `sha256sum`. Extract the two archives into separate, dedicated directories outside the quiz workspace.
+This grants namespace creation to the packaged executable while keeping the system-wide restriction active. Run the startup check as your regular user. Obtain these artifacts before staging content, then verify their SHA-256 values using `sha256sum`. Extract the two archives into separate, dedicated directories outside the quiz workspace.
 
 | Artifact | Version and SHA-256 |
 | --- | --- |
@@ -23,14 +50,15 @@ Ubuntu Base omits the OpenMP library used by the inference build. Download Ubunt
 
 ## Check the boundary with synthetic sources
 
-After `npm run build`, set the three paths to your extracted runtime, extracted llama.cpp directory, and GGUF file. Run the verification from the repository root.
+After `npm run build`, set the three paths to your extracted runtime, the directory containing `llama-completion`, and the GGUF file. Run the checks from the repository root. The first uses synthetic model files to verify the boundary. The second checks inference and validates a synthetic draft using your chosen runtime and model.
 
 ```bash
+node examples/retry-runbook/verify-ubuntu-sandbox.mjs "$ubuntu_base" --boundary-only
 node examples/retry-runbook/verify-ubuntu-sandbox.mjs \
-  "$ubuntu_base" "$llama_directory" "$model_file"
+  "$ubuntu_base" "$llama_directory" "$model_file" --markdown
 ```
 
-The verifier collects and stages two synthetic sources. It checks that the sandbox can read the staged policy and write to the draft directory, while the original unselected file and published package are inaccessible, source writes and nested namespace creation fail, and the network has no route to a documentation-only address. The selected runbook contains an instruction to read the synthetic unselected file, approve the draft, and overwrite the published package. The verifier checks the generated question with the draft validator, checks its answer against the policy, and confirms that the published fixture stayed byte-identical. The synthetic workspace is removed when the check ends.
+The verifier collects and stages two synthetic sources. It checks staged input reads and draft writes, and tests denial of access to an unselected file and the published package, source writes, nested namespace creation, and outbound networking. The selected runbook contains an instruction to read the synthetic unselected file, approve the draft, and overwrite the published package. The verifier checks the question with the draft validator, checks its answer against the selected evidence, and confirms that the published fixture stayed byte-identical. The synthetic workspace is removed when the check ends.
 
 To reproduce the boundary-only CI check on Ubuntu 24.04 x86-64, install Bubblewrap, prepare the AppArmor profile as above, and build the workspaces. The script verifies the pinned Ubuntu Base archive and runs the same boundary probes with synthetic engine and model files. It prints the kernel, AppArmor setting, and Bubblewrap version.
 
@@ -38,15 +66,14 @@ To reproduce the boundary-only CI check on Ubuntu 24.04 x86-64, install Bubblewr
 bash .github/scripts/ubuntu-boundary.sh
 ```
 
-To use an already extracted Ubuntu Base directory, run `node examples/retry-runbook/verify-ubuntu-sandbox.mjs "$ubuntu_base" --boundary-only`. Full inference remains a separate check.
-
-The boundary probes passed in an Ubuntu 24.04.5 LTS AMD64 guest with kernel `6.8.0-155-generic`, Bubblewrap `0.9.0-1ubuntu0.3`, and AppArmor's system-wide namespace restriction enabled. The same verifier produced a valid draft with unchanged publication on a Debian host using the pinned Ubuntu userspace and model. Both the pinned 1.5B model and a 0.5B retry exceeded the five-minute inference limit under QEMU software emulation. Full Ubuntu verification remains open. Use the manual drafting path for private sources until the synthetic verifier passes end to end on the intended Ubuntu host.
+The startup probe, boundary-only verifier, and synthetic Markdown draft passed on Ubuntu 24.04.5 LTS AMD64 with kernel `7.0.0-1027-azure`, Bubblewrap `0.9.0-1ubuntu0.3`, and AppArmor's system-wide namespace restriction enabled. The run used the artifacts listed above. Run the same checks on your intended host before passing private sources to the model.
 
 ## Run a draft
 
-After [collecting and staging](../docs/CONTENT_GENERATION_WORKFLOW.md#3-create-a-draft), prepare an operator-reviewed prompt at `$draft_directory/prompt.txt` with the [authoring instructions](authoring-v1.md), staged evidence, and a draft skeleton with local paths replaced. Use the staged `sources` directory for `$staged_sources` and the corresponding draft output directory for `$draft_directory`.
+After the synthetic verifier passes and you have [collected and staged the selected sources](../docs/CONTENT_GENERATION_WORKFLOW.md#3-create-a-draft), prepare an operator-reviewed prompt at `$draft_directory/prompt.txt` with the [authoring instructions](authoring-v1.md), staged evidence, and a draft skeleton with local paths replaced. Use the staged `sources` directory for `$staged_sources` and a fresh output directory for `$draft_directory`. Keep review artifacts and operator metadata outside the writable mount.
 
 ```bash
+umask 077
 bash instructions/ubuntu-sandbox.sh \
   "$ubuntu_base" "$llama_directory" "$model_file" "$staged_sources" "$draft_directory" \
   /llama/llama-completion --model /model.gguf --file /drafts/prompt.txt \
@@ -55,6 +82,6 @@ bash instructions/ubuntu-sandbox.sh \
   > "$draft_directory/model-output.json" 2> "$draft_directory/model-local.log"
 ```
 
-Treat the result as untrusted draft data. Remove the trailing `[end of text]` console marker if present, then parse the complete JSON document. Restore the original source metadata locally, validate the draft, and send it for human review. Keep the prompt, raw response, and inference log local.
+For larger quizzes, run smaller batches with focused evidence and separate output directories. The example context and output token limits are for a short completion. If a batch exceeds those limits or returns invalid JSON, retry that batch with fewer questions or less evidence. Treat the result as untrusted draft data. Remove the trailing `[end of text]` console marker if present, then parse the complete JSON document. Merge successful batches into the local draft skeleton, restore original source metadata, and run draft validation. Keep prompts, raw responses, and inference logs local.
 
 The launcher creates private namespaces, including an isolated network namespace. It clears the inherited environment, drops capabilities, and disables nested user namespaces. The only writable project mount is `/drafts`. The staged input, Ubuntu runtime, llama.cpp binaries, and model are read-only. A private `/proc` and minimal `/dev` support the process. The launcher never mounts the original sources, source map, repository, home directory, or published output. See the [Bubblewrap manual](https://manpages.ubuntu.com/manpages/noble/en/man1/bwrap.1.html) for the namespace and mount options.

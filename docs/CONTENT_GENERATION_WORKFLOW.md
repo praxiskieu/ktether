@@ -24,7 +24,36 @@ Use the [`quiz-authoring` skill](../.agents/skills/quiz-authoring/SKILL.md) in C
 
 Select exact local files, folders, or document links. Every selected source must pass preflight before questions are drafted. If a link is accessible through an authorized tool, keep its text as a local snapshot for collection, citations, and human review. Local source checks compare the saved snapshot. Retrieve a current copy separately to check whether the original page changed.
 
-The [drafting agent](../.codex/agents/quiz_draft_author.toml) uses only the staged evidence inside a restricted runner. If one is unavailable, the flow hands off the staged evidence for manual drafting. A human still records the review decisions before the operator exports the quiz.
+Choose a model for each authoring run. The [drafting agent](../.codex/agents/quiz_draft_author.toml) can use the existing offline model or explicitly request the model selected in the current Codex session. The skill asks when the brief leaves this choice open. It uses the selected evidence in a verified restricted runner and stops at a validated draft for human review.
+
+### Choose a drafting model
+
+| Choice | How to run |
+| --- | --- |
+| **Offline local model** | On Ubuntu, start with `bash instructions/ubuntu-sandbox.sh --check`, then verify the boundary and inference. Follow the [Ubuntu runbook](../instructions/ubuntu-local-model.md) for installation, the model, or a provisioned guest. |
+| **Current Codex model (online)** | Confirm the active model ID in the current Codex session. The [adapter below](#run-with-the-current-codex-model-online) requests that exact ID using the local CLI's saved sign-in. Confirm that the model, service, adapter, and selected evidence are approved for online use. |
+| **Manual drafting** | Use the [manual walkthrough](../examples/retry-runbook/README.md#edit-and-validate-a-draft-by-hand) if a verified runner is unavailable. |
+
+### Run with the current Codex model (online)
+
+Install the [Codex CLI](https://developers.openai.com/codex/cli/) and sign in to the approved account. Use its model selector to confirm the active model ID. A configured default can differ from the current session. The adapter starts a new ephemeral turn in an empty directory and requests the confirmed model explicitly, using Codex's built-in OpenAI provider. It denies tool filesystem and network access and disables shell, subagents, web search, and connectors. The Codex client still connects to its online service. [Codex non-interactive mode](https://developers.openai.com/codex/noninteractive/)
+
+From the repository root, check access with synthetic evidence. This check makes an online request and uses no quiz files.
+
+```bash
+model="gpt-6.2-sol"  # Replace with the active model ID from your session.
+python3 instructions/codex-draft.py --model "$model" --approved-online --check
+```
+
+After staging, set `draft_directory` to the new run's draft directory. Prepare a private UTF-8 prompt with the brief, the [drafting agent rules](../.codex/agents/quiz_draft_author.toml), the [v1 instructions](../instructions/authoring-v1.md), and only the approved staged excerpts and their citation IDs and versions. Request a JSON object containing `questions`, each with `review: {"status":"draft"}`. Keep the original manifest, paths, credentials, and approval metadata outside the prompt. Use a fresh filename for each batch.
+
+```bash
+umask 077
+python3 instructions/codex-draft.py --model "$model" --approved-online \
+  --prompt "$draft_directory/prompt.txt" > "$draft_directory/codex-batch.json"
+```
+
+The adapter rejects reported model reroutes, tool calls, and incomplete output. Codex CLI telemetry may omit the serving model ID, so this records the exact requested model and checks for reported reroutes. If the model is unavailable, stop and report the blocker so the creator can choose how to proceed. Merge successful batches locally and run the normal draft validation before review.
 
 ## Inputs and local outputs
 
@@ -67,7 +96,7 @@ Run `ktether stage --config ./quiz.config.json` with the same configuration used
 Use the [v1 authoring instructions](../instructions/authoring-v1.md) and the [draft schema](../packages/core/schemas/draft.schema.json). Prepare the draft skeleton from the [content model example](CONTENT_MODEL.md#example-json). Copy the manifest's `sourceSet` and `sourceFiles` into the local skeleton and use the topic from your configuration. Start with empty `questions` and `quiz.questionIds` lists. If you have no sourced engineering process, use an empty `engineeringProcesses` list and omit `quiz.engineeringProcessId`. Set `generationRun.id` to the staging run ID and `generationRun.sourceSetId` to the manifest's source set ID. Record the requested count, generation time, and `generationRun.instructionsVersion: "1"`.
 
 - **By hand.** Read the staged files and use the local source map to write, locate, and check references. Fill in the draft skeleton and save it as `<paths.drafts>/<run-id>/quiz.draft.json`. The [synthetic walkthrough](../examples/retry-runbook/README.md#edit-and-validate-a-draft-by-hand) gives an editable example.
-- **With an external agent.** Provide the instructions, schema, staged files, and a mapping with only `stagedFile`, `sourceFileId`, and `sourceVersion`. In the agent's copy of the skeleton, replace source paths with local placeholders and staged filenames while preserving IDs and versions. Keep the original manifest and operator map private. After the agent writes its draft, restore `sourceSet` and `sourceFiles` from the original manifest locally. See the [security policy](../SECURITY.md) and the verification status for [Ubuntu](../instructions/ubuntu-local-model.md) and [macOS](../instructions/macos-local-model.md) before considering private AI drafting.
+- **With an external agent.** Provide the instructions, schema, staged files, and a mapping with only `stagedFile`, `sourceFileId`, and `sourceVersion`. In the agent's copy of the skeleton, replace source paths with local placeholders and staged filenames while preserving IDs and versions. Keep the original manifest and operator map private. For large quizzes, plan topic coverage and draft in batches with reserved question IDs, retrying individual batches as needed. Merge the questions locally, rebuild `quiz.questionIds`, and restore `sourceSet` and `sourceFiles` from the original manifest. See the [security policy](../SECURITY.md) and the verification status for [Ubuntu](../instructions/ubuntu-local-model.md) and [macOS](../instructions/macos-local-model.md) before considering private AI drafting.
 
 ### 4. Run a draft check
 

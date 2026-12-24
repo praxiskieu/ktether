@@ -119,7 +119,9 @@ ktether validate --stage draft --input ./drafts/quiz.json --config ./quiz.config
 
 Collection writes `source-manifest.json` under the configured inputs directory. Staging checks the selection against that manifest, copies the matching bytes into a run-specific input directory, and creates a drafts directory. [Generation workflow](docs/CONTENT_GENERATION_WORKFLOW.md#3-create-a-draft)
 
-Follow the [v1 authoring instructions](instructions/authoring-v1.md) to write a draft by hand or with an external agent. Try the [manual walkthrough](examples/retry-runbook/README.md#edit-and-validate-a-draft-by-hand) with synthetic evidence.
+Choose the existing offline model or the [model selected in your current Codex session](docs/CONTENT_GENERATION_WORKFLOW.md#run-with-the-current-codex-model-online). For offline drafting on Ubuntu, run `bash instructions/ubuntu-sandbox.sh --check` as a regular user. See the [Ubuntu setup and verification guide](instructions/ubuntu-local-model.md) for the full synthetic check, host setup, and options without local admin access.
+
+To draft by hand without Bubblewrap, follow the [v1 authoring instructions](instructions/authoring-v1.md) or try the [manual walkthrough](examples/retry-runbook/README.md#edit-and-validate-a-draft-by-hand) with synthetic evidence.
 
 Use `--stage reviewed` to check reviewed content.
 
