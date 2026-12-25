@@ -70,7 +70,7 @@ The startup probe, boundary-only verifier, and synthetic Markdown draft passed o
 
 ## Run a draft
 
-After the synthetic verifier passes and you have [collected and staged the selected sources](../docs/CONTENT_GENERATION_WORKFLOW.md#3-create-a-draft), prepare an operator-reviewed prompt at `$draft_directory/prompt.txt` with the [authoring instructions](authoring-v1.md), staged evidence, and a draft skeleton with local paths replaced. Use the staged `sources` directory for `$staged_sources` and a fresh output directory for `$draft_directory`. Keep review artifacts and operator metadata outside the writable mount.
+After the synthetic verifier passes and you have [collected and staged the selected sources](../docs/CONTENT_GENERATION_WORKFLOW.md#3-create-a-draft), prepare an operator-reviewed prompt at `$draft_directory/prompt.txt` with the [current authoring instructions](authoring-v2.md), staged evidence, and a draft skeleton with local paths replaced. Use the staged `sources` directory for `$staged_sources` and a fresh output directory for `$draft_directory`. Keep review artifacts and operator metadata outside the writable mount.
 
 ```bash
 umask 077

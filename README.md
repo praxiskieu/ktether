@@ -125,7 +125,7 @@ Collection writes `source-manifest.json` under the configured inputs directory. 
 
 Choose the existing offline model or the [model selected in your current Codex session](docs/CONTENT_GENERATION_WORKFLOW.md#run-with-the-current-codex-model-online). For offline drafting on Ubuntu, run `bash instructions/ubuntu-sandbox.sh --check` as a regular user. See the [Ubuntu setup and verification guide](instructions/ubuntu-local-model.md) for the full synthetic check, host setup, and options without local admin access.
 
-To draft by hand without Bubblewrap, follow the [v1 authoring instructions](instructions/authoring-v1.md) or try the [manual walkthrough](examples/retry-runbook/README.md#edit-and-validate-a-draft-by-hand) with synthetic evidence.
+To draft by hand without Bubblewrap, follow the [current authoring instructions](instructions/authoring-v2.md) or try the [manual walkthrough](examples/retry-runbook/README.md#edit-and-validate-a-draft-by-hand) with synthetic evidence.
 
 Use `--stage reviewed` to check reviewed content.
 
@@ -178,10 +178,10 @@ Restore verifies the snapshot before writing the workspace. Standalone Markdown 
 
 ## Develop with Codex
 
-From a Codex session opened at the repository root, use the [quiz-mvp-dev skill](.agents/skills/quiz-mvp-dev/SKILL.md) directly or ask Codex to delegate a scoped task to the [quiz_mvp_dev agent](.codex/agents/quiz_mvp_dev.toml).
+From a Codex session opened at the repository root, use the [quiz-dev skill](.agents/skills/quiz-dev/SKILL.md) directly or ask Codex to delegate a scoped task to the [quiz_mvp_dev agent](.codex/agents/quiz_mvp_dev.toml).
 
 ```text
-Use $quiz-mvp-dev to implement MVP-017 and verify its definition of done.
+Use $quiz-dev to implement MVP-017 and verify its definition of done.
 ```
 
 ```text
