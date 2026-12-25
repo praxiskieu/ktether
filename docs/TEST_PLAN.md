@@ -80,7 +80,7 @@ Check the intended operating-system user's access to local working files. A shar
 
 Run `npx playwright install chromium` and `npm run test:e2e` for the desktop and 390 px Chromium acceptance suite. It starts the built server on loopback with isolated synthetic packages. The suite exercises retry requests against the actual endpoints after an injected transport failure and replaces a synthetic package atomically during an open attempt. Screenshots of the catalogue, questions, results, and status states are saved in `test-results/`.
 
-The visual review uses those screenshots at 1440 px and 390 px and checks the gutter change at 600 px. On narrow screens, the Home practice actions stack, **Practice** sits below the row text, and the results columns stack. Loading and error messages sit within the catalogue shell. Long evidence paths wrap, and the retake action remains within the page width.
+The visual review uses those screenshots at 1440 px and 390 px and checks the gutter change at 600 px. On narrow screens, the navigation sits beneath the Ktether name, topic actions sit below each description, and the Exam progress panel starts collapsed. The Exam shell fills the viewport in the workspace and on the results screen. Long evidence paths wrap, and the results dialog keeps its column headings visible while scrolling.
 
 | ID | Scenario | Expected result |
 | --- | --- | --- |
@@ -94,6 +94,9 @@ The visual review uses those screenshots at 1440 px and 390 px and checks the gu
 | U8 | Start practice from the Home action or a topic row. | Both start immediately with up to 50 questions. The all-topic session redistributes unused places from smaller topics, presents questions in catalogue order, and keeps selections and evidence independent when question IDs match. |
 | U9 | Set a custom total of 50 and use 30% and 70% across two topics with sufficient questions. | The dialog plans 15 and 35 questions. Invalid totals, percentages, and per-topic counts prevent starting. Equal allocation remainders are resolved in catalogue order. |
 | U10 | Publish a new version after opening setup, or retake after submission. | A changed catalogue requires a fresh plan. Retake clears selections and uses the same loaded questions. |
+| U11 | Submit an individual Practice answer. | Feedback and evidence appear, the answer locks, and the learner can proceed. The summary lists each graded question in the review dialog. |
+| U12 | Start a topic or custom Exam, then flag a question and revisit it. | The countdown allows 42 seconds per question. Answers and flags persist through navigation. The final submission review lists unanswered and flagged questions. |
+| U13 | Let an Exam expire and submit. | The answers lock at zero and the submission review opens. Results score the exact answers, report skipped questions, and use 80% as the passing threshold. The review dialog supports revisiting adjacent graded answers. |
 
 Correct answer IDs are present in the browser's approved JSON. The test checks that the UI waits until submission to **display** them; it does not treat them as secret from a person inspecting the browser.
 
@@ -102,8 +105,8 @@ Correct answer IDs are present in the browser's approved JSON. The test checks t
 Use the production server and a synthetic published quiz with both question types, literal HTML in a choice, a literal script tag in a prompt or explanation, and a long recorded source path.
 
 1. Use Tab and Enter from the catalogue to activate **Skip to content** and start **Practice all topics** or a topic's **Practice** action. Open **Custom practice** from Home and check that focus stays in the setup dialog and returns to the trigger on Escape. Complete a single-answer question with Space and the arrow keys, and a multiple-answer question with Tab and Space. Check labelled groups, visible focus, and 44 px action targets, including the full radio and checkbox rows.
-2. On the last question, open **Submit quiz**. Verify Tab and Shift+Tab cycle between the dialog controls. Press Escape and confirm focus returns to **Submit quiz** and selections are retained. Reopen and confirm using the keyboard.
-3. Check that focus moves to **Quiz results** and the accessibility tree associates the heading with the score. Expand a result using the keyboard and check that correctness has a text label. Check that the synthetic markup appears literally, creates no HTML elements, and executes no script.
+2. In Practice, select **Submit answer** and verify focus moves to the feedback heading. In Exam, open **Review and submit**. Verify Tab and Shift+Tab cycle through the dialog controls. Press Escape and confirm focus returns to the trigger and selections are retained. Reopen and submit using the keyboard.
+3. Check that focus moves to the summary or results heading and the accessibility tree associates it with the score. Open **Review questions**, scroll using the keyboard, and select a row. Check the correctness labels and confirm that returning restores focus to that row. Check that the synthetic markup appears literally, creates no HTML elements, and executes no script.
 4. Repeat at a 390 px viewport and at 200% browser zoom. Check that the catalogue, question, dialog, and long evidence path fit without horizontal page scrolling.
 
 MVP-039 was verified in Chromium 161 at 390 px and at native 200% zoom from a 780 px viewport. The browser accessibility tree exposed the focused results heading and score description.

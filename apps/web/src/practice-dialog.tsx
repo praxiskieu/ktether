@@ -1,20 +1,24 @@
 import type { QuizSummary } from "@quiz/core";
 import { useEffect, useId, useRef, useState } from "react";
-import { allocateQuestions, questionCount, type PracticePlan } from "./practice-plan.js";
+import { examSecondsPerQuestion, formatExamDuration } from "./exam-timing.js";
+import { allocateQuestions, defaultQuestionCount, questionCount, type PracticePlan, type QuizMode } from "./practice-plan.js";
 
 interface PracticeDialogProps {
   quizzes: QuizSummary[];
+  mode: QuizMode;
   onCancel: () => void;
   onStart: (plan: PracticePlan) => void;
 }
 
-export function PracticeDialog({ quizzes, onCancel, onStart }: PracticeDialogProps) {
+export function PracticeDialog({ quizzes, mode, onCancel, onStart }: PracticeDialogProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const totalInput = useRef<HTMLInputElement>(null);
   const id = useId();
-  const [length, setLength] = useState("");
-  const [shares, setShares] = useState<ReadonlyMap<string, string>>(() => new Map());
   const available = quizzes.reduce((sum, quiz) => sum + quiz.questionCount, 0);
+  const exam = mode === "exam";
+  const title = exam ? "Custom exam" : "Custom practice";
+  const [length, setLength] = useState(() => exam ? String(Math.min(defaultQuestionCount, available)) : "");
+  const [shares, setShares] = useState<ReadonlyMap<string, string>>(() => new Map());
   const total = Number(length);
   const selected = quizzes.filter((quiz) => shares.has(quiz.id));
   const percentages = selected.map((quiz) => Number(shares.get(quiz.id) ?? 0));
@@ -90,13 +94,15 @@ export function PracticeDialog({ quizzes, onCancel, onStart }: PracticeDialogPro
         if (feedback) return;
         dialog.current?.close();
         onStart({
-          title: selected.length === 1 ? selected[0].title : "Custom practice",
+          title: selected.length === 1 ? selected[0].title + (exam ? " exam" : "") : title,
+          mode,
           allocations: selected.map((quiz, index) => ({ quiz, count: counts[index] })),
         });
       }}>
-        <h2 id={`${id}-title`}>Custom practice</h2>
+        <h2 id={`${id}-title`}>{title}</h2>
         <p className="practice-intro" id={`${id}-intro`}>
-          Set a total, then choose topics and their percentages.
+          {exam ? "Set a total, choose topics, and assign their shares. The timer starts when you begin."
+            : "Set a total, then choose topics and their percentages."}
         </p>
         <div className="practice-length">
           <label htmlFor={`${id}-total`}>Total questions</label>
@@ -115,6 +121,9 @@ export function PracticeDialog({ quizzes, onCancel, onStart }: PracticeDialogPro
           />
           <p className="practice-available" id={`${id}-available`}>{questionCount(available)} available</p>
         </div>
+        {exam && <p className="exam-time-limit" role="status">
+          Time limit {wholeTotal && total <= available ? formatExamDuration(total * examSecondsPerQuestion) : "—"}
+        </p>}
         <table className="practice-topics">
           <thead><tr><th scope="col">Topic</th><th scope="col">Planned</th><th scope="col">Share</th></tr></thead>
           <tbody>
@@ -161,7 +170,7 @@ export function PracticeDialog({ quizzes, onCancel, onStart }: PracticeDialogPro
             dialog.current?.close();
             onCancel();
           }}>Cancel</button>
-          <button type="submit" className="primary" disabled={Boolean(feedback)}>Start practice</button>
+          <button type="submit" className="primary" disabled={Boolean(feedback)}>{exam ? "Begin exam" : "Start practice"}</button>
         </div>
       </form>
     </dialog>

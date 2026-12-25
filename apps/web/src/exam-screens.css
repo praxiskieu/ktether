@@ -1,5 +1,8 @@
-.exam-screen {
-  min-height: 100vh;
+.learner-shell.exam-screen {
+  display: flex;
+  flex-direction: column;
+  inline-size: 100%;
+  min-block-size: 100dvh;
   background: #f4f6fb;
   --exam-border: #d9e1ed;
   --exam-soft: #edf2fa;
@@ -7,6 +10,7 @@
 }
 
 .exam-workspace {
+  inline-size: 100%;
   max-width: 1160px;
   padding-block-start: 24px;
   color: var(--exam-ink);
@@ -185,21 +189,6 @@
   border-block-start: 1px solid var(--exam-border);
 }
 
-.result-review-navigation {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  justify-items: center;
-}
-
-.result-review-navigation > button {
-  min-inline-size: 0;
-  max-inline-size: 100%;
-  padding-inline: clamp(6px, 2vw, 16px);
-}
-
-.result-review-navigation > :first-child { justify-self: start; }
-.result-review-navigation > :last-child { justify-self: end; }
-
 .exam-navigator { padding: 20px; }
 
 .exam-navigator > summary {
@@ -296,7 +285,8 @@
   margin-block-start: 16px;
 }
 
-.exam-results {
+.exam-results,
+.exam-workspace:has(> .exam-result-card) {
   display: flex;
   flex: 1 0 auto;
   flex-direction: column;
@@ -376,7 +366,7 @@
 }
 
 @media (max-width: 760px) {
-  .exam-workspace:not(.exam-results) { padding-block-start: 12px; }
+  .exam-workspace:not(:has(> .exam-result-card)) { padding-block-start: 12px; }
   .exam-workspace > .text-action { margin-block-end: 8px; }
   .exam-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .exam-question, .exam-result-card { padding: 16px; }

@@ -1,26 +1,5 @@
 import { expect, type Locator } from "@playwright/test";
-import type { PublishedQuizPackage } from "@quiz/core";
-import { test } from "./quiz-fixture.mjs";
-
-function topic(quiz: PublishedQuizPackage, id: string, title: string, count: number) {
-  const copy = structuredClone(quiz);
-  copy.quiz.id = id;
-  copy.quiz.title = title;
-  copy.sourceFiles[0].path = `runbooks/${id}.md`;
-  function questionAt(index: number) {
-    const question = structuredClone(quiz.questions[index % quiz.questions.length]);
-    return {
-      ...question,
-      id: index < quiz.questions.length ? question.id : `practice-${index}`,
-      quizId: id,
-      prompt: `${title}, question ${index + 1}. ${question.prompt}`,
-    };
-  }
-  const additional = Array.from({ length: count - 1 }, (_, index) => questionAt(index + 1));
-  copy.questions = [questionAt(0), ...additional];
-  copy.quiz.questionIds = [copy.questions[0].id, ...additional.map(({ id }) => id)];
-  return copy;
-}
+import { test, topic } from "./quiz-fixture.mjs";
 
 function row(dialog: Locator, title: string) {
   return dialog.getByRole("row").filter({ hasText: title });
@@ -33,9 +12,10 @@ test("practices every topic in catalogue order with independent answers and evid
   await page.goto(url);
 
   const trigger = page.getByRole("button", { name: "Practice all topics" });
+  await expect(trigger).toBeEnabled();
   await trigger.press("Enter");
 
-  const next = page.getByRole("button", { name: "Next" });
+  const next = page.getByRole("button", { name: "Next question", exact: true });
   const answer = other.questions[0].choices.find(({ id }) => id === other.questions[0].correctChoiceIds[0]);
   if (!answer) throw new Error("Expected the correct synthetic choice.");
   const radio = page.getByRole("radio", { name: answer.text, exact: true });
@@ -43,27 +23,36 @@ test("practices every topic in catalogue order with independent answers and evid
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(page.getByText(other.questions[0].prompt)).toBeVisible();
   await radio.check();
+  const submit = page.getByRole("button", { name: "Submit answer", exact: true });
+  await submit.click();
   await next.click();
-  await next.click();
-  await next.click();
+  for (let position = 2; position <= 3; position++) {
+    await page.locator(".answer-fieldset input").first().check();
+    await submit.click();
+    await next.click();
+  }
   await expect(page.getByText("Question 4 of 5")).toBeVisible();
   await expect(page.getByText(quiz.questions[0].prompt)).toBeVisible();
   await expect(radio).not.toBeChecked();
   await radio.check();
+  await submit.click();
   await next.click();
-  await page.getByRole("button", { name: "Submit quiz" }).click();
-  await page.getByRole("dialog").getByRole("button", { name: "Submit quiz" }).click();
-  await expect(page.getByText("2 of 5 questions correct")).toBeVisible();
+  await page.locator(".answer-fieldset input").first().check();
+  await submit.click();
+  await page.getByRole("button", { name: "View summary" }).click();
+  await expect(page.getByRole("heading", { name: "Practice summary" })).toBeVisible();
+  await page.getByRole("button", { name: "Show questions" }).click();
+  const review = page.getByRole("dialog", { name: "Review questions" });
   for (const version of [quiz, other]) {
-    const result = page.locator("details").filter({
-      has: page.getByText(version.questions[0].prompt, { exact: true }),
-    });
-    await result.locator("summary").click();
-    await expect(result.getByText(version.sourceFiles[0].path, { exact: false })).toBeVisible();
+    await review.getByRole("button", { name: version.questions[0].prompt, exact: true }).click();
+    await page.locator(".result-evidence summary").click();
+    await expect(page.getByText(version.sourceFiles[0].path, { exact: false })).toBeVisible();
+    await page.getByRole("button", { name: "Back to summary" }).click();
   }
+  await review.getByRole("button", { name: "Close" }).click();
   await page.getByRole("button", { name: "Try again" }).click();
   await expect(page.getByText(other.questions[0].prompt)).toBeVisible();
-  await expect(page.getByText("0 of 5 answered")).toBeVisible();
+  await expect(page.getByRole("radio", { checked: true })).toHaveCount(0);
 });
 
 test("quick practice caps sessions at 50 and redistributes unused places across topics", async ({ page, learner }) => {
@@ -76,14 +65,20 @@ test("quick practice caps sessions at 50 and redistributes unused places across 
   await page.getByRole("button", { name: "Practice all topics" }).click();
   await expect(page.getByText("Question 1 of 50")).toBeVisible();
   await expect(page.getByText(small.questions[0].prompt, { exact: true })).toBeVisible();
-  const next = page.getByRole("button", { name: "Next" });
-  for (let position = 1; position < 21; position++) await next.click();
+  const next = page.getByRole("button", { name: "Next question", exact: true });
+  async function advance() {
+    await page.locator(".answer-fieldset input").first().check();
+    await page.getByRole("button", { name: "Submit answer", exact: true }).click();
+    await next.click();
+  }
+  for (let position = 1; position < 21; position++) await advance();
   await expect(page.getByText(large.questions[0].prompt, { exact: true })).toBeVisible();
-  for (let position = 21; position < 49; position++) await next.click();
+  for (let position = 21; position < 49; position++) await advance();
   await expect(page.getByText("Question 49 of 50")).toBeVisible();
   await expect(page.getByText(learner.quiz.questions[0].prompt, { exact: true })).toBeVisible();
 
-  await page.getByRole("button", { name: "All quizzes" }).click();
+  await page.getByRole("button", { name: "Home", exact: true }).click();
+  await page.getByRole("dialog", { name: "Leave this attempt?" }).getByRole("button", { name: "Leave quiz" }).click();
   await page.getByRole("button", { name: `Practice ${large.quiz.title}` }).click();
   await expect(page.getByText("Question 1 of 50")).toBeVisible();
   await expect(page.getByRole("heading", { name: large.quiz.title })).toBeVisible();
@@ -155,7 +150,7 @@ test("reloads a changed catalogue before starting practice directly from a topic
   await learner.publish(updated);
   // The row-wide Practice target covers the visible topic title.
   await page.getByRole("heading", { name: quiz.quiz.title }).click({ force: true });
-  await expect(page.getByRole("alert")).toHaveText("The catalogue changed while setting up practice.");
+  await expect(page.getByRole("alert")).toHaveText("The catalogue changed while setting up this session.");
   await page.getByRole("button", { name: "Return to quiz list" }).click();
   await launch.click();
   await expect(page.getByText("Question 1 of 2")).toBeVisible();

@@ -22,7 +22,7 @@ flowchart LR
 | Exporter to approved package | Only approved questions, quiz metadata, explanations, reference metadata, and version information | Rejected or draft questions; full source files; model credentials |
 | Local server to browser | List of available quizzes and a selected approved quiz package | Raw repository files, draft files, review workspace, and arbitrary local paths |
 
-The API returns correct answer IDs as part of the approved package. The browser waits until submission to display them. A user can still inspect the package, so the MVP is for practice and understanding, not a secure or proctored exam.
+The API returns correct answer IDs as part of the approved package. Practice displays them after the learner submits a question. Exam displays them after final submission. Learners can inspect the package, so both modes are intended for self-assessment.
 
 The [draft contract](CONTENT_MODEL.md#draft-schema-version-1) applies to authoring files. Its `evidenceGap` field records unresolved questions for engineering review.
 
@@ -189,9 +189,9 @@ The detail route looks up `quizId` directly in the validated index. Published ID
 
 Use the loopback address and port printed at startup. The server requires a single `Host` header matching `127.0.0.1:<port>` and returns HTTP `400` with `{"error":"invalid_host"}` for a mismatched or duplicate host header. On port 80, the header can omit the port. The server sends no CORS permission headers.
 
-The MVP has no `POST` endpoint. The browser keeps the current answers in memory for the attempt and uses `isCorrectAnswer(question, selectedChoiceIds)` from `@quiz/core`. A single-answer response must select the one correct ID. A multiple-answer response must select every correct ID exactly once in any order. Blank, partial, duplicate, or extra selections count as incorrect. Show the correct answers, explanations, and source references after submission. The browser does not send attempt results to the server.
+The MVP has no `POST` endpoint. The browser keeps the current answers in memory for the attempt and uses `isCorrectAnswer(question, selectedChoiceIds)` from `@quiz/core`. A single-answer response must select the one correct ID. A multiple-answer response must select every correct ID exactly once in any order. Partial, duplicate, or extra selections receive no credit. Practice requires an answer for each question. Exam includes skipped questions in the score denominator and reports them separately. The browser does not send attempt results to the server.
 
-Practice uses the same read-only endpoints. The browser builds a plan from catalogue counts, fetches each selected package, then checks the loaded ID, version, and question count against the plan. Quick practice takes up to 50 questions from one topic or distributes up to 50 across topics as evenly as availability allows. Custom practice uses the learner's total and topic percentages. If a selected package changes or disappears before loading, the learner reloads the catalogue and starts again. The attempt uses the selected questions in catalogue and package order. It keeps each question paired with its original package for evidence and retains the loaded question set on retake.
+Practice and Exam use the same read-only endpoints. The browser builds a plan from catalogue counts, fetches each selected package, and checks the loaded ID, version, and question count against the plan. Topic starts take up to 50 questions. **Practice all topics** distributes up to 50 across topics as evenly as availability allows. Both custom setups use the learner's total and topic percentages. If a selected package changes or disappears before loading, the learner reloads the catalogue and starts again. The attempt uses catalogue and package order, keeps each question paired with its original package for evidence, and retains the loaded question set on retake. Exam timing and the 80% passing threshold are applied in the browser.
 
 ## Validation before export
 

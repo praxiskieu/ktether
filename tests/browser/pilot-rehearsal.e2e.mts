@@ -50,26 +50,26 @@ for (const { team, quizId, desktop, narrow } of topics) {
     await expect(page.getByRole("heading", { name: "Practice quizzes" })).toBeVisible();
     await page.getByRole("button", { name: `Practice ${quiz.quiz.title}` }).click();
     for (const [index, question] of quiz.questions.entries()) {
-      if (index > 0) await page.getByRole("button", { name: "Next" }).click();
+      if (index > 0) await page.getByRole("button", { name: "Next question" }).click();
       for (const { text } of question.choices.filter(({ id }) => question.correctChoiceIds.includes(id))) {
         await page.getByRole(question.type === "single_answer" ? "radio" : "checkbox", { name: text, exact: true }).check();
       }
+      await page.getByRole("button", { name: "Submit answer" }).click();
+      await expect(page.getByRole("heading", { name: "Correct", exact: true })).toBeVisible();
     }
 
-    await page.getByRole("navigation", { name: "Question navigation" }).getByRole("button", { name: "Submit quiz" }).click();
-    const confirmation = page.getByRole("dialog", { name: "Submit your quiz?" });
-    await expect(confirmation).toBeVisible();
-    await confirmation.getByRole("button", { name: "Submit quiz" }).click();
-    await expect(page.getByRole("heading", { name: "Quiz results" })).toBeVisible();
-    await expect(page.getByText("2 of 2 questions correct")).toBeVisible();
+    await page.getByRole("button", { name: "View summary" }).click();
+    await expect(page.getByRole("heading", { name: "Practice summary" })).toBeVisible();
+    await expect(page.getByText("2/2 questions correct")).toBeVisible();
+    await page.getByRole("button", { name: "Show questions" }).click();
 
     const question = quiz.questions[0];
     const reference = question.sourceRefs[0];
     const source = quiz.sourceFiles.find(({ id }) => id === reference.sourceFileId);
     if (!source) throw new Error("Expected a synthetic source reference.");
-    const result = page.locator("details").filter({ hasText: question.prompt });
+    await page.getByRole("dialog", { name: "Review questions" }).getByRole("button", { name: question.prompt, exact: true }).click();
+    const result = page.locator(".result-evidence");
     await result.locator("summary").click();
-    await expect(result.getByRole("heading", { name: "Source evidence" })).toBeVisible();
     await expect(result.getByText(source.path, { exact: false })).toBeVisible();
     const location = reference.heading ? `Heading: ${reference.heading}`
       : reference.lineStart === reference.lineEnd ? `Line ${reference.lineStart}`
