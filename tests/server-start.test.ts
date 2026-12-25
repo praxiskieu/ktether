@@ -49,7 +49,7 @@ test.each(["0", "65536", "4317.5", "0x10"])("rejects an invalid port (%s)", asyn
   });
 });
 
-test("container entry serves mounted quizzes on the configured port and accepts only allowed hosts", async () => {
+test.each([false, true])("container serves mounted quizzes and verifies configured hosts (Vercel=%s)", async (onVercel) => {
   const port = await availablePort();
   const directory = await mkdtemp(join(tmpdir(), "quiz-container-"));
   const quiz = structuredClone(publishedQuiz);
@@ -63,6 +63,10 @@ test("container entry serves mounted quizzes on the configured port and accepts 
       PORT: port,
       KTETHER_PUBLISHED_DIR: directory,
       KTETHER_ALLOWED_HOSTS: " quiz.example.test, practice.example.test ",
+      VERCEL: onVercel ? "1" : "",
+      VERCEL_URL: "quiz-abcdef-team.vercel.app",
+      VERCEL_BRANCH_URL: "quiz-git-main-team.vercel.app",
+      VERCEL_PROJECT_PRODUCTION_URL: "quiz.vercel.app",
     },
     stdio: ["ignore", "pipe", "pipe"],
   });
@@ -77,7 +81,15 @@ test("container entry serves mounted quizzes on the configured port and accepts 
     expect(page.status).toBe(200);
     expect(await page.text()).toContain("Ktether - KnowledgeTether");
 
-    for (const [authority, status] of [["quiz.example.test", 200], ["Practice.Example.Test", 200], ["other.example.test", 400]] as const) {
+    const deploymentStatus = onVercel ? 200 : 400;
+    for (const [authority, status] of [
+      ["quiz.example.test", 200],
+      ["Practice.Example.Test", 200],
+      ["quiz-abcdef-team.vercel.app", deploymentStatus],
+      ["quiz-git-main-team.vercel.app", deploymentStatus],
+      ["quiz.vercel.app", deploymentStatus],
+      ["other.vercel.app", 400],
+    ] as const) {
       const response = await new Promise<IncomingMessage>((resolve, reject) => {
         get(`${url}/api/v1/quizzes`, { headers: { host: authority } }, resolve).once("error", reject);
       });
