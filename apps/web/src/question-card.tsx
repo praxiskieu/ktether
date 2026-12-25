@@ -1,0 +1,105 @@
+import { useId, type ReactNode, type Ref } from "react";
+import type { PracticeQuestion } from "./practice-plan.js";
+
+export const outcomeLabels = { correct: "Correct", incorrect: "Incorrect", skipped: "Skipped" };
+export type AnswerOutcome = keyof typeof outcomeLabels;
+
+interface QuestionCardProps {
+  item: PracticeQuestion;
+  position: number;
+  total: number;
+  exam: boolean;
+  selected: readonly string[];
+  outcome?: AnswerOutcome;
+  locked: boolean;
+  onChoice: (id: string, checked: boolean) => void;
+  panelRef: Ref<HTMLElement>;
+  feedbackRef: Ref<HTMLHeadingElement>;
+  flag?: ReactNode;
+  children?: ReactNode;
+}
+
+export function QuestionCard({
+  item, position, total, exam, selected, outcome, locked, onChoice, panelRef, feedbackRef, flag, children,
+}: QuestionCardProps) {
+  const id = useId();
+  const { question, quiz } = item;
+  const single = question.type === "single_answer";
+
+  return (
+    <section
+      className={`question-panel ${exam ? "exam-question" : "practice-question-panel"}`}
+      aria-labelledby={`${id}-position ${id}-prompt`}
+      ref={panelRef}
+      tabIndex={-1}
+    >
+      <div className={exam ? "exam-question-meta" : "practice-position-line"}>
+        <span className={exam ? "exam-position" : undefined} id={`${id}-position`}>Question {position + 1} of {total}</span>
+        {flag}
+      </div>
+      <p className="question-type">
+        {exam && <>{quiz.quiz.title} · </>}{single ? "Single answer" : "Multiple answer"}
+      </p>
+      <fieldset className="answer-fieldset" disabled={locked} aria-describedby={locked ? undefined : `${id}-hint`}>
+        <legend className="question-prompt" id={`${id}-prompt`}>{question.prompt}</legend>
+        {!locked && <p className="answer-hint" id={`${id}-hint`}>{single ? "Choose one answer." : "Select all that apply."}</p>}
+        {question.choices.map((choice, index) => {
+          const checked = selected.includes(choice.id);
+          const correctChoice = Boolean(outcome) && question.correctChoiceIds.includes(choice.id);
+          const incorrectChoice = Boolean(outcome) && checked && !correctChoice;
+          const state = correctChoice ? " answer-correct" : incorrectChoice ? " answer-incorrect" : "";
+          return (
+            <label className={`answer-row${state}`} key={choice.id}>
+              <input
+                type={single ? "radio" : "checkbox"}
+                name={id}
+                value={choice.id}
+                checked={checked}
+                onChange={(event) => onChoice(choice.id, event.currentTarget.checked)}
+              />
+              <span className={exam ? "exam-choice" : undefined}>
+                {exam && <span className="choice-letter" aria-hidden="true">{index < 26 ? String.fromCharCode(65 + index) : index + 1}.</span>}
+                <span>
+                  {choice.text}
+                  {correctChoice && <small className="choice-outcome">Correct answer</small>}
+                  {incorrectChoice && <small className="choice-outcome">Your answer · Incorrect</small>}
+                </span>
+              </span>
+            </label>
+          );
+        })}
+      </fieldset>
+      {outcome && (
+        <section className={`answer-feedback answer-${outcome}`} aria-labelledby={`${id}-outcome`}>
+          <h2 id={`${id}-outcome`} ref={feedbackRef} tabIndex={-1} aria-describedby={`${id}-explanation`}>{outcomeLabels[outcome]}</h2>
+          {outcome === "skipped" && <p>This question was unanswered.</p>}
+          <p id={`${id}-explanation`}><strong>Explanation:</strong> {question.explanation}</p>
+          <details className="result-evidence">
+            <summary>Source evidence</summary>
+            <p>Freshness unchecked. Open the original document outside this app.</p>
+            <ul>
+              {question.sourceRefs.map((reference, index) => {
+                const source = quiz.sourceFiles.find(({ id: sourceId }) => sourceId === reference.sourceFileId);
+                if (!source) return null;
+                const root = quiz.sourceSet.roots.find(({ id: rootId }) => rootId === source.rootId);
+                const path = root ? `${root.path.replace(/\/+$/, "")}/${source.path}` : source.path;
+                return (
+                  <li key={index}>
+                    <p><code>{path}</code></p>
+                    {reference.heading && <p>Heading: {reference.heading}</p>}
+                    {reference.lineStart !== undefined && (
+                      <p>{reference.lineStart === reference.lineEnd
+                        ? `Line ${reference.lineStart}` : `Lines ${reference.lineStart}–${reference.lineEnd}`}</p>
+                    )}
+                    <p>Recorded version: <code>{reference.sourceVersion}</code></p>
+                  </li>
+                );
+              })}
+            </ul>
+          </details>
+        </section>
+      )}
+      {children}
+    </section>
+  );
+}

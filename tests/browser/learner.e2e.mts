@@ -18,11 +18,12 @@ function start(page: Page, quiz: PublishedQuizPackage) {
   return page.getByRole("button", { name: `Practice ${quiz.quiz.title}` }).click();
 }
 
-async function openSubmission(page: Page) {
-  await page.getByRole("navigation", { name: "Question navigation" }).getByRole("button", { name: "Submit quiz" }).click();
-  const dialog = page.getByRole("dialog", { name: "Submit your quiz?" });
-  await expect(dialog).toBeVisible();
-  return dialog;
+function reviewQuestions(page: Page) {
+  return page.getByRole("dialog", { name: "Review questions" });
+}
+
+function submitAnswer(page: Page) {
+  return page.getByRole("button", { name: "Submit answer", exact: true }).click();
 }
 
 async function capture(page: Page, info: TestInfo, name: string) {
@@ -31,7 +32,7 @@ async function capture(page: Page, info: TestInfo, name: string) {
   await page.screenshot({ path: info.outputPath(`${name}.png`), fullPage: true });
 }
 
-test("completes, reviews and retakes a mixed quiz", async ({ page, learner }, info) => {
+test("completes, reviews and retakes Practice", async ({ page, learner }, info) => {
   const { url, quiz } = learner;
   const [single, multiple] = quiz.questions;
   const requests: string[] = [];
@@ -39,13 +40,15 @@ test("completes, reviews and retakes a mixed quiz", async ({ page, learner }, in
 
   await page.goto(url);
   await expect(page).toHaveTitle("Ktether - KnowledgeTether");
-  await expect(page.getByRole("banner")).toHaveText("Ktether");
+  const nav = page.getByRole("navigation", { name: "Main navigation" });
+  for (const label of ["Home", "Practice all topics", "Custom practice", "Start exam"]) {
+    await expect(nav.getByRole("button", { name: label, exact: true })).toBeVisible();
+  }
   const row = page.getByRole("listitem");
   for (const text of [quiz.quiz.title, quiz.topic.product, quiz.topic.audience, quiz.topic.learningGoal, "2 questions", "Reviewed"]) {
     await expect(row).toContainText(text);
   }
   await expect(page.getByRole("combobox")).toHaveCount(0);
-  await expect(page.getByText("Reference screens:")).toHaveCount(0);
   expect(await page.locator("main").evaluate((main) => getComputedStyle(main).paddingLeft))
     .toBe(info.project.name === "narrow" ? "20px" : "24px");
   if (info.project.name === "desktop") {
@@ -58,42 +61,58 @@ test("completes, reviews and retakes a mixed quiz", async ({ page, learner }, in
   await capture(page, info, "catalogue");
 
   await start(page, quiz);
-  await expect(page.getByRole("button", { name: "Previous" })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Previous", exact: true })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Submit answer" })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Next question" })).toHaveCount(0);
   await choice(page, single, single.correctChoiceIds[0]).check();
-  await page.getByRole("button", { name: "Next" }).click();
-  const dialog = await openSubmission(page);
-  await expect(dialog).toContainText("1 unanswered question will count as incorrect.");
-  await page.keyboard.press("Escape");
-  await page.keyboard.press("Enter");
-  await expect(dialog).toBeVisible();
-  await page.keyboard.press("Escape");
-  await expect(dialog).toBeHidden();
-  await expect(page.getByRole("button", { name: "Submit quiz" })).toBeFocused();
-  await page.getByRole("button", { name: "Previous" }).click();
-  await expect(choice(page, single, single.correctChoiceIds[0])).toBeChecked();
-  await page.getByRole("button", { name: "Next" }).click();
+  await expect(page.getByText(single.explanation, { exact: false })).toHaveCount(0);
+  await submitAnswer(page);
+  await expect(page.getByRole("heading", { name: "Correct", exact: true })).toBeFocused();
+  await expect(page.getByRole("radio").first()).toBeDisabled();
+  await page.getByRole("button", { name: "Next question" }).click();
 
   for (const id of [...multiple.correctChoiceIds].reverse()) await choice(page, multiple, id).check();
-  await expect(page.getByText("2 of 2 answered")).toBeVisible();
   await expect(choice(page, multiple, multiple.correctChoiceIds[0]).locator(".."))
     .toHaveCSS("background-color", "rgb(241, 245, 255)");
-  await capture(page, info, "question");
-  await (await openSubmission(page)).getByRole("button", { name: "Submit quiz" }).click();
-  await expect(page.getByRole("heading", { name: "Quiz results" })).toBeFocused();
-  await expect(page.getByText("2 of 2 questions correct")).toBeVisible();
-  const detail = page.locator("details").filter({ hasText: multiple.prompt });
-  await expect(detail).not.toHaveAttribute("open");
-  await detail.locator("summary").press("Enter");
-  await expect(detail.getByText(multiple.explanation)).toBeVisible();
-  await expect(detail.getByText("Freshness unchecked.", { exact: false })).toBeVisible();
-  const first = page.locator("details").filter({ hasText: single.prompt });
-  await first.locator("summary").press("Enter");
-  await expect(first.getByText(quiz.sourceFiles[0].path, { exact: false })).toBeVisible();
-  await capture(page, info, "results");
+  await capture(page, info, "practice-question");
+  await submitAnswer(page);
+  await expect(page.getByText(multiple.explanation, { exact: false })).toBeVisible();
+  await page.getByRole("button", { name: "View summary" }).click();
+  await expect(page.getByRole("heading", { name: "Practice summary" })).toBeFocused();
+  await expect(page.getByText("2/2 questions correct")).toBeVisible();
+  await expect(page.getByRole("table", { name: "Review questions" })).toHaveCount(0);
+  await capture(page, info, "practice-summary");
+
+  const show = page.getByRole("button", { name: "Show questions" });
+  await show.click();
+  const dialog = reviewQuestions(page);
+  await expect(dialog.getByRole("button", { name: "Close" })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(show).toBeFocused();
+  await show.click();
+  await dialog.getByRole("button", { name: single.prompt, exact: true }).click();
+  await page.locator(".result-evidence summary").press("Enter");
+  await expect(page.getByText(quiz.sourceFiles[0].path, { exact: false })).toBeVisible();
+  await expect(page.getByText("Freshness unchecked.", { exact: false })).toBeVisible();
+  await capture(page, info, "practice-evidence");
+  const reviewNavigation = page.getByRole("navigation", { name: "Result review navigation" });
+  const previous = reviewNavigation.getByRole("button", { name: "Previous question" });
+  const next = reviewNavigation.getByRole("button", { name: "Next question" });
+  expect(await reviewNavigation.getByRole("button").allTextContents()).toEqual(["Previous question", "Back to summary", "Next question"]);
+  await expect(page.locator(".answer-feedback + .result-review-navigation")).toBeVisible();
+  await expect(previous).toBeDisabled();
+  await next.click();
+  await expect(page.getByText(multiple.explanation, { exact: false })).toBeVisible();
+  await expect(next).toBeDisabled();
+  await previous.click();
+  await expect(page.getByText(single.explanation, { exact: false })).toBeVisible();
+  await next.click();
+  await reviewNavigation.getByRole("button", { name: "Back to summary" }).click();
+  await expect(dialog.getByRole("button", { name: multiple.prompt, exact: true })).toBeFocused();
+  await dialog.getByRole("button", { name: "Close" }).click();
 
   await page.getByRole("button", { name: "Try again" }).click();
   await expect(page.getByText("Question 1 of 2")).toBeVisible();
-  await expect(page.getByText("0 of 2 answered")).toBeVisible();
   await expect(page.getByRole("radio", { checked: true })).toHaveCount(0);
   const detailPath = `${cataloguePath}/${quiz.quiz.id}`;
   expect(requests.filter((item) => item === `GET ${detailPath}`)).toHaveLength(1);
@@ -106,25 +125,25 @@ test("completes, reviews and retakes a mixed quiz", async ({ page, learner }, in
   expect(await page.evaluate(() => localStorage.length + sessionStorage.length)).toBe(0);
 });
 
-for (const selection of ["partial", "extra", "blank"] as const) {
-  test(`scores ${selection} multiple-answer responses as incorrect`, async ({ page, learner }) => {
+for (const selection of ["partial", "extra"] as const) {
+  test(`scores ${selection} multiple-answer responses as incorrect in Practice`, async ({ page, learner }) => {
     const { quiz, url } = learner;
     const [single, multiple] = quiz.questions;
     await page.goto(url);
     await start(page, quiz);
     await choice(page, single, single.correctChoiceIds[0]).check();
-    await page.getByRole("button", { name: "Next" }).click();
-    const ids = selection === "extra" ? multiple.choices.map(({ id }) => id)
-      : selection === "partial" ? [multiple.correctChoiceIds[0]] : [];
+    await submitAnswer(page);
+    await page.getByRole("button", { name: "Next question" }).click();
+    const ids = selection === "extra" ? multiple.choices.map(({ id }) => id) : [multiple.correctChoiceIds[0]];
     for (const id of ids) await choice(page, multiple, id).check();
-    const dialog = await openSubmission(page);
-    if (selection === "blank") await expect(dialog).toContainText("1 unanswered question will count as incorrect.");
-    await dialog.getByRole("button", { name: "Submit quiz" }).click();
-    const detail = page.locator("details").filter({ hasText: multiple.prompt });
-    await expect(page.getByText("1 of 2 questions correct")).toBeVisible();
-    await expect(detail).toHaveAttribute("open", "");
-    await expect(detail.getByText("Incorrect", { exact: true })).toBeVisible();
-    if (selection === "blank") await expect(detail.getByText("Not answered", { exact: true })).toBeVisible();
+    await submitAnswer(page);
+    await expect(page.getByRole("heading", { name: "Incorrect", exact: true })).toBeFocused();
+    await expect(page.getByText("Correct answer", { exact: true })).toHaveCount(multiple.correctChoiceIds.length);
+    if (selection === "extra") await expect(page.getByText("Your answer · Incorrect")).toBeVisible();
+    await page.getByRole("button", { name: "View summary" }).click();
+    await expect(page.getByText("1/2 questions correct")).toBeVisible();
+    await page.getByRole("button", { name: "Show questions" }).click();
+    await expect(reviewQuestions(page).getByRole("row").filter({ hasText: multiple.prompt })).toContainText("Incorrect");
   });
 }
 
@@ -134,39 +153,43 @@ test("keeps the loaded version after a new publication", async ({ page, learner 
   await page.goto(url);
   await start(page, quiz);
   await choice(page, single, single.correctChoiceIds[0]).check();
+  await submitAnswer(page);
   const updated = structuredClone(quiz);
   updated.quiz.contentVersion = "2";
   updated.questions[1].explanation = "Newly reviewed evidence explanation.";
   await learner.publish(updated);
-  await page.getByRole("button", { name: "Next" }).click();
-  await (await openSubmission(page)).getByRole("button", { name: "Submit quiz" }).click();
-  await expect(page.getByText("Version 1", { exact: false })).toBeVisible();
-  await expect(page.getByText(multiple.explanation)).toBeVisible();
-  await expect(page.getByText(updated.questions[1].explanation)).toHaveCount(0);
-  await page.getByRole("button", { name: "All quizzes" }).click();
-  await start(page, updated);
-  await choice(page, single, single.correctChoiceIds[0]).check();
-  await page.getByRole("button", { name: "Next" }).click();
-  await (await openSubmission(page)).getByRole("button", { name: "Submit quiz" }).click();
-  await expect(page.getByText("Version 2", { exact: false })).toBeVisible();
-  await expect(page.getByText(updated.questions[1].explanation)).toBeVisible();
+  for (const version of [quiz, updated]) {
+    if (version === updated) {
+      await page.getByRole("button", { name: "Home", exact: true }).click();
+      await start(page, updated);
+      await choice(page, single, single.correctChoiceIds[0]).check();
+      await submitAnswer(page);
+    }
+    await page.getByRole("button", { name: "Next question" }).click();
+    for (const id of multiple.correctChoiceIds) await choice(page, multiple, id).check();
+    await submitAnswer(page);
+    await expect(page.getByText(version.questions[1].explanation, { exact: false })).toBeVisible();
+    await page.getByRole("button", { name: "View summary" }).click();
+    await expect(page.getByText(`Version ${version.quiz.contentVersion}`, { exact: false })).toBeVisible();
+  }
 });
 
-test("confirms leaving an answered attempt", async ({ page, learner }) => {
+test("confirms leaving an answered Practice attempt from the global navigation", async ({ page, learner }) => {
   const { quiz, url } = learner;
   const [single, multiple] = quiz.questions;
   await page.goto(url);
   await start(page, quiz);
   await choice(page, single, single.correctChoiceIds[0]).check();
-  await page.getByRole("button", { name: "Next" }).click();
+  await submitAnswer(page);
+  await page.getByRole("button", { name: "Next question" }).click();
   await choice(page, multiple, multiple.correctChoiceIds[0]).check();
-  const back = page.getByRole("button", { name: "All quizzes" });
+  const home = page.getByRole("button", { name: "Home", exact: true });
   const leave = page.getByRole("dialog", { name: "Leave this attempt?" });
-  await back.click();
+  await home.click();
   await leave.getByRole("button", { name: "Keep answering" }).click();
-  await expect(back).toBeFocused();
+  await expect(home).toBeFocused();
   await expect(choice(page, multiple, multiple.correctChoiceIds[0])).toBeChecked();
-  await back.click();
+  await home.click();
   await leave.getByRole("button", { name: "Leave quiz" }).click();
   await start(page, quiz);
   await expect(page.getByText("Question 1 of 2")).toBeVisible();
@@ -215,13 +238,17 @@ test("recovers using the real catalogue and detail endpoints", async ({ page, le
   expect((await detailResponse).status()).toBe(200);
   await expect(page.getByText("Question 1 of 2")).toBeVisible();
 
-  await page.getByRole("button", { name: "Next" }).click();
-  await (await openSubmission(page)).getByRole("button", { name: "Submit quiz" }).click();
-  await expect(page.getByText("0 of 2 questions correct")).toBeVisible();
+  await page.locator(".answer-fieldset input").first().check();
+  await submitAnswer(page);
+  await page.getByRole("button", { name: "Next question" }).click();
+  await page.locator(".answer-fieldset input").first().check();
+  await submitAnswer(page);
+  await page.getByRole("button", { name: "View summary" }).click();
+  await expect(page.getByRole("heading", { name: "Practice summary" })).toBeVisible();
   await page.getByRole("button", { name: "Try again" }).click();
   await expect(page.getByText("Question 1 of 2")).toBeVisible();
 
-  await page.getByRole("button", { name: "All quizzes" }).click();
+  await page.getByRole("button", { name: "Home", exact: true }).click();
   const away = `${file}.withdrawn`;
   await rename(file, away);
   await start(page, quiz);

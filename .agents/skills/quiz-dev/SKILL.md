@@ -1,5 +1,5 @@
 ---
-name: quiz-mvp-dev
+name: quiz-dev
 description: Implement or fix the local Quiz v0.1 platform. Use for MVP backlog tasks and changes to shared content contracts, local authoring, the learner UI, or demo and recovery tooling.
 ---
 

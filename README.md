@@ -85,7 +85,11 @@ For your own quizzes, `npm start` uses an existing `./published` directory. Use 
 
 **Practice all topics** starts immediately with up to 50 questions, distributed as evenly as availability allows. **Practice** on a topic row starts up to 50 questions from that topic. **Custom practice** opens the setup where you choose the total, select topics, and assign percentages that add up to 100%.
 
-Choose one option on single-answer questions or select all that apply on multiple-answer questions. **Previous** and **Next** preserve choices during the open attempt. On the last question, select **Submit quiz** to review the unanswered count before confirming. **Quiz results** shows the score, selected and correct answers, explanations, and recorded source locations. **Try again** resets your answers for the same question set. Return to **All quizzes** to start from the latest published catalogue. The attempt stays in the current tab and source freshness is unchecked.
+In **Practice**, choose an answer and select **Submit answer** to see the correct choices and explanation. Submit each answer to continue. After the last question, open the summary and select **Show questions** to revisit your answers.
+
+Select **Exam** on a topic to start up to 50 questions immediately, or use **Start exam** to set a custom total and topic percentages. The countdown allows 42 seconds per question, or 35 minutes for 50 questions. You can flag questions and revisit them before selecting **Review and submit**. When time runs out, the app locks your answers and asks you to submit. **Exam results** shows your score and whether you reached 80%. **See details** opens the scrollable question review.
+
+Both modes show recorded source locations and versions with the explanations. **Try again** resets your answers for the same loaded question set. **Home** reloads the published catalogue. The attempt stays in the current tab and source freshness is unchecked. [UI reference](assets/ui-reference/README.md)
 
 Open `http://127.0.0.1:4317/api/v1/quizzes` to view the JSON catalogue. It returns `[]` when there are no valid published packages. Append a quiz ID from the catalogue to the URL to retrieve its approved package.
 
@@ -125,7 +129,7 @@ Collection writes `source-manifest.json` under the configured inputs directory. 
 
 Choose the existing offline model or the [model selected in your current Codex session](docs/CONTENT_GENERATION_WORKFLOW.md#run-with-the-current-codex-model-online). For offline drafting on Ubuntu, run `bash instructions/ubuntu-sandbox.sh --check` as a regular user. See the [Ubuntu setup and verification guide](instructions/ubuntu-local-model.md) for the full synthetic check, host setup, and options without local admin access.
 
-To draft by hand without Bubblewrap, follow the [v1 authoring instructions](instructions/authoring-v1.md) or try the [manual walkthrough](examples/retry-runbook/README.md#edit-and-validate-a-draft-by-hand) with synthetic evidence.
+To draft by hand without Bubblewrap, follow the [current authoring instructions](instructions/authoring-v2.md) or try the [manual walkthrough](examples/retry-runbook/README.md#edit-and-validate-a-draft-by-hand) with synthetic evidence.
 
 Use `--stage reviewed` to check reviewed content.
 
@@ -178,10 +182,10 @@ Restore verifies the snapshot before writing the workspace. Standalone Markdown 
 
 ## Develop with Codex
 
-From a Codex session opened at the repository root, use the [quiz-mvp-dev skill](.agents/skills/quiz-mvp-dev/SKILL.md) directly or ask Codex to delegate a scoped task to the [quiz_mvp_dev agent](.codex/agents/quiz_mvp_dev.toml).
+From a Codex session opened at the repository root, use the [quiz-dev skill](.agents/skills/quiz-dev/SKILL.md) directly or ask Codex to delegate a scoped task to the [quiz_mvp_dev agent](.codex/agents/quiz_mvp_dev.toml).
 
 ```text
-Use $quiz-mvp-dev to implement MVP-017 and verify its definition of done.
+Use $quiz-dev to implement MVP-017 and verify its definition of done.
 ```
 
 ```text

@@ -19,6 +19,26 @@ interface LearnerFixture {
 const entry = fileURLToPath(new URL("../../apps/server/dist/index.js", import.meta.url));
 const host = "127.0.0.1";
 
+export function topic(quiz: PublishedQuizPackage, id: string, title: string, count: number) {
+  const copy = structuredClone(quiz);
+  copy.quiz.id = id;
+  copy.quiz.title = title;
+  copy.sourceFiles[0].path = `runbooks/${id}.md`;
+  function questionAt(index: number) {
+    const question = structuredClone(quiz.questions[index % quiz.questions.length]);
+    return {
+      ...question,
+      id: index < quiz.questions.length ? question.id : `practice-${index}`,
+      quizId: id,
+      prompt: `${title}, question ${index + 1}. ${question.prompt}`,
+    };
+  }
+  const additional = Array.from({ length: count - 1 }, (_, index) => questionAt(index + 1));
+  copy.questions = [questionAt(0), ...additional];
+  copy.quiz.questionIds = [copy.questions[0].id, ...additional.map(({ id }) => id)];
+  return copy;
+}
+
 export async function availablePort() {
   const probe = createServer();
   probe.listen(0, host);

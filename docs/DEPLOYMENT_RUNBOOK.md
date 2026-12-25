@@ -40,7 +40,7 @@ Expect `v26.15.1` and `11.21.3`. Run `npm run check` for lint, build, type check
 
 ## Try the offline demo
 
-Run `npm run demo` and open the printed URL on `127.0.0.1`. Pick **Retry procedure**, **Deployment rollback**, or **Incident handoff**. Complete both question types and expand the recorded evidence in **Quiz results**. Press Ctrl+C to stop the server and remove the demo's temporary workspace. If port 4317 is busy, run `npm run demo -- --port 4318`.
+Run `npm run demo` and open the printed URL on `127.0.0.1`. Pick **Retry procedure**, **Deployment rollback**, or **Incident handoff**. Submit both Practice questions, then select **View summary** and **Show questions** to revisit an answer and expand **Source evidence**. Press Ctrl+C to stop the server and remove the demo's temporary workspace. If port 4317 is busy, run `npm run demo -- --port 4318`.
 
 ## Run the learner app in Docker
 

@@ -5,8 +5,13 @@ export interface PracticeAllocation {
   count: number;
 }
 
+export type QuizMode = "practice" | "exam";
+
+export const defaultQuestionCount = 50;
+
 export interface PracticePlan {
   title: string;
+  mode: QuizMode;
   allocations: PracticeAllocation[];
 }
 
@@ -17,14 +22,15 @@ export interface PracticeQuestion {
 
 export interface PracticeSession {
   title: string;
+  mode: QuizMode;
   mixed: boolean;
   items: PracticeQuestion[];
 }
 
-export function quickPracticePlan(quizzes: QuizSummary[], title: string): PracticePlan {
+export function quickPracticePlan(quizzes: QuizSummary[], title: string, mode: QuizMode = "practice"): PracticePlan {
   const allocations = quizzes.map((quiz) => ({ quiz, count: 0 }));
   const available = quizzes.reduce((sum, quiz) => sum + quiz.questionCount, 0);
-  let remaining = Math.min(50, available);
+  let remaining = Math.min(defaultQuestionCount, available);
 
   // Give each topic one question per pass until it runs out or the session is full.
   while (remaining > 0) {
@@ -34,7 +40,7 @@ export function quickPracticePlan(quizzes: QuizSummary[], title: string): Practi
       if (--remaining === 0) break;
     }
   }
-  return { title, allocations: allocations.filter(({ count }) => count > 0) };
+  return { title, mode, allocations: allocations.filter(({ count }) => count > 0) };
 }
 
 export function questionCount(count: number) {

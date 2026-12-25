@@ -16,7 +16,7 @@ For the MVP, **export** means writing approved JSON that the local quiz on the s
 | Local validator | Checks the JSON structure, references, answer choices, and approval state. It cannot decide whether a technical claim is true. |
 | Local quiz | Loads only validated, approved questions and shows explanations and sources after a learner answers. |
 
-Use the [versioned authoring instructions](../instructions/authoring-v1.md) with an external agent of your choice or follow them by hand. Running an agent on this machine does not guarantee that the model is local. Before sending private sources to an external model, the team must decide whether that service is allowed to process them.
+Use the [current authoring instructions](../instructions/authoring-v2.md) with an external agent of your choice or follow them by hand. Before sending private sources to an external model, the team must decide whether that service is allowed to process them.
 
 ## Start from chat
 
@@ -45,7 +45,7 @@ model="gpt-6.2-sol"  # Replace with the active model ID from your session.
 python3 instructions/codex-draft.py --model "$model" --approved-online --check
 ```
 
-After staging, set `draft_directory` to the new run's draft directory. Prepare a private UTF-8 prompt with the brief, the [drafting agent rules](../.codex/agents/quiz_draft_author.toml), the [v1 instructions](../instructions/authoring-v1.md), and only the approved staged excerpts and their citation IDs and versions. Request a JSON object containing `questions`, each with `review: {"status":"draft"}`. Keep the original manifest, paths, credentials, and approval metadata outside the prompt. Use a fresh filename for each batch.
+After staging, set `draft_directory` to the new run's draft directory. Prepare a private UTF-8 prompt with the brief, the [drafting agent rules](../.codex/agents/quiz_draft_author.toml), the [v2 instructions](../instructions/authoring-v2.md), and only the approved staged excerpts and their citation IDs and versions. Request a JSON object containing `questions`, each with `review: {"status":"draft"}`. Keep the original manifest, paths, credentials, and approval metadata outside the prompt. Use a fresh filename for each batch.
 
 ```bash
 umask 077
@@ -93,7 +93,7 @@ Run `ktether stage --config ./quiz.config.json` with the same configuration used
 | `<paths.inputs>/staging/<run-id>/source-map.json` | Local operator map from staged filenames to original paths, source IDs, and versions. |
 | `<paths.drafts>/<run-id>/` | Separate output directory for draft JSON. |
 
-Use the [v1 authoring instructions](../instructions/authoring-v1.md) and the [draft schema](../packages/core/schemas/draft.schema.json). Prepare the draft skeleton from the [content model example](CONTENT_MODEL.md#example-json). Copy the manifest's `sourceSet` and `sourceFiles` into the local skeleton and use the topic from your configuration. Start with empty `questions` and `quiz.questionIds` lists. If you have no sourced engineering process, use an empty `engineeringProcesses` list and omit `quiz.engineeringProcessId`. Set `generationRun.id` to the staging run ID and `generationRun.sourceSetId` to the manifest's source set ID. Record the requested count, generation time, and `generationRun.instructionsVersion: "1"`.
+Use the [v2 authoring instructions](../instructions/authoring-v2.md) and the [draft schema](../packages/core/schemas/draft.schema.json). Prepare the draft skeleton from the [content model example](CONTENT_MODEL.md#example-json). Copy the manifest's `sourceSet` and `sourceFiles` into the local skeleton and use the topic from your configuration. Start with empty `questions` and `quiz.questionIds` lists. If you have no sourced engineering process, use an empty `engineeringProcesses` list and omit `quiz.engineeringProcessId`. Set `generationRun.id` to the staging run ID and `generationRun.sourceSetId` to the manifest's source set ID. Record the requested count, generation time, and `generationRun.instructionsVersion: "2"`. Use `schemaVersion: "1"` for the package.
 
 - **By hand.** Read the staged files and use the local source map to write, locate, and check references. Fill in the draft skeleton and save it as `<paths.drafts>/<run-id>/quiz.draft.json`. The [synthetic walkthrough](../examples/retry-runbook/README.md#edit-and-validate-a-draft-by-hand) gives an editable example.
 - **With an external agent.** Provide the instructions, schema, staged files, and a mapping with only `stagedFile`, `sourceFileId`, and `sourceVersion`. In the agent's copy of the skeleton, replace source paths with local placeholders and staged filenames while preserving IDs and versions. Keep the original manifest and operator map private. For large quizzes, plan topic coverage and draft in batches with reserved question IDs, retrying individual batches as needed. Merge the questions locally, rebuild `quiz.questionIds`, and restore `sourceSet` and `sourceFiles` from the original manifest. See the [security policy](../SECURITY.md) and the verification status for [Ubuntu](../instructions/ubuntu-local-model.md) and [macOS](../instructions/macos-local-model.md) before considering private AI drafting.
@@ -134,7 +134,9 @@ ktether export --input ./drafts/quiz.json --out ./published --config ./quiz.conf
 
 The [exporter](API_AND_DATA_CONTRACTS.md#approved-package-projection) selects approved questions, the linked process, and cited evidence. It checks the content version against the previous package and validates the new file before atomically replacing `<quiz-id>.json` in the configured published directory.
 
-The exporter must stop with an actionable error if an approved question fails validation. If no questions are approved, do not offer an empty quiz to the learner. The creator then opens the local quiz and checks that the package loads and that answers, explanations, and references display after submission.
+The exporter stops with an actionable error if an approved question fails validation or there are no approved questions. To verify the learner package, start the app with `npm start -- --config ./quiz.config.json` using the configuration from the export. Check that `GET /api/v1/quizzes` includes the quiz with the exported question count and that `GET /api/v1/quizzes/{quizId}` returns the package. Open the quiz from the catalogue and check answer selection, scoring, explanations, and evidence after submission. [Learner API contract](API_AND_DATA_CONTRACTS.md#local-read-only-api)
+
+For Vercel, follow the [container deployment runbook](DEPLOYMENT_RUNBOOK.md#use-the-image-on-a-hosting-platform) to include the exact published export approved for the hosted audience and verify the deployed catalogue.
 
 ### 7. Check for source changes
 

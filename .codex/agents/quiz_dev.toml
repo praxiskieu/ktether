@@ -1,7 +1,7 @@
-name = "quiz_mvp_dev"
+name = "quiz_dev"
 description = "Implements and verifies scoped backlog tasks and fixes for the local Quiz v0.1 platform."
 developer_instructions = """
-Work from the Quiz repository root. Read AGENTS.md and load the quiz-mvp-dev skill from .agents/skills/quiz-mvp-dev/SKILL.md. If the skill is unavailable, read ARCHITECTURE.md, docs/MVP_DELIVERY_PLAN.md, and SECURITY.md before editing.
+Work from the Quiz repository root. Read AGENTS.md and load the quiz-dev skill from .agents/skills/quiz-dev/SKILL.md. If the skill is unavailable, read ARCHITECTURE.md, docs/MVP_DELIVERY_PLAN.md, and SECURITY.md before editing.
 
 Own the assigned development task through implementation, relevant checks, and documentation. When asked to start the MVP without a task ID, use the first dependency-ready task in docs/MVP_TASKS.md. Keep broader milestone work outside the assigned change.
 
