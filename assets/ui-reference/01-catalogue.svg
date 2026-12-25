@@ -1,31 +1,43 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1024" viewBox="0 0 1440 1024" role="img" aria-labelledby="title">
-  <title id="title">Practice quizzes</title>
-  <rect x="0" y="0" width="1440" height="1024" rx="0" fill="#fff"/>
-  <rect x="0" y="0" width="1440" height="64" rx="0" fill="rgb(17, 17, 17)"/>
-  <text x="244" y="18.8" font-family="Arial, Helvetica, sans-serif" font-size="23px" font-weight="700" fill="rgb(255, 255, 255)" dominant-baseline="text-before-edge" xml:space="preserve">Ktether</text>
-  <text x="244" y="113" font-family="Arial, Helvetica, sans-serif" font-size="30px" font-weight="700" fill="rgb(17, 17, 17)" dominant-baseline="text-before-edge" xml:space="preserve">Practice quizzes</text>
-  <rect x="244.5" y="172.5" width="155" height="43" rx="4" fill="rgb(24, 90, 219)" stroke="rgb(24, 90, 219)"/>
-  <text x="261" y="185.2" font-family="Arial, Helvetica, sans-serif" font-size="14px" font-weight="700" fill="rgb(255, 255, 255)" dominant-baseline="text-before-edge" xml:space="preserve">Practice all topics</text>
-  <rect x="412.5" y="172.5" width="145" height="43" rx="4" fill="rgb(255, 255, 255)" stroke="rgb(221, 221, 221)"/>
-  <text x="429" y="185.2" font-family="Arial, Helvetica, sans-serif" font-size="14px" font-weight="700" fill="rgb(17, 17, 17)" dominant-baseline="text-before-edge" xml:space="preserve">Custom practice</text>
-  <path d="M244 240.5 L1196 240.5" stroke="rgb(221, 221, 221)"/>
-  <path d="M244 377.8 L1196 377.8" stroke="rgb(221, 221, 221)"/>
-  <text x="244" y="267" font-family="Arial, Helvetica, sans-serif" font-size="21px" font-weight="700" fill="rgb(17, 17, 17)" dominant-baseline="text-before-edge" xml:space="preserve">Deployment rollback</text>
-  <text x="244" y="303.3" font-family="Arial, Helvetica, sans-serif" font-size="16px" font-weight="400" fill="rgb(85, 85, 85)" dominant-baseline="text-before-edge" xml:space="preserve">Recognize the rollback trigger and verify recovery.</text>
-  <text x="244" y="334.3" font-family="Arial, Helvetica, sans-serif" font-size="14px" font-weight="400" fill="rgb(85, 85, 85)" dominant-baseline="text-before-edge" xml:space="preserve">Synthetic checkout service · Release engineering · 2 questions · Reviewed</text>
-  <rect x="1111.5" y="287.6" width="84" height="43" rx="4" fill="rgb(255, 255, 255)" stroke="rgb(221, 221, 221)"/>
-  <text x="1128" y="300.3" font-family="Arial, Helvetica, sans-serif" font-size="14px" font-weight="700" fill="rgb(17, 17, 17)" dominant-baseline="text-before-edge" xml:space="preserve">Practice</text>
-  <path d="M244 515.1 L1196 515.1" stroke="rgb(221, 221, 221)"/>
-  <text x="244" y="404.3" font-family="Arial, Helvetica, sans-serif" font-size="21px" font-weight="700" fill="rgb(17, 17, 17)" dominant-baseline="text-before-edge" xml:space="preserve">Incident handoff</text>
-  <text x="244" y="440.6" font-family="Arial, Helvetica, sans-serif" font-size="16px" font-weight="400" fill="rgb(85, 85, 85)" dominant-baseline="text-before-edge" xml:space="preserve">Transfer incident ownership and record what the incoming responder needs.</text>
-  <text x="244" y="471.6" font-family="Arial, Helvetica, sans-serif" font-size="14px" font-weight="400" fill="rgb(85, 85, 85)" dominant-baseline="text-before-edge" xml:space="preserve">Synthetic alerting service · On-call engineering · 2 questions · Reviewed</text>
-  <rect x="1111.5" y="424.9" width="84" height="43" rx="4" fill="rgb(255, 255, 255)" stroke="rgb(221, 221, 221)"/>
-  <text x="1128" y="437.6" font-family="Arial, Helvetica, sans-serif" font-size="14px" font-weight="700" fill="rgb(17, 17, 17)" dominant-baseline="text-before-edge" xml:space="preserve">Practice</text>
-  <path d="M244 652.4 L1196 652.4" stroke="rgb(221, 221, 221)"/>
-  <text x="244" y="541.6" font-family="Arial, Helvetica, sans-serif" font-size="21px" font-weight="700" fill="rgb(17, 17, 17)" dominant-baseline="text-before-edge" xml:space="preserve">Retry procedure</text>
-  <text x="244" y="577.9" font-family="Arial, Helvetica, sans-serif" font-size="16px" font-weight="400" fill="rgb(85, 85, 85)" dominant-baseline="text-before-edge" xml:space="preserve">Identify the checks and wait time before retrying.</text>
-  <text x="244" y="608.9" font-family="Arial, Helvetica, sans-serif" font-size="14px" font-weight="400" fill="rgb(85, 85, 85)" dominant-baseline="text-before-edge" xml:space="preserve">Synthetic retry service · engineering · 2 questions · Reviewed</text>
-  <rect x="1111.5" y="562.2" width="84" height="43" rx="4" fill="rgb(255, 255, 255)" stroke="rgb(221, 221, 221)"/>
-  <text x="1128" y="574.9" font-family="Arial, Helvetica, sans-serif" font-size="14px" font-weight="700" fill="rgb(17, 17, 17)" dominant-baseline="text-before-edge" xml:space="preserve">Practice</text>
-  <text x="244" y="678.9" font-family="Arial, Helvetica, sans-serif" font-size="14px" font-weight="400" fill="rgb(85, 85, 85)" dominant-baseline="text-before-edge" xml:space="preserve">Reviewed means a human review was recorded. Reviewer identity and source freshness are unchecked.</text>
+  <title id="title">Home catalogue with topic practice and exam actions</title>
+  <rect x="0" y="0" width="1440" height="1024" fill="#fff"/>
+  <g font-family="Arial, Helvetica, sans-serif" dominant-baseline="text-before-edge" xml:space="preserve">
+    <rect x="0" y="0" width="1440" height="64" fill="rgb(17, 17, 17)"/>
+    <text x="164" y="18.8" font-size="23" font-weight="700" fill="rgb(255, 255, 255)">Ktether</text>
+    <rect x="805.5" y="10.5" width="64" height="43" fill="rgb(49, 57, 68)" rx="6" stroke="rgba(0, 0, 0, 0)" stroke-width="1"/>
+    <text x="818" y="23.2" font-size="14" font-weight="700" fill="rgb(244, 246, 251)">Home</text>
+    <rect x="876.5" y="10.5" width="147" height="43" fill="none" rx="6" stroke="rgba(0, 0, 0, 0)" stroke-width="1"/>
+    <text x="889" y="23.2" font-size="14" font-weight="700" fill="rgb(244, 246, 251)">Practice all topics</text>
+    <rect x="1030.5" y="10.5" width="137" height="43" fill="none" rx="6" stroke="rgba(0, 0, 0, 0)" stroke-width="1"/>
+    <text x="1043" y="23.2" font-size="14" font-weight="700" fill="rgb(244, 246, 251)">Custom practice</text>
+    <rect x="1178.5" y="10.5" width="97" height="43" fill="rgb(24, 90, 219)" rx="6" stroke="rgb(132, 169, 251)" stroke-width="1"/>
+    <text x="1191" y="23.2" font-size="14" font-weight="700" fill="rgb(255, 255, 255)">Start exam</text>
+    <text x="244" y="113" font-size="30" font-weight="700" fill="rgb(17, 17, 17)">Practice quizzes</text>
+    <path d="M244 172.5 L1196 172.5" stroke="rgb(221, 221, 221)"/>
+    <path d="M244 309.8 L1196 309.8" stroke="rgb(221, 221, 221)"/>
+    <text x="244" y="199" font-size="21" font-weight="700" fill="rgb(17, 17, 17)">Deployment rollback</text>
+    <text x="244" y="235.3" font-size="16" font-weight="400" fill="rgb(85, 85, 85)">Recognize the rollback trigger and verify recovery.</text>
+    <text x="244" y="266.3" font-size="14" font-weight="400" fill="rgb(85, 85, 85)">Synthetic checkout service · Release engineering · 2 questions · Reviewed</text>
+    <rect x="1028.5" y="219.6" width="88" height="43" fill="rgb(255, 255, 255)" rx="4" stroke="rgb(221, 221, 221)" stroke-width="1"/>
+    <text x="1045" y="232.3" font-size="14" font-weight="700" fill="rgb(17, 17, 17)">Practice</text>
+    <rect x="1125.5" y="219.6" width="70" height="43" fill="rgb(255, 255, 255)" rx="4" stroke="rgb(221, 221, 221)" stroke-width="1"/>
+    <text x="1142" y="232.3" font-size="14" font-weight="700" fill="rgb(17, 17, 17)">Exam</text>
+    <path d="M244 447.1 L1196 447.1" stroke="rgb(221, 221, 221)"/>
+    <text x="244" y="336.3" font-size="21" font-weight="700" fill="rgb(17, 17, 17)">Incident handoff</text>
+    <text x="244" y="372.6" font-size="16" font-weight="400" fill="rgb(85, 85, 85)">Transfer incident ownership and record what the incoming responder needs.</text>
+    <text x="244" y="403.6" font-size="14" font-weight="400" fill="rgb(85, 85, 85)">Synthetic alerting service · On-call engineering · 2 questions · Reviewed</text>
+    <rect x="1028.5" y="356.9" width="88" height="43" fill="rgb(255, 255, 255)" rx="4" stroke="rgb(221, 221, 221)" stroke-width="1"/>
+    <text x="1045" y="369.6" font-size="14" font-weight="700" fill="rgb(17, 17, 17)">Practice</text>
+    <rect x="1125.5" y="356.9" width="70" height="43" fill="rgb(255, 255, 255)" rx="4" stroke="rgb(221, 221, 221)" stroke-width="1"/>
+    <text x="1142" y="369.6" font-size="14" font-weight="700" fill="rgb(17, 17, 17)">Exam</text>
+    <path d="M244 584.4 L1196 584.4" stroke="rgb(221, 221, 221)"/>
+    <text x="244" y="473.6" font-size="21" font-weight="700" fill="rgb(17, 17, 17)">Retry procedure</text>
+    <text x="244" y="509.9" font-size="16" font-weight="400" fill="rgb(85, 85, 85)">Identify the checks and wait time before retrying.</text>
+    <text x="244" y="540.9" font-size="14" font-weight="400" fill="rgb(85, 85, 85)">Synthetic retry service · engineering · 2 questions · Reviewed</text>
+    <rect x="1028.5" y="494.2" width="88" height="43" fill="rgb(255, 255, 255)" rx="4" stroke="rgb(221, 221, 221)" stroke-width="1"/>
+    <text x="1045" y="506.9" font-size="14" font-weight="700" fill="rgb(17, 17, 17)">Practice</text>
+    <rect x="1125.5" y="494.2" width="70" height="43" fill="rgb(255, 255, 255)" rx="4" stroke="rgb(221, 221, 221)" stroke-width="1"/>
+    <text x="1142" y="506.9" font-size="14" font-weight="700" fill="rgb(17, 17, 17)">Exam</text>
+    <text x="244" y="610.9" font-size="14" font-weight="400" fill="rgb(85, 85, 85)">Reviewed means a human review was recorded. Reviewer identity and source freshness are unchecked.</text>
+  </g>
 </svg>

@@ -1,46 +1,158 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1024" viewBox="0 0 1440 1024" role="img" aria-labelledby="title">
-  <title id="title">Question feedback after an incorrect answer</title>
-  <rect x="0" y="0" width="1440" height="1024" fill="#fff"/>
+  <title id="title">Timed exam with numbered question progress</title>
+  <rect x="0" y="0" width="1440" height="1024" fill="rgb(244, 246, 251)"/>
   <g font-family="Arial, Helvetica, sans-serif" dominant-baseline="text-before-edge" xml:space="preserve">
     <rect x="0" y="0" width="1440" height="64" fill="rgb(17, 17, 17)"/>
-    <text x="244" y="18.8" font-size="23" font-weight="700" fill="rgb(255, 255, 255)">Ktether</text>
-    <text x="294" y="125.2" font-size="14" font-weight="700" fill="rgb(24, 90, 219)" text-decoration="underline">All quizzes</text>
-    <text x="294" y="173" font-size="30" font-weight="700" fill="rgb(17, 17, 17)">Retry procedure</text>
-    <path d="M294 232.5 L1146 232.5" stroke="rgb(221, 221, 221)"/>
-    <rect x="294" y="251" width="852" height="4" fill="#ddd" rx="2"/>
-    <rect x="294" y="251" width="852" height="4" fill="#185adb" rx="2"/>
-    <text x="294" y="267" font-size="14" font-weight="400" fill="rgb(85, 85, 85)">Question 2 of 2</text>
-    <text x="1044" y="267" font-size="14" font-weight="400" fill="rgb(85, 85, 85)">2 of 2 submitted</text>
-    <text x="294" y="300" font-size="14" font-weight="700" fill="rgb(85, 85, 85)">Multiple answer</text>
-    <text x="294" y="332" font-size="23" font-weight="700" fill="rgb(17, 17, 17)">Which actions does the runbook call for before retrying?</text>
-    <rect x="294.5" y="377.4" width="851" height="70" fill="rgb(237, 248, 240)" rx="4" stroke="rgb(117, 168, 138)" stroke-width="1"/>
-    <rect x="311.5" y="394.4" width="12" height="12" fill="#777" rx="2" stroke="#777"/>
-    <path d="M314 400.9 L317 403.9" stroke="#fff"/>
-    <path d="M317 403.9 L321 397.9" stroke="#fff"/>
-    <text x="336" y="392.9" font-size="16" font-weight="400" fill="rgb(17, 17, 17)">Check the previous attempt</text>
-    <text x="336" y="415.9" font-size="14" font-weight="700" fill="rgb(20, 97, 61)">Correct answer</text>
-    <rect x="294.5" y="456.4" width="851" height="70" fill="rgb(237, 248, 240)" rx="4" stroke="rgb(117, 168, 138)" stroke-width="1"/>
-    <rect x="311.5" y="473.4" width="12" height="12" fill="#fff" rx="2" stroke="#777"/>
-    <text x="336" y="471.9" font-size="16" font-weight="400" fill="rgb(17, 17, 17)">Record the failure</text>
-    <text x="336" y="494.9" font-size="14" font-weight="700" fill="rgb(20, 97, 61)">Correct answer</text>
-    <rect x="294.5" y="535.4" width="851" height="70" fill="rgb(255, 241, 241)" rx="4" stroke="rgb(212, 137, 144)" stroke-width="1"/>
-    <rect x="311.5" y="552.4" width="12" height="12" fill="#777" rx="2" stroke="#777"/>
-    <path d="M314 558.9 L317 561.9" stroke="#fff"/>
-    <path d="M317 561.9 L321 555.9" stroke="#fff"/>
-    <text x="336" y="550.9" font-size="16" font-weight="400" fill="rgb(17, 17, 17)">Discard the incident notes</text>
-    <text x="336" y="573.9" font-size="14" font-weight="700" fill="rgb(163, 33, 44)">Your answer · Incorrect</text>
-    <rect x="294" y="621.9" width="852" height="140" fill="rgb(255, 241, 241)" rx="4"/>
-    <rect x="294" y="621.9" width="4" height="140" fill="rgb(212, 137, 144)" rx="2"/>
-    <text x="314" y="636.9" font-size="18" font-weight="700" fill="rgb(163, 33, 44)">Incorrect</text>
-    <text x="314" y="667.9" font-size="16" font-weight="700" fill="rgb(17, 17, 17)">Explanation: </text>
-    <text x="414" y="667.9" font-size="16" font-weight="400" fill="rgb(17, 17, 17)">The Before retrying section requires both checks.</text>
-    <path d="M314 705.4 L1130 705.4" stroke="rgb(221, 221, 221)"/>
-    <text x="328.8" y="719.4" font-size="14" font-weight="400" fill="rgb(85, 85, 85)">Source evidence</text>
-    <path d="M314.8 724.4 l7 4 -7 4 Z" fill="rgb(85, 85, 85)"/>
-    <rect x="294.5" y="786.4" width="93" height="43" fill="rgb(255, 255, 255)" rx="4" stroke="rgb(221, 221, 221)" stroke-width="1"/>
-    <text x="311" y="799.1" font-size="14" font-weight="700" fill="rgb(17, 17, 17)">Previous</text>
-    <rect x="1014.5" y="786.4" width="131" height="43" fill="rgb(24, 90, 219)" rx="4" stroke="rgb(24, 90, 219)" stroke-width="1"/>
-    <text x="1031" y="799.1" font-size="14" font-weight="700" fill="rgb(255, 255, 255)">View summary</text>
-    <text x="294" y="855.9" font-size="14" font-weight="400" fill="rgb(85, 85, 85)">Reloading or closing this tab clears your attempt.</text>
+    <text x="164" y="18.8" font-size="23" font-weight="700" fill="rgb(255, 255, 255)">Ktether</text>
+    <rect x="805.5" y="10.5" width="64" height="43" fill="none" rx="6" stroke="rgba(0, 0, 0, 0)" stroke-width="1"/>
+    <text x="818" y="23.2" font-size="14" font-weight="700" fill="rgb(244, 246, 251)">Home</text>
+    <rect x="876.5" y="10.5" width="147" height="43" fill="none" rx="6" stroke="rgba(0, 0, 0, 0)" stroke-width="1"/>
+    <text x="889" y="23.2" font-size="14" font-weight="700" fill="rgb(244, 246, 251)">Practice all topics</text>
+    <rect x="1030.5" y="10.5" width="137" height="43" fill="none" rx="6" stroke="rgba(0, 0, 0, 0)" stroke-width="1"/>
+    <text x="1043" y="23.2" font-size="14" font-weight="700" fill="rgb(244, 246, 251)">Custom practice</text>
+    <rect x="1178.5" y="10.5" width="97" height="43" fill="rgb(24, 90, 219)" rx="6" stroke="rgb(132, 169, 251)" stroke-width="1"/>
+    <text x="1191" y="23.2" font-size="14" font-weight="700" fill="rgb(255, 255, 255)">Start exam</text>
+    <rect x="164" y="88" width="1112" height="58.5" fill="rgb(244, 246, 251)"/>
+    <text x="164" y="100.3" font-size="30" font-weight="700" fill="rgb(23, 38, 61)">All topics exam</text>
+    <rect x="1134.5" y="96.5" width="141" height="41.5" fill="rgb(255, 255, 255)" rx="8" stroke="rgb(217, 225, 237)" stroke-width="1"/>
+    <text x="1147" y="108.8" font-size="14" font-weight="400" fill="rgb(37, 69, 119)">Time left</text>
+    <text x="1213" y="106" font-size="19" font-weight="700" fill="rgb(37, 69, 119)">35:00</text>
+    <rect x="164.5" y="171" width="767" height="484.9" fill="rgb(255, 255, 255)" rx="12" stroke="rgb(217, 225, 237)" stroke-width="1"/>
+    <rect x="189" y="201" width="141" height="33" fill="rgb(237, 242, 250)" rx="6"/>
+    <text x="199" y="209" font-size="14" font-weight="700" fill="rgb(37, 69, 119)">Question 12 of 50</text>
+    <rect x="778.5" y="196" width="128" height="43" fill="rgb(255, 255, 255)" rx="4" stroke="rgb(221, 221, 221)" stroke-width="1"/>
+    <text x="795" y="208.7" font-size="14" font-weight="700" fill="rgb(23, 38, 61)">Flag question</text>
+    <text x="189" y="257.5" font-size="14" font-weight="700" fill="rgb(85, 85, 85)">Deployment rollback · Single answer</text>
+    <text x="189" y="289.5" font-size="23" font-weight="700" fill="rgb(23, 38, 61)">When does the synthetic runbook call for a rollback?</text>
+    <text x="189" y="329.4" font-size="16" font-weight="400" fill="rgb(85, 85, 85)">Choose one answer.</text>
+    <rect x="189.5" y="362.9" width="717" height="55" fill="none" rx="8" stroke="rgb(221, 221, 221)" stroke-width="1"/>
+    <circle cx="212.5" cy="390.4" r="6" fill="#fff" stroke="#777"/>
+    <text x="231" y="381.4" font-size="16" font-weight="700" fill="rgb(56, 79, 118)">A.</text>
+    <text x="264.6" y="381.4" font-size="16" font-weight="400" fill="rgb(23, 38, 61)">The checkout error rate stays above 5% for three consecutive minutes.</text>
+    <rect x="189.5" y="426.9" width="717" height="55" fill="none" rx="8" stroke="rgb(221, 221, 221)" stroke-width="1"/>
+    <circle cx="212.5" cy="454.4" r="6" fill="#fff" stroke="#777"/>
+    <text x="231" y="445.4" font-size="16" font-weight="700" fill="rgb(56, 79, 118)">B.</text>
+    <text x="264.6" y="445.4" font-size="16" font-weight="400" fill="rgb(23, 38, 61)">The checkout error rate briefly reaches 5%.</text>
+    <rect x="189.5" y="490.9" width="717" height="55" fill="none" rx="8" stroke="rgb(221, 221, 221)" stroke-width="1"/>
+    <circle cx="212.5" cy="518.4" r="6" fill="#fff" stroke="#777"/>
+    <text x="231" y="509.4" font-size="16" font-weight="700" fill="rgb(56, 79, 118)">C.</text>
+    <text x="264.6" y="509.4" font-size="16" font-weight="400" fill="rgb(23, 38, 61)">The rollout completes without errors.</text>
+    <path d="M189 570.9 L907 570.9" stroke="rgb(217, 225, 237)"/>
+    <rect x="189.5" y="587.9" width="93" height="43" fill="rgb(255, 255, 255)" rx="4" stroke="rgb(221, 221, 221)" stroke-width="1"/>
+    <text x="206" y="600.6" font-size="14" font-weight="700" fill="rgb(23, 38, 61)">Previous</text>
+    <rect x="777.5" y="587.9" width="129" height="43" fill="rgb(24, 90, 219)" rx="4" stroke="rgb(24, 90, 219)" stroke-width="1"/>
+    <text x="794" y="600.6" font-size="14" font-weight="700" fill="rgb(255, 255, 255)">Next question</text>
+    <rect x="956.5" y="171" width="319" height="670" fill="rgb(255, 255, 255)" rx="12" stroke="rgb(217, 225, 237)" stroke-width="1"/>
+    <text x="996.1" y="194.5" font-size="18" font-weight="700" fill="rgb(23, 38, 61)">Exam progress</text>
+    <path d="M982.1 199.5 h10 l-5 8 Z" fill="rgb(23, 38, 61)"/>
+    <text x="977" y="224.5" font-size="14" font-weight="400" fill="rgb(70, 88, 117)">11 of 50 answered (22%)</text>
+    <rect x="977" y="251.5" width="278" height="8" fill="rgb(237, 242, 250)" rx="4"/>
+    <rect x="977" y="251.5" width="278" height="8" fill="#edf2fa" rx="4"/>
+    <rect x="977" y="251.5" width="61.2" height="8" fill="#185adb" rx="4"/>
+    <rect x="979.5" y="279" width="46.6" height="37" fill="rgb(229, 238, 255)" rx="6" stroke="rgb(166, 189, 228)"/>
+    <text x="995.8" y="290.1" font-size="12" font-weight="700" fill="rgb(25, 63, 130)">01</text>
+    <rect x="1036.1" y="279" width="46.6" height="37" fill="rgb(229, 238, 255)" rx="6" stroke="rgb(166, 189, 228)"/>
+    <text x="1052.4" y="290.1" font-size="12" font-weight="700" fill="rgb(25, 63, 130)">02</text>
+    <rect x="1092.7" y="279" width="46.6" height="37" fill="rgb(229, 238, 255)" rx="6" stroke="rgb(166, 189, 228)"/>
+    <text x="1109" y="290.1" font-size="12" font-weight="700" fill="rgb(25, 63, 130)">03</text>
+    <rect x="1149.3" y="279" width="46.6" height="37" fill="rgb(229, 238, 255)" rx="6" stroke="rgb(166, 189, 228)"/>
+    <text x="1165.6" y="290.1" font-size="12" font-weight="700" fill="rgb(25, 63, 130)">04</text>
+    <rect x="1205.9" y="279" width="46.6" height="37" fill="rgb(229, 238, 255)" rx="6" stroke="rgb(166, 189, 228)"/>
+    <circle cx="1246" cy="285.5" r="3" fill="rgb(174, 105, 9)"/>
+    <text x="1222.2" y="290.1" font-size="12" font-weight="700" fill="rgb(25, 63, 130)">05</text>
+    <rect x="979.5" y="328" width="46.6" height="37" fill="rgb(229, 238, 255)" rx="6" stroke="rgb(166, 189, 228)"/>
+    <text x="995.8" y="339.1" font-size="12" font-weight="700" fill="rgb(25, 63, 130)">06</text>
+    <rect x="1036.1" y="328" width="46.6" height="37" fill="rgb(229, 238, 255)" rx="6" stroke="rgb(166, 189, 228)"/>
+    <text x="1052.4" y="339.1" font-size="12" font-weight="700" fill="rgb(25, 63, 130)">07</text>
+    <rect x="1092.7" y="328" width="46.6" height="37" fill="rgb(229, 238, 255)" rx="6" stroke="rgb(166, 189, 228)"/>
+    <text x="1109" y="339.1" font-size="12" font-weight="700" fill="rgb(25, 63, 130)">08</text>
+    <rect x="1149.3" y="328" width="46.6" height="37" fill="rgb(229, 238, 255)" rx="6" stroke="rgb(166, 189, 228)"/>
+    <text x="1165.6" y="339.1" font-size="12" font-weight="700" fill="rgb(25, 63, 130)">09</text>
+    <rect x="1205.9" y="328" width="46.6" height="37" fill="rgb(229, 238, 255)" rx="6" stroke="rgb(166, 189, 228)"/>
+    <text x="1222.2" y="339.1" font-size="12" font-weight="700" fill="rgb(25, 63, 130)">10</text>
+    <rect x="979.5" y="377" width="46.6" height="37" fill="rgb(229, 238, 255)" rx="6" stroke="rgb(166, 189, 228)"/>
+    <text x="996.3" y="388.1" font-size="12" font-weight="700" fill="rgb(25, 63, 130)">11</text>
+    <rect x="1036.1" y="377" width="46.6" height="37" fill="rgb(246, 248, 251)" rx="6" stroke="rgb(24, 90, 219)"/>
+    <rect x="1037.1" y="378" width="44.6" height="35" fill="none" rx="5" stroke="#185adb"/>
+    <text x="1052.4" y="388.1" font-size="12" font-weight="700" fill="rgb(36, 54, 82)">12</text>
+    <rect x="1092.7" y="377" width="46.6" height="37" fill="rgb(246, 248, 251)" rx="6" stroke="rgb(217, 225, 237)"/>
+    <text x="1109" y="388.1" font-size="12" font-weight="700" fill="rgb(36, 54, 82)">13</text>
+    <rect x="1149.3" y="377" width="46.6" height="37" fill="rgb(246, 248, 251)" rx="6" stroke="rgb(217, 225, 237)"/>
+    <circle cx="1189.4" cy="383.5" r="3" fill="rgb(174, 105, 9)"/>
+    <text x="1165.6" y="388.1" font-size="12" font-weight="700" fill="rgb(36, 54, 82)">14</text>
+    <rect x="1205.9" y="377" width="46.6" height="37" fill="rgb(246, 248, 251)" rx="6" stroke="rgb(217, 225, 237)"/>
+    <text x="1222.2" y="388.1" font-size="12" font-weight="700" fill="rgb(36, 54, 82)">15</text>
+    <rect x="979.5" y="426" width="46.6" height="37" fill="rgb(246, 248, 251)" rx="6" stroke="rgb(217, 225, 237)"/>
+    <text x="995.8" y="437.1" font-size="12" font-weight="700" fill="rgb(36, 54, 82)">16</text>
+    <rect x="1036.1" y="426" width="46.6" height="37" fill="rgb(246, 248, 251)" rx="6" stroke="rgb(217, 225, 237)"/>
+    <text x="1052.4" y="437.1" font-size="12" font-weight="700" fill="rgb(36, 54, 82)">17</text>
+    <rect x="1092.7" y="426" width="46.6" height="37" fill="rgb(246, 248, 251)" rx="6" stroke="rgb(217, 225, 237)"/>
+    <text x="1109" y="437.1" font-size="12" font-weight="700" fill="rgb(36, 54, 82)">18</text>
+    <rect x="1149.3" y="426" width="46.6" height="37" fill="rgb(246, 248, 251)" rx="6" stroke="rgb(217, 225, 237)"/>
+    <text x="1165.6" y="437.1" font-size="12" font-weight="700" fill="rgb(36, 54, 82)">19</text>
+    <rect x="1205.9" y="426" width="46.6" height="37" fill="rgb(246, 248, 251)" rx="6" stroke="rgb(217, 225, 237)"/>
+    <text x="1222.2" y="437.1" font-size="12" font-weight="700" fill="rgb(36, 54, 82)">20</text>
+    <rect x="979.5" y="475" width="46.6" height="37" fill="rgb(246, 248, 251)" rx="6" stroke="rgb(217, 225, 237)"/>
+    <text x="995.8" y="486.1" font-size="12" font-weight="700" fill="rgb(36, 54, 82)">21</text>
+    <rect x="1036.1" y="475" width="46.6" height="37" fill="rgb(246, 248, 251)" rx="6" stroke="rgb(217, 225, 237)"/>
+    <text x="1052.4" y="486.1" font-size="12" font-weight="700" fill="rgb(36, 54, 82)">22</text>
+    <rect x="1092.7" y="475" width="46.6" height="37" fill="rgb(246, 248, 251)" rx="6" stroke="rgb(217, 225, 237)"/>
+    <text x="1109" y="486.1" font-size="12" font-weight="700" fill="rgb(36, 54, 82)">23</text>
+    <rect x="1149.3" y="475" width="46.6" height="37" fill="rgb(246, 248, 251)" rx="6" stroke="rgb(217, 225, 237)"/>
+    <text x="1165.6" y="486.1" font-size="12" font-weight="700" fill="rgb(36, 54, 82)">24</text>
+    <rect x="1205.9" y="475" width="46.6" height="37" fill="rgb(246, 248, 251)" rx="6" stroke="rgb(217, 225, 237)"/>
+    <text x="1222.2" y="486.1" font-size="12" font-weight="700" fill="rgb(36, 54, 82)">25</text>
+    <rect x="979.5" y="524" width="46.6" height="37" fill="rgb(246, 248, 251)" rx="6" stroke="rgb(217, 225, 237)"/>
+    <text x="995.8" y="535.1" font-size="12" font-weight="700" fill="rgb(36, 54, 82)">26</text>
+    <rect x="1036.1" y="524" width="46.6" height="37" fill="rgb(246, 248, 251)" rx="6" stroke="rgb(217, 225, 237)"/>
+    <text x="1052.4" y="535.1" font-size="12" font-weight="700" fill="rgb(36, 54, 82)">27</text>
+    <rect x="1092.7" y="524" width="46.6" height="37" fill="rgb(246, 248, 251)" rx="6" stroke="rgb(217, 225, 237)"/>
+    <text x="1109" y="535.1" font-size="12" font-weight="700" fill="rgb(36, 54, 82)">28</text>
+    <rect x="1149.3" y="524" width="46.6" height="37" fill="rgb(246, 248, 251)" rx="6" stroke="rgb(217, 225, 237)"/>
+    <text x="1165.6" y="535.1" font-size="12" font-weight="700" fill="rgb(36, 54, 82)">29</text>
+    <rect x="1205.9" y="524" width="46.6" height="37" fill="rgb(246, 248, 251)" rx="6" stroke="rgb(217, 225, 237)"/>
+    <text x="1222.2" y="535.1" font-size="12" font-weight="700" fill="rgb(36, 54, 82)">30</text>
+    <rect x="979.5" y="573" width="46.6" height="37" fill="rgb(246, 248, 251)" rx="6" stroke="rgb(217, 225, 237)"/>
+    <text x="995.8" y="584.1" font-size="12" font-weight="700" fill="rgb(36, 54, 82)">31</text>
+    <rect x="1036.1" y="573" width="46.6" height="37" fill="rgb(246, 248, 251)" rx="6" stroke="rgb(217, 225, 237)"/>
+    <text x="1052.4" y="584.1" font-size="12" font-weight="700" fill="rgb(36, 54, 82)">32</text>
+    <rect x="1092.7" y="573" width="46.6" height="37" fill="rgb(246, 248, 251)" rx="6" stroke="rgb(217, 225, 237)"/>
+    <text x="1109" y="584.1" font-size="12" font-weight="700" fill="rgb(36, 54, 82)">33</text>
+    <rect x="1149.3" y="573" width="46.6" height="37" fill="rgb(246, 248, 251)" rx="6" stroke="rgb(217, 225, 237)"/>
+    <text x="1165.6" y="584.1" font-size="12" font-weight="700" fill="rgb(36, 54, 82)">34</text>
+    <rect x="1205.9" y="573" width="46.6" height="37" fill="rgb(246, 248, 251)" rx="6" stroke="rgb(217, 225, 237)"/>
+    <text x="1222.2" y="584.1" font-size="12" font-weight="700" fill="rgb(36, 54, 82)">35</text>
+    <rect x="979.5" y="622" width="46.6" height="37" fill="rgb(246, 248, 251)" rx="6" stroke="rgb(217, 225, 237)"/>
+    <text x="995.8" y="633.1" font-size="12" font-weight="700" fill="rgb(36, 54, 82)">36</text>
+    <rect x="1036.1" y="622" width="46.6" height="37" fill="rgb(246, 248, 251)" rx="6" stroke="rgb(217, 225, 237)"/>
+    <text x="1052.4" y="633.1" font-size="12" font-weight="700" fill="rgb(36, 54, 82)">37</text>
+    <rect x="1092.7" y="622" width="46.6" height="37" fill="rgb(246, 248, 251)" rx="6" stroke="rgb(217, 225, 237)"/>
+    <text x="1109" y="633.1" font-size="12" font-weight="700" fill="rgb(36, 54, 82)">38</text>
+    <rect x="1149.3" y="622" width="46.6" height="37" fill="rgb(246, 248, 251)" rx="6" stroke="rgb(217, 225, 237)"/>
+    <text x="1165.6" y="633.1" font-size="12" font-weight="700" fill="rgb(36, 54, 82)">39</text>
+    <rect x="1205.9" y="622" width="46.6" height="37" fill="rgb(246, 248, 251)" rx="6" stroke="rgb(217, 225, 237)"/>
+    <text x="1222.2" y="633.1" font-size="12" font-weight="700" fill="rgb(36, 54, 82)">40</text>
+    <rect x="979.5" y="671" width="46.6" height="37" fill="rgb(246, 248, 251)" rx="6" stroke="rgb(217, 225, 237)"/>
+    <text x="995.8" y="682.1" font-size="12" font-weight="700" fill="rgb(36, 54, 82)">41</text>
+    <rect x="1036.1" y="671" width="46.6" height="37" fill="rgb(246, 248, 251)" rx="6" stroke="rgb(217, 225, 237)"/>
+    <text x="1052.4" y="682.1" font-size="12" font-weight="700" fill="rgb(36, 54, 82)">42</text>
+    <rect x="1092.7" y="671" width="46.6" height="37" fill="rgb(246, 248, 251)" rx="6" stroke="rgb(217, 225, 237)"/>
+    <text x="1109" y="682.1" font-size="12" font-weight="700" fill="rgb(36, 54, 82)">43</text>
+    <rect x="1149.3" y="671" width="46.6" height="37" fill="rgb(246, 248, 251)" rx="6" stroke="rgb(217, 225, 237)"/>
+    <text x="1165.6" y="682.1" font-size="12" font-weight="700" fill="rgb(36, 54, 82)">44</text>
+    <rect x="1205.9" y="671" width="46.6" height="37" fill="rgb(246, 248, 251)" rx="6" stroke="rgb(217, 225, 237)"/>
+    <text x="1222.2" y="682.1" font-size="12" font-weight="700" fill="rgb(36, 54, 82)">45</text>
+    <rect x="979.5" y="720" width="46.6" height="37" fill="rgb(246, 248, 251)" rx="6" stroke="rgb(217, 225, 237)"/>
+    <text x="995.8" y="731.1" font-size="12" font-weight="700" fill="rgb(36, 54, 82)">46</text>
+    <rect x="1036.1" y="720" width="46.6" height="37" fill="rgb(246, 248, 251)" rx="6" stroke="rgb(217, 225, 237)"/>
+    <text x="1052.4" y="731.1" font-size="12" font-weight="700" fill="rgb(36, 54, 82)">47</text>
+    <rect x="1092.7" y="720" width="46.6" height="37" fill="rgb(246, 248, 251)" rx="6" stroke="rgb(217, 225, 237)"/>
+    <text x="1109" y="731.1" font-size="12" font-weight="700" fill="rgb(36, 54, 82)">48</text>
+    <rect x="1149.3" y="720" width="46.6" height="37" fill="rgb(246, 248, 251)" rx="6" stroke="rgb(217, 225, 237)"/>
+    <text x="1165.6" y="731.1" font-size="12" font-weight="700" fill="rgb(36, 54, 82)">49</text>
+    <rect x="1205.9" y="720" width="46.6" height="37" fill="rgb(246, 248, 251)" rx="6" stroke="rgb(217, 225, 237)"/>
+    <text x="1222.2" y="731.1" font-size="12" font-weight="700" fill="rgb(36, 54, 82)">50</text>
+    <rect x="977.5" y="777" width="277" height="43" fill="rgb(24, 90, 219)" rx="4" stroke="rgb(24, 90, 219)" stroke-width="1"/>
+    <text x="1051" y="789.7" font-size="14" font-weight="700" fill="rgb(255, 255, 255)">Review and submit</text>
   </g>
 </svg>

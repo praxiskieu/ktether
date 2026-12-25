@@ -19,7 +19,7 @@
   <header class="site-header"><div class="site-header-inner">Ktether</div></header>
   <main class="page">
     <h1>UI reference</h1>
-    <p>The current demo supplies the design and synthetic topics for the practice-flow prototype.</p>
+    <p>Try immediate answer feedback in Practice or a timed test in Exam.</p>
     <nav class="gallery-links" aria-label="Reference links">
       <a href="prototype.html">Open interactive prototype</a>
       <a href="../demo/README.md">Current demo</a>
@@ -27,36 +27,42 @@
     </nav>
     <nav class="gallery-links" aria-label="Reference screens">
       <a href="#home">Home</a>
-      <a href="#practice">Practice popups</a>
-      <a href="#question">Answer feedback</a>
-      <a href="#summary">Practice summary</a>
+      <a href="#practice">Custom setup</a>
+      <a href="#practice-question">Practice question</a>
+      <a href="#question">Exam question</a>
+      <a href="#summary">Exam results</a>
       <a href="#mobile">Mobile</a>
     </nav>
 
     <section class="gallery-screen" id="home">
       <h2>Home</h2>
-      <p>The two practice actions sit above the same topic rows shown in the <a href="../demo/catalogue.png">current catalogue</a>.</p>
-      <a href="01-catalogue.svg"><img src="01-catalogue.svg" width="1440" height="1024" alt="Practice quizzes home with two practice actions and three topic rows."></a>
+      <p>Each topic has a <strong>Practice</strong> and an <strong>Exam</strong> action. Both start up to 50 questions from that topic.</p>
+      <a href="01-catalogue.svg"><img src="01-catalogue.svg" width="1440" height="1024" alt="Quiz home with shared navigation and separate Practice and Exam buttons on each topic row."></a>
     </section>
     <section class="gallery-screen" id="practice">
-      <h2>Practice popups</h2>
-      <p><a href="prototype.html#custom">Open Custom practice</a> to choose a total and allocate it by topic percentage. <a href="prototype.html#all">Practice all topics</a> starts up to 50 questions immediately.</p>
+      <h2>Custom setup</h2>
+      <p>Set the total and allocate percentages by topic. <a href="prototype.html#custom">Open Custom practice</a> or <a href="prototype.html#exam-setup">try a custom exam with 75 sample questions</a>.</p>
       <a href="05-custom-practice.svg"><img src="05-custom-practice.svg" width="1440" height="1024" alt="Custom practice popup showing a total of three questions. A 30% deployment share allocates one question and a 70% retry share allocates two." loading="lazy"></a>
     </section>
+    <section class="gallery-screen" id="practice-question">
+      <h2>Practice question</h2>
+      <p>Select <strong>Submit answer</strong> to reveal the correct choices and explanation on the same screen. <a href="prototype.html#multiple">Try a practice question</a>, <a href="prototype.html#feedback">preview its feedback</a>, or <a href="prototype.html#practice-summary">open the summary</a>.</p>
+      <a href="06-practice-question.svg"><img src="06-practice-question.svg" width="1440" height="1024" alt="Single-column practice question after submission, with the correct choices in green, an incorrect selection in red, and the explanation below." loading="lazy"></a>
+    </section>
     <section class="gallery-screen" id="question">
-      <h2>Answer feedback</h2>
-      <p>Choose answers, then select <strong>Submit answer</strong> to reveal the explanation. Try the <a href="prototype.html#feedback">incorrect answer</a> and <a href="prototype.html#correct">correct answer</a> previews.</p>
-      <a href="02-question.svg"><img src="02-question.svg" width="1440" height="1024" alt="Submitted question showing the correct choices in green, the incorrect selected choice in red, and an explanation below." loading="lazy"></a>
+      <h2>Exam question</h2>
+      <p>Use the countdown and question navigator, then review unanswered and flagged items before submitting. <a href="prototype.html#workspace">Try the 50-question, 35-minute exam</a> or <a href="prototype.html#exam-setup">change the length in the exam setup preview</a>.</p>
+      <a href="02-question.svg"><img src="02-question.svg" width="1440" height="1024" alt="Ktether exam showing a 35-minute countdown and question 12 beside a navigator with 11 answered and two flagged questions." loading="lazy"></a>
     </section>
     <section class="gallery-screen" id="results">
-      <h2 id="summary">Practice summary</h2>
-      <p>Open the <a href="prototype.html#summary">summary</a> and select <strong>Show questions</strong> to review correct, incorrect, and skipped answers.</p>
-      <a href="03-results.svg"><img src="03-results.svg" width="1440" height="1024" alt="Practice summary showing 3/6 questions correct with the question list collapsed under Show questions." loading="lazy"></a>
+      <h2 id="summary">Exam results</h2>
+      <p>Results show the score and pass status. Select <strong>See details</strong> to open the scrollable question review dialog. Try the <a href="prototype.html#summary">80% passing result</a> or the <a href="prototype.html#below-pass">60% result below the threshold</a>.</p>
+      <a href="03-results.svg"><img src="03-results.svg" width="1440" height="1024" alt="Exam result card showing Passed with an 80% score, 40 correct answers, 10 incorrect answers, and a See details button." loading="lazy"></a>
     </section>
     <section class="gallery-screen" id="mobile">
-      <h2>Mobile question</h2>
-      <p>Choices stack on mobile, with submission and summary actions below.</p>
-      <a href="04-mobile-question.svg"><img class="mobile" src="04-mobile-question.svg" width="390" height="844" alt="Mobile question showing selected choices with Submit answer and View summary buttons." loading="lazy"></a>
+      <h2>Mobile exam</h2>
+      <p>Expand <strong>Exam progress</strong> below the question to jump to another item on mobile.</p>
+      <a href="04-mobile-question.svg"><img class="mobile" src="04-mobile-question.svg" width="390" height="900" alt="Mobile exam question with the countdown above the choices and a collapsible Exam progress panel." loading="lazy"></a>
     </section>
   </main>
 </body>
