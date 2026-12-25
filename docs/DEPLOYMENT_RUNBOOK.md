@@ -42,6 +42,33 @@ Expect `v26.15.1` and `11.21.3`. Run `npm run check` for lint, build, type check
 
 Run `npm run demo` and open the printed URL on `127.0.0.1`. Pick **Retry procedure**, **Deployment rollback**, or **Incident handoff**. Complete both question types and expand the recorded evidence in **Quiz results**. Press Ctrl+C to stop the server and remove the demo's temporary workspace. If port 4317 is busy, run `npm run demo -- --port 4318`.
 
+## Run the learner app in Docker
+
+From the repository root, build the image and mount the directory containing your approved exports. Set `published_dir` to the configured export directory if it differs from `./published`.
+
+```bash
+docker build -t ktether:local .
+published_dir="$PWD/published"
+docker run --rm --name ktether -p 127.0.0.1:4317:4317 \
+  --mount "type=bind,source=$published_dir,target=/data/published,readonly" \
+  ktether:local
+```
+
+Open [Practice quizzes](http://127.0.0.1:4317/) and confirm your approved exports appear. The mount source must already exist. For an empty catalogue, omit the mount. The image runs as UID and GID `1000:1000`. If your exports are owned by a different regular user, set a readable runtime UID and GID with Docker's `--user` option. Ktether writes exports with owner-only permissions, so use a suitable runtime identity or grant access to that identity. [Docker bind mounts](https://docs.docker.com/engine/storage/bind-mounts/)
+
+| Runtime setting | Default | Purpose |
+| --- | --- | --- |
+| `PORT` | `4317` | HTTP port inside the container. |
+| `KTETHER_PUBLISHED_DIR` | `/data/published` | Directory containing regular, validated published JSON files. |
+| `KTETHER_ALLOWED_HOSTS` | Empty | Additional accepted HTTP Host values, separated by commas. Include a port when the client sends one. The loopback authority on the container port is accepted for local requests and the image health check. |
+
+### Use the image on a hosting platform
+
+- **Vercel**. Use the repository root and select the **Container** preset. Set `PORT=4317` in the project settings for routing and set `KTETHER_ALLOWED_HOSTS` to the deployment domains you intend to use. The Container Runtime is in beta. The base image starts with an empty catalogue and a local Docker bind mount is specific to your machine. To publish quizzes on Vercel, provision content separately, for example by building a deployment image with an explicitly approved, shareable set of published packages. Verify the Home page and `/api/v1/quizzes` on a preview URL. [Vercel Container Runtime](https://vercel.com/docs/functions/runtimes/container)
+- **Kubernetes and Helm**. Use the image in a Deployment with a Service targeting port `4317`. Mount a read-only directory of regular published JSON files and configure the accepted ingress host. When provisioning from projected ConfigMaps or Secrets, copy the files into a regular directory before the server starts, since the package loader rejects symbolic links. A TCP probe on the container port checks whether it is listening. [Kubernetes probes](https://kubernetes.io/docs/concepts/workloads/pods/probes/)
+
+For a shared deployment, grant access at the ingress or platform and mount only the packages approved for that audience. The browser receives question content, answers, and evidence metadata.
+
 ## Exercise installation through restore
 
 Run the following blocks from the repository root in the same terminal. They use disposable synthetic Git and Markdown sources. Start with a fresh fixture when repeating the walkthrough.

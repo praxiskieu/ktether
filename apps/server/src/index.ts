@@ -5,12 +5,20 @@ import { findBrowserBuild, registerBrowserAssets } from "./browser-assets.js";
 import { createPublishedPackageReader } from "./published-package-index.js";
 import { quizRoutes } from "./quiz-routes.js";
 
-const host = "127.0.0.1";
+const loopback = "127.0.0.1";
 const defaultPort = "4317";
 const webDist = fileURLToPath(new URL("../../web/dist", import.meta.url));
 const usage = "Usage: npm start -- [--published <directory>] [--port <1-65535>]";
 
-export async function startServer(args = process.argv.slice(2)) {
+interface ServerBinding {
+  host?: string;
+  additionalHosts?: readonly string[];
+}
+
+export async function startServer(args = process.argv.slice(2), {
+  host = loopback,
+  additionalHosts = [],
+}: ServerBinding = {}) {
   let values;
   try {
     ({ values } = parseArgs({
@@ -49,10 +57,11 @@ export async function startServer(args = process.argv.slice(2)) {
 
   // Published exports support quiz IDs up to 120 characters.
   const server = fastify({ logger: false, routerOptions: { maxParamLength: 120 } });
-  const allowedHost = `${host}:${port}`;
+  const allowedHosts = new Set([`${loopback}:${port}`, ...additionalHosts]);
+  if (port === 80) allowedHosts.add(loopback);
   server.addHook("onRequest", async (request, reply) => {
     const hosts = request.raw.headersDistinct.host;
-    if (hosts?.length === 1 && (hosts[0] === allowedHost || (port === 80 && hosts[0] === host))) return;
+    if (hosts?.length === 1 && allowedHosts.has(hosts[0].toLowerCase())) return;
     return reply.code(400).send({ error: "invalid_host" });
   });
   registerBrowserAssets(server, browserBuild);
@@ -60,9 +69,8 @@ export async function startServer(args = process.argv.slice(2)) {
   await readPublishedPackages();
   server.register(quizRoutes, { readPublishedPackages });
 
-  let address: string;
   try {
-    address = await server.listen({ host, port });
+    await server.listen({ host, port });
   } catch (error) {
     await server.close().catch(() => undefined);
     if (error instanceof Error && "code" in error && error.code === "EADDRINUSE") {
@@ -91,7 +99,7 @@ export async function startServer(args = process.argv.slice(2)) {
     };
     process.on("SIGINT", stop);
     process.on("SIGTERM", stop);
-    console.log(`Quiz server listening at ${address}`);
+    console.log(`Quiz server listening at http://${host}:${port}`);
   });
 }
 

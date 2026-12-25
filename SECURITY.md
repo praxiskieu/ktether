@@ -17,7 +17,7 @@ Ktether has no supported releases today. Report findings from development builds
 
 ## Runtime boundary
 
-The MVP binds to loopback, serves only app assets and validated published packages, and exposes no arbitrary-file or authoring endpoint. Serving validation must not open source paths. Correct answers are present in browser data; quizzes are practice tools, not secure exams. Preserve the prior valid package when export fails.
+The local server binds to loopback. The learner container listens on its container network and accepts the loopback authority and explicitly configured HTTP hosts. Publish the local Docker port on loopback, or use an access-controlled ingress for a shared deployment. Both entry points serve only app assets and validated published packages, without opening source paths or exposing authoring endpoints. Correct answers are present in browser data. Preserve the prior valid package when export fails.
 
 ## Reporting vulnerabilities
 

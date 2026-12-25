@@ -89,6 +89,8 @@ Choose one option on single-answer questions or select all that apply on multipl
 
 Open `http://127.0.0.1:4317/api/v1/quizzes` to view the JSON catalogue. It returns `[]` when there are no valid published packages. Append a quiz ID from the catalogue to the URL to retrieve its approved package.
 
+The learner app can also run in Docker. Build the root [Dockerfile](Dockerfile) and mount the folder containing approved exports. See the [Docker runbook](docs/DEPLOYMENT_RUNBOOK.md#run-the-learner-app-in-docker) for the local command and the settings for Vercel or Kubernetes.
+
 ## Set up the CLI
 
 Install Python 3 and make sure `python3` and the pinned Node.js version are on `PATH`. From the repository root, install the dependencies, build the workspaces, and add the checkout's `bin` directory to your shell's `PATH`.

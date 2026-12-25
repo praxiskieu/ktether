@@ -21,6 +21,7 @@ import { publishedQuiz } from "./fixtures/published-quiz.js";
 
 const run = promisify(execFile);
 const entry = fileURLToPath(new URL("../apps/server/dist/index.js", import.meta.url));
+const containerEntry = fileURLToPath(new URL("../apps/server/dist/container.js", import.meta.url));
 const demo = fileURLToPath(new URL("../examples/retry-runbook/demo.mjs", import.meta.url));
 const start = fileURLToPath(new URL("../scripts/start.mjs", import.meta.url));
 const host = "127.0.0.1";
@@ -46,6 +47,52 @@ test.each(["0", "65536", "4317.5", "0x10"])("rejects an invalid port (%s)", asyn
     code: 2,
     stderr: "Invalid --port. Enter a whole number from 1 to 65535.\n",
   });
+});
+
+test("container entry serves mounted quizzes on the configured port and accepts only allowed hosts", async () => {
+  const port = await availablePort();
+  const directory = await mkdtemp(join(tmpdir(), "quiz-container-"));
+  const quiz = structuredClone(publishedQuiz);
+  for (const question of quiz.questions) {
+    question.review.contentDigest = computeReviewedContentDigest(quiz, question.id);
+  }
+  await writeFile(join(directory, "quiz.json"), JSON.stringify(quiz));
+  const server = spawn(process.execPath, [containerEntry], {
+    env: {
+      ...process.env,
+      PORT: port,
+      KTETHER_PUBLISHED_DIR: directory,
+      KTETHER_ALLOWED_HOSTS: " quiz.example.test, practice.example.test ",
+    },
+    stdio: ["ignore", "pipe", "pipe"],
+  });
+  const stopped = once(server, "close");
+
+  try {
+    const [message] = await once(server.stdout, "data", { signal: AbortSignal.timeout(5000) });
+    expect(String(message)).toContain(`Quiz server listening at http://0.0.0.0:${port}`);
+
+    const url = `http://${host}:${port}`;
+    const page = await fetch(url);
+    expect(page.status).toBe(200);
+    expect(await page.text()).toContain("Ktether - KnowledgeTether");
+
+    for (const [authority, status] of [["quiz.example.test", 200], ["Practice.Example.Test", 200], ["other.example.test", 400]] as const) {
+      const response = await new Promise<IncomingMessage>((resolve, reject) => {
+        get(`${url}/api/v1/quizzes`, { headers: { host: authority } }, resolve).once("error", reject);
+      });
+      expect(response.statusCode).toBe(status);
+      const body = JSON.parse(await text(response));
+      if (status === 200) expect(body).toMatchObject([{ id: quiz.quiz.id, questionCount: quiz.questions.length }]);
+      else expect(body).toEqual({ error: "invalid_host" });
+    }
+    server.kill("SIGTERM");
+    await expect(stopped).resolves.toEqual([0, null]);
+  } finally {
+    server.kill("SIGTERM");
+    await stopped;
+    await rm(directory, { recursive: true, force: true });
+  }
 });
 
 test.each([
