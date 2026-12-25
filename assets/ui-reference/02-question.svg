@@ -1,34 +1,46 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1024" viewBox="0 0 1440 1024" role="img" aria-labelledby="title">
-  <title id="title">Retry procedure question</title>
-  <rect x="0" y="0" width="1440" height="1024" rx="0" fill="#fff"/>
-  <rect x="0" y="0" width="1440" height="64" rx="0" fill="rgb(17, 17, 17)"/>
-  <text x="244" y="18.8" font-family="Arial, Helvetica, sans-serif" font-size="23px" font-weight="700" fill="rgb(255, 255, 255)" dominant-baseline="text-before-edge" xml:space="preserve">Ktether</text>
-  <text x="294" y="125.2" font-family="Arial, Helvetica, sans-serif" font-size="14px" font-weight="700" fill="rgb(24, 90, 219)" dominant-baseline="text-before-edge" xml:space="preserve">All quizzes</text>
-  <text x="294" y="173" font-family="Arial, Helvetica, sans-serif" font-size="30px" font-weight="700" fill="rgb(17, 17, 17)" dominant-baseline="text-before-edge" xml:space="preserve">Retry procedure</text>
-  <path d="M294 232.5 L1146 232.5" stroke="rgb(221, 221, 221)"/>
-  <rect x="294" y="251" width="852" height="4" rx="2" fill="#ddd"/>
-  <rect x="294" y="251" width="852" height="4" rx="2" fill="#185adb"/>
-  <text x="294" y="267" font-family="Arial, Helvetica, sans-serif" font-size="14px" font-weight="400" fill="rgb(85, 85, 85)" dominant-baseline="text-before-edge" xml:space="preserve">Question 2 of 2</text>
-  <text x="1044" y="267" font-family="Arial, Helvetica, sans-serif" font-size="14px" font-weight="400" fill="rgb(85, 85, 85)" dominant-baseline="text-before-edge" xml:space="preserve">2 of 2 answered</text>
-  <text x="294" y="300" font-family="Arial, Helvetica, sans-serif" font-size="14px" font-weight="700" fill="rgb(85, 85, 85)" dominant-baseline="text-before-edge" xml:space="preserve">Multiple answer</text>
-  <text x="294" y="332" font-family="Arial, Helvetica, sans-serif" font-size="23px" font-weight="700" fill="rgb(17, 17, 17)" dominant-baseline="text-before-edge" xml:space="preserve">Which actions does the runbook call for before retrying?</text>
-  <text x="294" y="371.9" font-family="Arial, Helvetica, sans-serif" font-size="16px" font-weight="400" fill="rgb(85, 85, 85)" dominant-baseline="text-before-edge" xml:space="preserve">Select all that apply.</text>
-  <rect x="294.5" y="405.4" width="851" height="49" rx="4" fill="rgb(241, 245, 255)" stroke="rgb(24, 90, 219)"/>
-  <rect x="311" y="421.9" width="13" height="13" rx="2" fill="#185adb" stroke="#185adb"/>
-  <path d="M313.9 428.7 L316.6 431.3" stroke="#fff"/>
-  <path d="M316.6 431.3 L321.4 425.5" stroke="#fff"/>
-  <text x="336" y="420.9" font-family="Arial, Helvetica, sans-serif" font-size="16px" font-weight="400" fill="rgb(17, 17, 17)" dominant-baseline="text-before-edge" xml:space="preserve">Check the previous attempt</text>
-  <rect x="294.5" y="463.4" width="851" height="49" rx="4" fill="rgb(241, 245, 255)" stroke="rgb(24, 90, 219)"/>
-  <rect x="311" y="479.9" width="13" height="13" rx="2" fill="#185adb" stroke="#185adb"/>
-  <path d="M313.9 486.7 L316.6 489.3" stroke="#fff"/>
-  <path d="M316.6 489.3 L321.4 483.5" stroke="#fff"/>
-  <text x="336" y="478.9" font-family="Arial, Helvetica, sans-serif" font-size="16px" font-weight="400" fill="rgb(17, 17, 17)" dominant-baseline="text-before-edge" xml:space="preserve">Record the failure</text>
-  <rect x="294.5" y="521.4" width="851" height="49" rx="4" fill="none" stroke="rgb(221, 221, 221)"/>
-  <rect x="311" y="537.9" width="13" height="13" rx="2" fill="#fff" stroke="#767676"/>
-  <text x="336" y="536.9" font-family="Arial, Helvetica, sans-serif" font-size="16px" font-weight="400" fill="rgb(17, 17, 17)" dominant-baseline="text-before-edge" xml:space="preserve">Discard the incident notes</text>
-  <rect x="294.5" y="595.4" width="93" height="43" rx="4" fill="rgb(255, 255, 255)" stroke="rgb(221, 221, 221)"/>
-  <text x="311" y="608.1" font-family="Arial, Helvetica, sans-serif" font-size="14px" font-weight="700" fill="rgb(17, 17, 17)" dominant-baseline="text-before-edge" xml:space="preserve">Previous</text>
-  <rect x="1026.5" y="595.4" width="119" height="43" rx="4" fill="rgb(24, 90, 219)" stroke="rgb(24, 90, 219)"/>
-  <text x="1045.5" y="608.1" font-family="Arial, Helvetica, sans-serif" font-size="14px" font-weight="700" fill="rgb(255, 255, 255)" dominant-baseline="text-before-edge" xml:space="preserve">Submit quiz</text>
-  <text x="294" y="664.9" font-family="Arial, Helvetica, sans-serif" font-size="14px" font-weight="400" fill="rgb(85, 85, 85)" dominant-baseline="text-before-edge" xml:space="preserve">Reloading or closing this tab clears your attempt.</text>
+  <title id="title">Question feedback after an incorrect answer</title>
+  <rect x="0" y="0" width="1440" height="1024" fill="#fff"/>
+  <g font-family="Arial, Helvetica, sans-serif" dominant-baseline="text-before-edge" xml:space="preserve">
+    <rect x="0" y="0" width="1440" height="64" fill="rgb(17, 17, 17)"/>
+    <text x="244" y="18.8" font-size="23" font-weight="700" fill="rgb(255, 255, 255)">Ktether</text>
+    <text x="294" y="125.2" font-size="14" font-weight="700" fill="rgb(24, 90, 219)" text-decoration="underline">All quizzes</text>
+    <text x="294" y="173" font-size="30" font-weight="700" fill="rgb(17, 17, 17)">Retry procedure</text>
+    <path d="M294 232.5 L1146 232.5" stroke="rgb(221, 221, 221)"/>
+    <rect x="294" y="251" width="852" height="4" fill="#ddd" rx="2"/>
+    <rect x="294" y="251" width="852" height="4" fill="#185adb" rx="2"/>
+    <text x="294" y="267" font-size="14" font-weight="400" fill="rgb(85, 85, 85)">Question 2 of 2</text>
+    <text x="1044" y="267" font-size="14" font-weight="400" fill="rgb(85, 85, 85)">2 of 2 submitted</text>
+    <text x="294" y="300" font-size="14" font-weight="700" fill="rgb(85, 85, 85)">Multiple answer</text>
+    <text x="294" y="332" font-size="23" font-weight="700" fill="rgb(17, 17, 17)">Which actions does the runbook call for before retrying?</text>
+    <rect x="294.5" y="377.4" width="851" height="70" fill="rgb(237, 248, 240)" rx="4" stroke="rgb(117, 168, 138)" stroke-width="1"/>
+    <rect x="311.5" y="394.4" width="12" height="12" fill="#777" rx="2" stroke="#777"/>
+    <path d="M314 400.9 L317 403.9" stroke="#fff"/>
+    <path d="M317 403.9 L321 397.9" stroke="#fff"/>
+    <text x="336" y="392.9" font-size="16" font-weight="400" fill="rgb(17, 17, 17)">Check the previous attempt</text>
+    <text x="336" y="415.9" font-size="14" font-weight="700" fill="rgb(20, 97, 61)">Correct answer</text>
+    <rect x="294.5" y="456.4" width="851" height="70" fill="rgb(237, 248, 240)" rx="4" stroke="rgb(117, 168, 138)" stroke-width="1"/>
+    <rect x="311.5" y="473.4" width="12" height="12" fill="#fff" rx="2" stroke="#777"/>
+    <text x="336" y="471.9" font-size="16" font-weight="400" fill="rgb(17, 17, 17)">Record the failure</text>
+    <text x="336" y="494.9" font-size="14" font-weight="700" fill="rgb(20, 97, 61)">Correct answer</text>
+    <rect x="294.5" y="535.4" width="851" height="70" fill="rgb(255, 241, 241)" rx="4" stroke="rgb(212, 137, 144)" stroke-width="1"/>
+    <rect x="311.5" y="552.4" width="12" height="12" fill="#777" rx="2" stroke="#777"/>
+    <path d="M314 558.9 L317 561.9" stroke="#fff"/>
+    <path d="M317 561.9 L321 555.9" stroke="#fff"/>
+    <text x="336" y="550.9" font-size="16" font-weight="400" fill="rgb(17, 17, 17)">Discard the incident notes</text>
+    <text x="336" y="573.9" font-size="14" font-weight="700" fill="rgb(163, 33, 44)">Your answer · Incorrect</text>
+    <rect x="294" y="621.9" width="852" height="140" fill="rgb(255, 241, 241)" rx="4"/>
+    <rect x="294" y="621.9" width="4" height="140" fill="rgb(212, 137, 144)" rx="2"/>
+    <text x="314" y="636.9" font-size="18" font-weight="700" fill="rgb(163, 33, 44)">Incorrect</text>
+    <text x="314" y="667.9" font-size="16" font-weight="700" fill="rgb(17, 17, 17)">Explanation: </text>
+    <text x="414" y="667.9" font-size="16" font-weight="400" fill="rgb(17, 17, 17)">The Before retrying section requires both checks.</text>
+    <path d="M314 705.4 L1130 705.4" stroke="rgb(221, 221, 221)"/>
+    <text x="328.8" y="719.4" font-size="14" font-weight="400" fill="rgb(85, 85, 85)">Source evidence</text>
+    <path d="M314.8 724.4 l7 4 -7 4 Z" fill="rgb(85, 85, 85)"/>
+    <rect x="294.5" y="786.4" width="93" height="43" fill="rgb(255, 255, 255)" rx="4" stroke="rgb(221, 221, 221)" stroke-width="1"/>
+    <text x="311" y="799.1" font-size="14" font-weight="700" fill="rgb(17, 17, 17)">Previous</text>
+    <rect x="1014.5" y="786.4" width="131" height="43" fill="rgb(24, 90, 219)" rx="4" stroke="rgb(24, 90, 219)" stroke-width="1"/>
+    <text x="1031" y="799.1" font-size="14" font-weight="700" fill="rgb(255, 255, 255)">View summary</text>
+    <text x="294" y="855.9" font-size="14" font-weight="400" fill="rgb(85, 85, 85)">Reloading or closing this tab clears your attempt.</text>
+  </g>
 </svg>

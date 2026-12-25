@@ -28,8 +28,8 @@
     <nav class="gallery-links" aria-label="Reference screens">
       <a href="#home">Home</a>
       <a href="#practice">Practice popups</a>
-      <a href="#question">Question</a>
-      <a href="#results">Results</a>
+      <a href="#question">Answer feedback</a>
+      <a href="#summary">Practice summary</a>
       <a href="#mobile">Mobile</a>
     </nav>
 
@@ -44,19 +44,19 @@
       <a href="05-custom-practice.svg"><img src="05-custom-practice.svg" width="1440" height="1024" alt="Custom practice popup showing a total of three questions. A 30% deployment share allocates one question and a 70% retry share allocates two." loading="lazy"></a>
     </section>
     <section class="gallery-screen" id="question">
-      <h2>Question</h2>
-      <p>The progress bar, full-width options, and navigation follow the <a href="../demo/question.png">current question screen</a>.</p>
-      <a href="02-question.svg"><img src="02-question.svg" width="1440" height="1024" alt="Multiple-answer retry question showing question two of two and two checked answers." loading="lazy"></a>
+      <h2>Answer feedback</h2>
+      <p>Choose answers, then select <strong>Submit answer</strong> to reveal the explanation. Try the <a href="prototype.html#feedback">incorrect answer</a> and <a href="prototype.html#correct">correct answer</a> previews.</p>
+      <a href="02-question.svg"><img src="02-question.svg" width="1440" height="1024" alt="Submitted question showing the correct choices in green, the incorrect selected choice in red, and an explanation below." loading="lazy"></a>
     </section>
     <section class="gallery-screen" id="results">
-      <h2>Results</h2>
-      <p>Expandable explanations and answer columns follow the <a href="../demo/results-evidence.png">current results screen</a>.</p>
-      <a href="03-results.svg"><img src="03-results.svg" width="1440" height="1024" alt="Retry quiz results showing two correct answers and an expanded source reference." loading="lazy"></a>
+      <h2 id="summary">Practice summary</h2>
+      <p>Open the <a href="prototype.html#summary">summary</a> and select <strong>Show questions</strong> to review correct, incorrect, and skipped answers.</p>
+      <a href="03-results.svg"><img src="03-results.svg" width="1440" height="1024" alt="Practice summary showing 3/6 questions correct with the question list collapsed under Show questions." loading="lazy"></a>
     </section>
     <section class="gallery-screen" id="mobile">
       <h2>Mobile question</h2>
-      <p>Choices and navigation stay in one column at narrow widths.</p>
-      <a href="04-mobile-question.svg"><img class="mobile" src="04-mobile-question.svg" width="390" height="844" alt="Mobile retry question with readable answer rows and in-flow navigation." loading="lazy"></a>
+      <p>Choices stack on mobile, with submission and summary actions below.</p>
+      <a href="04-mobile-question.svg"><img class="mobile" src="04-mobile-question.svg" width="390" height="844" alt="Mobile question showing selected choices with Submit answer and View summary buttons." loading="lazy"></a>
     </section>
   </main>
 </body>

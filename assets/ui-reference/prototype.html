@@ -15,6 +15,118 @@
     font-size: 14px;
   }
   .reference select { min-height: 44px; max-width: 100%; padding: 4px 8px; font: inherit; }
+
+  .answer-correct {
+    --outcome-color: #14613d;
+    --outcome-fill: #edf8f0;
+    --outcome-border: #75a88a;
+  }
+  .answer-incorrect {
+    --outcome-color: #a3212c;
+    --outcome-fill: #fff1f1;
+    --outcome-border: #d48990;
+  }
+  .answer-skipped {
+    --outcome-color: var(--muted);
+    --outcome-fill: #f3f3f3;
+    --outcome-border: var(--divider);
+  }
+  .answer-row:has(input:disabled) { cursor: default; }
+  .answer-fieldset .answer-row:is(.answer-correct, .answer-incorrect) {
+    border-color: var(--outcome-border);
+    background: var(--outcome-fill);
+  }
+  .choice-outcome {
+    display: block;
+    color: var(--outcome-color);
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .answer-feedback {
+    margin-block-start: 16px;
+    padding: 12px 16px;
+    border-inline-start: 4px solid var(--outcome-border);
+    border-radius: 4px;
+    background: var(--outcome-fill);
+  }
+  .answer-feedback h2 {
+    margin: 0;
+    color: var(--outcome-color);
+    font-size: 18px;
+  }
+  .answer-feedback p { margin: 4px 0 0; }
+  .answer-feedback summary {
+    display: list-item;
+    align-content: center;
+    min-height: 44px;
+    cursor: pointer;
+  }
+  .answer-feedback .result-evidence { padding-block-start: 0; }
+  .question-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: end;
+    gap: 12px;
+  }
+  .summary-review {
+    margin-block-start: 24px;
+    border-block: 1px solid var(--divider);
+  }
+  .summary-review > summary {
+    min-height: 44px;
+    padding-block: 12px;
+    color: var(--link);
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .summary-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .summary-table :is(th, td) {
+    padding: 8px 12px;
+    border-block-end: 1px solid var(--divider);
+    text-align: start;
+    vertical-align: middle;
+  }
+  .summary-table th {
+    background: #f5f5f5;
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .summary-table td:first-child {
+    font-variant-numeric: tabular-nums;
+    color: var(--muted);
+  }
+  .summary-table :is(th, td):is(:first-child, :last-child) {
+    width: 1%;
+    white-space: nowrap;
+  }
+  .result-score strong { margin-inline-end: 4px; }
+  .summary-question {
+    margin: 0;
+    text-align: start;
+    overflow-wrap: anywhere;
+  }
+  .summary-topic {
+    display: block;
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .summary-outcome {
+    display: inline-block;
+    padding: 4px 8px;
+    border-radius: 4px;
+    color: var(--outcome-color);
+    background: var(--outcome-fill);
+    font-size: 14px;
+    font-weight: 700;
+  }
+  @media (max-width: 600px) {
+    .question-actions { flex: 1 0 100%; }
+    .question-actions > button { flex: 1 1 auto; }
+    .summary-table :is(th, td) { padding-inline: 6px; }
+  }
 </style>
 </head>
 <body>
@@ -27,7 +139,8 @@
       <option value="catalogue">Home</option><option value="custom">Custom practice</option>
       <option value="all">Practice all topics</option>
       <option value="question">Single answer</option><option value="multiple">Multiple answer</option>
-      <option value="results">Results and evidence</option><option value="loading">Loading</option>
+      <option value="feedback">Incorrect answer feedback</option><option value="correct">Correct answer feedback</option>
+      <option value="summary">Practice summary</option><option value="loading">Loading</option>
       <option value="empty">Empty catalogue</option><option value="error">Load error</option>
     </select>
     <a href="index.html">Reference gallery</a>
@@ -238,8 +351,8 @@ function moveFocus() {
 }
 
 function back() {
-  if (attempt && !attempt.submitted && answeredCount() > 0) {
-    openDialog('Leave this attempt?', 'Your selections will be cleared.', 'Leave quiz', showCatalogue);
+  if (attempt && !attempt.complete && attempt.answers.some((answer) => answer.length > 0)) {
+    openDialog('Leave this attempt?', 'Your practice progress will be cleared.', 'Leave quiz', showCatalogue);
     return;
   }
   showCatalogue();
@@ -428,7 +541,14 @@ function questionsFrom(topic, count = topic.questions.length) {
 }
 
 function startAttempt(title, items) {
-  attempt = { title, items, index: 0, answers: items.map(() => []), submitted: false };
+  attempt = {
+    title,
+    items,
+    index: 0,
+    answers: items.map(() => []),
+    outcomes: items.map(() => null),
+    complete: false,
+  };
   showQuestion();
   moveFocus();
 }
@@ -438,15 +558,17 @@ function goToQuestion(index) {
   showQuestion().focus();
 }
 
-function answeredCount() {
-  return attempt.answers.filter((answer) => answer.length > 0).length;
-}
+const feedbackPreviews = { correct: 'correct', incorrect: 'feedback' };
+const outcomeLabels = { correct: 'Correct', incorrect: 'Incorrect', skipped: 'Skipped' };
 
 function showQuestion() {
-  const { title, items, index, answers } = attempt;
+  const { title, items, index, answers, outcomes, complete } = attempt;
   const { topic, question } = items[index];
+  const outcome = outcomes[index];
+  const reveal = outcome !== null || complete;
+  const selected = answers[index];
   const single = question.type === 'single_answer';
-  preview.value = single ? 'question' : 'multiple';
+  preview.value = complete ? 'summary' : feedbackPreviews[outcome] ?? (single ? 'question' : 'multiple');
   const progressText = 'Question ' + (index + 1) + ' of ' + items.length;
   main.classList.add('question-layout');
   const progress = el('progress', undefined, 'attempt-progress');
@@ -454,49 +576,81 @@ function showQuestion() {
   progress.value = index + 1;
   progress.setAttribute('aria-label', progressText);
   const labels = el('div', undefined, 'question-progress');
-  const answered = el('span', answeredCount() + ' of ' + items.length + ' answered');
-  answered.setAttribute('role', 'status');
+  const submittedCount = outcomes.filter(Boolean).length;
+  const submitted = el('span', submittedCount + ' of ' + items.length + ' submitted');
   const position = el('span', progressText);
   position.id = 'question-position';
-  labels.append(position, answered);
+  labels.append(position, submitted);
 
   const panel = el('section', undefined, 'question-panel');
   panel.tabIndex = -1;
   panel.setAttribute('aria-labelledby', position.id);
   panel.append(progress, labels, el('p', single ? 'Single answer' : 'Multiple answer', 'question-type'));
   const choices = el('fieldset', undefined, 'answer-fieldset');
-  const hint = el('p', single ? 'Choose one answer.' : 'Select all that apply.', 'answer-hint');
-  hint.id = 'answer-hint';
-  choices.setAttribute('aria-describedby', hint.id);
-  choices.append(el('legend', question.prompt, 'question-prompt'), hint);
+  choices.append(el('legend', question.prompt, 'question-prompt'));
+  if (!reveal) {
+    const hint = el('p', single ? 'Choose one answer.' : 'Select all that apply.', 'answer-hint');
+    hint.id = 'answer-hint';
+    choices.setAttribute('aria-describedby', hint.id);
+    choices.append(hint);
+  }
+  choices.disabled = reveal;
+
+  const submit = action('Submit answer', () => {
+    outcomes[index] = isCorrect(question, selected) ? 'correct' : 'incorrect';
+    showQuestion().querySelector('#answer-outcome').focus();
+  }, 'primary');
+  submit.disabled = selected.length === 0;
   question.choices.forEach((choice, choiceIndex) => {
     const label = el('label', undefined, 'answer-row');
     const input = el('input');
     input.type = single ? 'radio' : 'checkbox';
     input.name = 'answer';
-    input.checked = answers[index].includes(choiceIndex);
+    input.checked = (outcome !== null || !complete) && selected.includes(choiceIndex);
     input.onchange = () => {
-      if (single) answers[index] = [choiceIndex];
-      else if (input.checked) answers[index].push(choiceIndex);
-      else answers[index] = answers[index].filter((value) => value !== choiceIndex);
-      answered.textContent = answeredCount() + ' of ' + items.length + ' answered';
+      if (single) selected.splice(0, selected.length, choiceIndex);
+      else if (input.checked) selected.push(choiceIndex);
+      else selected.splice(selected.indexOf(choiceIndex), 1);
+      submit.disabled = selected.length === 0;
     };
-    label.append(input, el('span', choice));
+    const text = el('span', choice);
+    if (reveal && question.correct.includes(choiceIndex)) {
+      label.classList.add('answer-correct');
+      text.append(el('small', 'Correct answer', 'choice-outcome'));
+    } else if (reveal && input.checked) {
+      label.classList.add('answer-incorrect');
+      text.append(el('small', 'Your answer · Incorrect', 'choice-outcome'));
+    }
+    label.append(input, text);
     choices.append(label);
   });
   panel.append(choices);
+  if (reveal) panel.append(answerFeedback(question, outcome || 'skipped'));
 
   const actions = el('nav', undefined, 'question-navigation');
   actions.setAttribute('aria-label', 'Question navigation');
-  const previous = action('Previous', () => goToQuestion(index - 1), 'secondary');
-  previous.disabled = index === 0;
-  const next = index + 1 < items.length
-    ? action('Next', () => goToQuestion(index + 1), 'primary')
-    : action('Submit quiz', confirmSubmit, 'primary');
-  actions.append(previous, next);
-  main.replaceChildren(action('All quizzes', back, 'text-action'), el('h1', title));
+  if (!complete) {
+    const previous = action('Previous', () => goToQuestion(index - 1), 'secondary');
+    previous.disabled = index === 0;
+    const forward = el('div', undefined, 'question-actions');
+    if (!reveal) forward.append(submit);
+    const nextStyle = reveal ? 'primary' : 'secondary';
+    if (index + 1 < items.length) {
+      forward.append(action(reveal ? 'Next question' : 'Skip question', () => goToQuestion(index + 1), nextStyle));
+    } else {
+      forward.append(action('View summary', () => showSummary(), nextStyle));
+    }
+    actions.append(previous, forward);
+  }
+  const returnAction = complete
+    ? action('Back to summary', () => showSummary(index), 'text-action')
+    : action('All quizzes', back, 'text-action');
+  main.replaceChildren(returnAction, el('h1', title));
   if (title !== topic.title) main.append(el('p', topic.title, 'result-context'));
-  main.append(panel, actions, el('p', 'Reloading or closing this tab clears your attempt.', 'review-note'));
+  main.append(panel);
+  if (!complete) {
+    main.append(actions, el('p', 'Reloading or closing this tab clears your attempt.', 'review-note'));
+  }
   return panel;
 }
 
@@ -509,87 +663,92 @@ function openDialog(title, message, label, onConfirm) {
   cancelDialog.focus();
 }
 
-function confirmSubmit() {
-  const blanks = attempt.items.length - answeredCount();
-  const message = blanks
-    ? blanks + ' unanswered ' + (blanks === 1 ? 'question' : 'questions') + ' will count as incorrect.'
-    : 'You have answered every question.';
-  openDialog('Submit your quiz?', message, 'Submit quiz', results);
-}
-
 function isCorrect(question, answer) {
   return question.correct.length === answer.length && question.correct.every((choice) => answer.includes(choice));
 }
 
-function answerList(question, indices) {
-  if (!indices.length) return el('p', 'Not answered');
-  const list = el('ul');
-  list.append(...indices.map((index) => el('li', question.choices[index])));
-  return list;
+function answerFeedback(question, outcome) {
+  const feedback = el('section', undefined, 'answer-feedback answer-' + outcome);
+  const heading = el('h2', outcomeLabels[outcome]);
+  heading.id = 'answer-outcome';
+  heading.tabIndex = -1;
+  const explanation = el('p', question.explanation);
+  explanation.id = 'answer-explanation';
+  heading.setAttribute('aria-describedby', explanation.id);
+  feedback.append(heading);
+  if (outcome === 'skipped') feedback.append(el('p', 'You did not submit an answer.'));
+  explanation.prepend(el('strong', 'Explanation: '));
+  feedback.append(explanation);
+
+  const evidence = el('details', undefined, 'result-evidence');
+  const file = el('p');
+  file.append(el('code', question.evidence.file));
+  const version = el('p', 'Recorded version: ');
+  version.append(el('code', 'sha256:… (illustrative)'));
+  evidence.append(
+    el('summary', 'Source evidence'),
+    file,
+    el('p', question.evidence.location),
+    version,
+    el('p', 'Freshness unchecked. Open the original document outside this app.'),
+  );
+  feedback.append(evidence);
+  return feedback;
 }
 
-function results() {
-  attempt.submitted = true;
-  preview.value = 'results';
-  const { title, items, answers } = attempt;
+function showSummary(reviewedIndex) {
+  attempt.complete = true;
+  preview.value = 'summary';
+  const { title, items, outcomes } = attempt;
   const topics = new Set(items.map(({ topic }) => topic));
   const mixed = topics.size > 1;
   const { product, audience, contentVersion } = items[0].topic;
   const context = mixed ? title + ' · ' + topics.size + ' topics' :
     [title, product, audience, 'Version ' + contentVersion].join(' · ');
-  const correct = items.filter(({ question }, index) => isCorrect(question, answers[index])).length;
+  const correct = outcomes.filter((outcome) => outcome === 'correct').length;
   const score = el('p', undefined, 'result-score');
   score.id = 'result-score';
-  score.append(el('strong', correct + ' of ' + items.length), ' questions correct');
-  const heading = el('h1', 'Quiz results');
+  score.append(el('strong', correct + '/' + items.length), ' questions correct');
+  const heading = el('h1', 'Practice summary');
   heading.tabIndex = -1;
   heading.setAttribute('aria-describedby', score.id);
   const review = el('div', undefined, 'quiz-results');
-  const detailsList = el('div');
+  const questions = el('details', undefined, 'summary-review');
+  questions.open = reviewedIndex !== undefined;
+  const toggle = el('summary');
+  const updateToggle = () => {
+    toggle.textContent = questions.open ? 'Hide questions' : 'Show questions';
+  };
+  updateToggle();
+  questions.ontoggle = updateToggle;
+  const table = el('table', undefined, 'summary-table');
+  table.setAttribute('aria-label', 'Review questions');
+  questions.append(toggle, table);
+  const tableHeading = table.createTHead().insertRow();
+  for (const label of ['No.', 'Question', 'Result']) {
+    const column = el('th', label);
+    column.scope = 'col';
+    tableHeading.append(column);
+  }
+  const body = table.createTBody();
+  let returnFocus = heading;
   review.append(
     heading,
     el('p', context, 'result-context'),
     score,
-    el('p', 'Practice result · This attempt is not saved'),
-    el('h2', 'Review your answers'),
-    detailsList,
+    questions,
   );
 
   items.forEach(({ topic, question }, index) => {
-    const correct = isCorrect(question, answers[index]);
-    const details = el('details', undefined, 'result-detail');
-    details.open = !correct;
-    const summary = el('summary');
-    summary.append(el('strong', correct ? 'Correct' : 'Incorrect'), el('span', question.prompt));
-    const body = el('div', undefined, 'result-detail-content');
-    if (mixed) body.append(el('p', topic.title, 'result-topic'));
-
-    const answerColumns = el('div', undefined, 'result-answers');
-    const selected = el('section');
-    selected.append(el('h3', 'Your answer'), answerList(question, answers[index]));
-    const expected = el('section');
-    expected.append(el('h3', 'Correct answer'), answerList(question, question.correct));
-    answerColumns.append(selected, expected);
-
-    const explanation = el('section');
-    explanation.append(el('h3', 'Explanation'), el('p', question.explanation));
-    const evidence = el('section', undefined, 'result-evidence');
-    const references = el('ul');
-    const reference = el('li');
-    const path = el('p');
-    path.append(el('code', question.evidence.file));
-    const version = el('p', 'Recorded version: ');
-    version.append(el('code', 'sha256:… (illustrative)'));
-    reference.append(path, el('p', question.evidence.location), version);
-    references.append(reference);
-    evidence.append(
-      el('h3', 'Source evidence'),
-      el('p', 'Freshness unchecked. Open the original document outside this app.'),
-      references,
-    );
-    body.append(answerColumns, explanation, evidence);
-    details.append(summary, body);
-    detailsList.append(details);
+    const outcome = outcomes[index] || 'skipped';
+    const row = body.insertRow();
+    row.insertCell().textContent = index + 1;
+    const questionCell = row.insertCell();
+    const questionButton = action(question.prompt, () => goToQuestion(index), 'text-action summary-question');
+    questionCell.append(questionButton);
+    if (mixed) questionCell.append(el('span', topic.title, 'summary-topic'));
+    row.insertCell().append(el('span', outcomeLabels[outcome], 'summary-outcome answer-' + outcome));
+    if (reviewedIndex === index) returnFocus = questionButton;
   });
 
   main.replaceChildren(
@@ -597,7 +756,7 @@ function results() {
     review,
     action('Try again', () => startAttempt(title, items), 'primary retake-action'),
   );
-  heading.focus();
+  returnFocus.focus();
 }
 
 function state(kind) {
@@ -622,6 +781,8 @@ function state(kind) {
   moveFocus();
 }
 
+const questionPreviews = ['question', 'multiple', 'feedback', 'correct'];
+
 preview.onchange = () => {
   const screen = preview.value;
   if (screen === 'catalogue') {
@@ -632,15 +793,25 @@ preview.onchange = () => {
     openCustomPractice();
   } else if (screen === 'all') {
     startQuickPractice('All topics', datasets);
-  } else if (['question', 'multiple', 'results'].includes(screen)) {
+  } else if (screen === 'summary') {
+    startQuickPractice('All topics', datasets);
+    attempt.answers = [[0], [0, 1], [1], [0, 1], [], [0, 2]];
+    attempt.outcomes = attempt.items.map(({ question }, index) => {
+      const answer = attempt.answers[index];
+      if (answer.length === 0) return null;
+      return isCorrect(question, answer) ? 'correct' : 'incorrect';
+    });
+    showSummary();
+  } else if (questionPreviews.includes(screen)) {
     const topic = datasets.at(-1);
     startAttempt(topic.title, questionsFrom(topic));
-    attempt.answers = [[0], [0, 1]];
-    if (screen === 'results') {
-      results();
-      main.querySelector('details:last-child').open = true;
+    if (screen === 'question') return;
+    attempt.answers = [[0], screen === 'feedback' ? [0, 2] : [0, 1]];
+    attempt.outcomes[0] = 'correct';
+    if (screen !== 'multiple') {
+      attempt.outcomes[1] = screen === 'feedback' ? 'incorrect' : 'correct';
     }
-    else goToQuestion(screen === 'multiple' ? 1 : 0);
+    goToQuestion(1);
   } else {
     state(screen);
   }
@@ -675,8 +846,9 @@ function retainDialogFocus(event) {
 modal.addEventListener('keydown', retainDialogFocus);
 practice.addEventListener('keydown', retainDialogFocus);
 
-const startingScreen = window.location.hash.slice(1);
-if (['custom', 'all', 'question', 'multiple', 'results'].includes(startingScreen)) {
+const hash = window.location.hash.slice(1);
+const startingScreen = hash === 'results' ? 'summary' : hash;
+if (['custom', 'all', 'summary', ...questionPreviews].includes(startingScreen)) {
   preview.value = startingScreen;
   preview.onchange();
 } else catalogue();

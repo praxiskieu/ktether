@@ -1,35 +1,39 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="390" height="844" viewBox="0 0 390 844" role="img" aria-labelledby="title">
-  <title id="title">Mobile retry procedure question</title>
-  <rect x="0" y="0" width="390" height="844" rx="0" fill="#fff"/>
-  <rect x="0" y="0" width="390" height="58" rx="0" fill="rgb(17, 17, 17)"/>
-  <text x="20" y="15.8" font-family="Arial, Helvetica, sans-serif" font-size="23px" font-weight="700" fill="rgb(255, 255, 255)" dominant-baseline="text-before-edge" xml:space="preserve">Ktether</text>
-  <text x="20" y="99.2" font-family="Arial, Helvetica, sans-serif" font-size="14px" font-weight="700" fill="rgb(24, 90, 219)" dominant-baseline="text-before-edge" xml:space="preserve">All quizzes</text>
-  <text x="20" y="147" font-family="Arial, Helvetica, sans-serif" font-size="27px" font-weight="700" fill="rgb(17, 17, 17)" dominant-baseline="text-before-edge" xml:space="preserve">Retry procedure</text>
-  <path d="M20 202.9 L370 202.9" stroke="rgb(221, 221, 221)"/>
-  <rect x="20" y="221.4" width="350" height="4" rx="2" fill="#ddd"/>
-  <rect x="20" y="221.4" width="350" height="4" rx="2" fill="#185adb"/>
-  <text x="20" y="237.4" font-family="Arial, Helvetica, sans-serif" font-size="14px" font-weight="400" fill="rgb(85, 85, 85)" dominant-baseline="text-before-edge" xml:space="preserve">Question 2 of 2</text>
-  <text x="268" y="237.4" font-family="Arial, Helvetica, sans-serif" font-size="14px" font-weight="400" fill="rgb(85, 85, 85)" dominant-baseline="text-before-edge" xml:space="preserve">2 of 2 answered</text>
-  <text x="20" y="270.4" font-family="Arial, Helvetica, sans-serif" font-size="14px" font-weight="700" fill="rgb(85, 85, 85)" dominant-baseline="text-before-edge" xml:space="preserve">Multiple answer</text>
-  <text x="20" y="303.4" font-family="Arial, Helvetica, sans-serif" font-size="21px" font-weight="700" fill="rgb(17, 17, 17)" dominant-baseline="text-before-edge" xml:space="preserve">Which actions does the runbook</text>
-  <text x="20" y="330.7" font-family="Arial, Helvetica, sans-serif" font-size="21px" font-weight="700" fill="rgb(17, 17, 17)" dominant-baseline="text-before-edge" xml:space="preserve">call for before retrying?</text>
-  <text x="20" y="367" font-family="Arial, Helvetica, sans-serif" font-size="16px" font-weight="400" fill="rgb(85, 85, 85)" dominant-baseline="text-before-edge" xml:space="preserve">Select all that apply.</text>
-  <rect x="20.5" y="400.5" width="349" height="49" rx="4" fill="rgb(241, 245, 255)" stroke="rgb(24, 90, 219)"/>
-  <rect x="33" y="417" width="13" height="13" rx="2" fill="#185adb" stroke="#185adb"/>
-  <path d="M35.9 423.7 L38.6 426.3" stroke="#fff"/>
-  <path d="M38.6 426.3 L43.4 420.6" stroke="#fff"/>
-  <text x="58" y="416" font-family="Arial, Helvetica, sans-serif" font-size="16px" font-weight="400" fill="rgb(17, 17, 17)" dominant-baseline="text-before-edge" xml:space="preserve">Check the previous attempt</text>
-  <rect x="20.5" y="458.5" width="349" height="49" rx="4" fill="rgb(241, 245, 255)" stroke="rgb(24, 90, 219)"/>
-  <rect x="33" y="475" width="13" height="13" rx="2" fill="#185adb" stroke="#185adb"/>
-  <path d="M35.9 481.7 L38.6 484.3" stroke="#fff"/>
-  <path d="M38.6 484.3 L43.4 478.6" stroke="#fff"/>
-  <text x="58" y="474" font-family="Arial, Helvetica, sans-serif" font-size="16px" font-weight="400" fill="rgb(17, 17, 17)" dominant-baseline="text-before-edge" xml:space="preserve">Record the failure</text>
-  <rect x="20.5" y="516.5" width="349" height="49" rx="4" fill="none" stroke="rgb(221, 221, 221)"/>
-  <rect x="33" y="533" width="13" height="13" rx="2" fill="#fff" stroke="#767676"/>
-  <text x="58" y="532" font-family="Arial, Helvetica, sans-serif" font-size="16px" font-weight="400" fill="rgb(17, 17, 17)" dominant-baseline="text-before-edge" xml:space="preserve">Discard the incident notes</text>
-  <rect x="20.5" y="590.5" width="93" height="43" rx="4" fill="rgb(255, 255, 255)" stroke="rgb(221, 221, 221)"/>
-  <text x="37" y="603.2" font-family="Arial, Helvetica, sans-serif" font-size="14px" font-weight="700" fill="rgb(17, 17, 17)" dominant-baseline="text-before-edge" xml:space="preserve">Previous</text>
-  <rect x="250.5" y="590.5" width="119" height="43" rx="4" fill="rgb(24, 90, 219)" stroke="rgb(24, 90, 219)"/>
-  <text x="269.5" y="603.2" font-family="Arial, Helvetica, sans-serif" font-size="14px" font-weight="700" fill="rgb(255, 255, 255)" dominant-baseline="text-before-edge" xml:space="preserve">Submit quiz</text>
-  <text x="20" y="660" font-family="Arial, Helvetica, sans-serif" font-size="14px" font-weight="400" fill="rgb(85, 85, 85)" dominant-baseline="text-before-edge" xml:space="preserve">Reloading or closing this tab clears your attempt.</text>
+  <title id="title">Mobile question ready for answer submission</title>
+  <rect x="0" y="0" width="390" height="844" fill="#fff"/>
+  <g font-family="Arial, Helvetica, sans-serif" dominant-baseline="text-before-edge" xml:space="preserve">
+    <rect x="0" y="0" width="390" height="58" fill="rgb(17, 17, 17)"/>
+    <text x="20" y="15.8" font-size="23" font-weight="700" fill="rgb(255, 255, 255)">Ktether</text>
+    <text x="20" y="99.2" font-size="14" font-weight="700" fill="rgb(24, 90, 219)" text-decoration="underline">All quizzes</text>
+    <text x="20" y="147" font-size="27" font-weight="700" fill="rgb(17, 17, 17)">Retry procedure</text>
+    <path d="M20 202.9 L370 202.9" stroke="rgb(221, 221, 221)"/>
+    <rect x="20" y="221.4" width="350" height="4" fill="#ddd" rx="2"/>
+    <rect x="20" y="221.4" width="350" height="4" fill="#185adb" rx="2"/>
+    <text x="20" y="237.4" font-size="14" font-weight="400" fill="rgb(85, 85, 85)">Question 2 of 2</text>
+    <text x="268" y="237.4" font-size="14" font-weight="400" fill="rgb(85, 85, 85)">1 of 2 submitted</text>
+    <text x="20" y="270.4" font-size="14" font-weight="700" fill="rgb(85, 85, 85)">Multiple answer</text>
+    <text x="20" y="303.4" font-size="21" font-weight="700" fill="rgb(17, 17, 17)">Which actions does the runbook</text>
+    <text x="20" y="330.7" font-size="21" font-weight="700" fill="rgb(17, 17, 17)">call for before retrying?</text>
+    <text x="20" y="367" font-size="16" font-weight="400" fill="rgb(85, 85, 85)">Select all that apply.</text>
+    <rect x="20.5" y="400.5" width="349" height="49" fill="rgb(241, 245, 255)" rx="4" stroke="rgb(24, 90, 219)" stroke-width="1"/>
+    <rect x="33.5" y="417.5" width="12" height="12" fill="#185adb" rx="2" stroke="#185adb"/>
+    <path d="M36 424 L39 427" stroke="#fff"/>
+    <path d="M39 427 L43 421" stroke="#fff"/>
+    <text x="58" y="416" font-size="16" font-weight="400" fill="rgb(17, 17, 17)">Check the previous attempt</text>
+    <rect x="20.5" y="458.5" width="349" height="49" fill="rgb(241, 245, 255)" rx="4" stroke="rgb(24, 90, 219)" stroke-width="1"/>
+    <rect x="33.5" y="475.5" width="12" height="12" fill="#185adb" rx="2" stroke="#185adb"/>
+    <path d="M36 482 L39 485" stroke="#fff"/>
+    <path d="M39 485 L43 479" stroke="#fff"/>
+    <text x="58" y="474" font-size="16" font-weight="400" fill="rgb(17, 17, 17)">Record the failure</text>
+    <rect x="20.5" y="516.5" width="349" height="49" fill="none" rx="4" stroke="rgb(221, 221, 221)" stroke-width="1"/>
+    <rect x="33.5" y="533.5" width="12" height="12" fill="#fff" rx="2" stroke="#185adb"/>
+    <text x="58" y="532" font-size="16" font-weight="400" fill="rgb(17, 17, 17)">Discard the incident notes</text>
+    <rect x="20.5" y="590.5" width="93" height="43" fill="rgb(255, 255, 255)" rx="4" stroke="rgb(221, 221, 221)" stroke-width="1"/>
+    <text x="37" y="603.2" font-size="14" font-weight="700" fill="rgb(17, 17, 17)">Previous</text>
+    <rect x="20.5" y="646.5" width="169.5" height="43" fill="rgb(24, 90, 219)" rx="4" stroke="rgb(24, 90, 219)" stroke-width="1"/>
+    <text x="54.8" y="659.2" font-size="14" font-weight="700" fill="rgb(255, 255, 255)">Submit answer</text>
+    <rect x="203" y="646.5" width="166.5" height="43" fill="rgb(255, 255, 255)" rx="4" stroke="rgb(221, 221, 221)" stroke-width="1"/>
+    <text x="237.3" y="659.2" font-size="14" font-weight="700" fill="rgb(17, 17, 17)">View summary</text>
+    <text x="20" y="716" font-size="14" font-weight="400" fill="rgb(85, 85, 85)">Reloading or closing this tab clears your attempt.</text>
+  </g>
 </svg>
