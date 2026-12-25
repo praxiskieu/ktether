@@ -36,10 +36,20 @@ COPY --from=build /app/apps/web/dist ./apps/web/dist
 COPY --from=build /app/packages/core/dist ./packages/core/dist
 COPY --from=build /app/packages/core/schemas ./packages/core/schemas
 COPY --from=build /app/LICENSE /app/NOTICE ./
-
-RUN mkdir -p /data/published
+COPY --chown=1000:1000 published/ /data/published/
 
 USER 1000:1000
+RUN node --input-type=module -e '\
+  import { formatValidationErrors } from "@quiz/core"; \
+  import { loadPublishedPackageIndex } from "./apps/server/dist/published-package-index.js"; \
+  const { packages, diagnostics } = await loadPublishedPackageIndex(process.env.KTETHER_PUBLISHED_DIR); \
+  if (diagnostics.length || packages.size === 0) { \
+    for (const diagnostic of diagnostics) console.error(formatValidationErrors(diagnostic)); \
+    console.error("Check the reviewed exports selected in .dockerignore."); \
+    process.exitCode = 1; \
+  } else { \
+    console.log("Published quizzes in image:", packages.size); \
+  }'
 EXPOSE 4317
 
 HEALTHCHECK --interval=30s --timeout=5s CMD ["node", "-e", "fetch('http://127.0.0.1:' + process.env.PORT + '/').then(response => process.exit(response.ok ? 0 : 1), () => process.exit(1))"]

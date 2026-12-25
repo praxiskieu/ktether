@@ -19,3 +19,7 @@
 !packages/core/tsconfig.json
 !packages/core/src/**/*.ts
 !packages/core/schemas/*.json
+
+# Only reviewed exports explicitly cleared for the public deployment.
+!published/ktether-developer-50.json
+!published/ktether-frontend-developer.json

@@ -89,7 +89,7 @@ Choose one option on single-answer questions or select all that apply on multipl
 
 Open `http://127.0.0.1:4317/api/v1/quizzes` to view the JSON catalogue. It returns `[]` when there are no valid published packages. Append a quiz ID from the catalogue to the URL to retrieve its approved package.
 
-The learner app can also run in Docker. Build the root [Dockerfile](Dockerfile) and mount the folder containing approved exports. See the [Docker runbook](docs/DEPLOYMENT_RUNBOOK.md#run-the-learner-app-in-docker) for the local command and the settings for Vercel or Kubernetes.
+The learner app can also run in Docker. The root [Dockerfile](Dockerfile) includes the approved exports listed in [.dockerignore](.dockerignore). Mount your own folder of reviewed exports when you want to use different quizzes. See the [Docker runbook](docs/DEPLOYMENT_RUNBOOK.md#run-the-learner-app-in-docker) for local and hosted settings.
 
 ## Set up the CLI
 
