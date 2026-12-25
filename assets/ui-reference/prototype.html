@@ -2,61 +2,6 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ktether - KnowledgeTether | Interactive UI reference</title>
 <link rel="stylesheet" href="../../apps/web/src/styles.css">
 <style>
-  .practice-actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 12px;
-    margin-block: 0 24px;
-  }
-  .quiz-row { position: relative; }
-  .configure-topic::after { content: ""; position: absolute; inset: 0; }
-  .quiz-row:has(.configure-topic:hover) h2 { text-decoration: underline; }
-  .practice-dialog { max-height: calc(100% - 32px); overflow-y: auto; }
-  .practice-dialog .practice-intro { margin-bottom: 16px; color: var(--muted); }
-  .practice-topics { width: 100%; border-collapse: collapse; font-size: 14px; }
-  .practice-topics th, .practice-topics td {
-    padding: 8px 0;
-    border-bottom: 1px solid var(--divider);
-    vertical-align: middle;
-    text-align: start;
-  }
-  .practice-topics thead th { color: var(--muted); }
-  .practice-topics th:first-child { width: 100%; }
-  .practice-topics :is(th, td):not(:first-child) { padding-inline-start: 12px; text-align: end; }
-  .practice-topic-label { display: flex; align-items: center; gap: 8px; min-height: 44px; }
-  label.practice-topic-label { cursor: pointer; }
-  .practice-topic-label input {
-    width: 18px;
-    height: 18px;
-    flex: none;
-    margin: 0;
-    accent-color: var(--link);
-  }
-  .practice-length { margin-bottom: 16px; }
-  .practice-length label { margin-inline-end: 8px; font-weight: 700; }
-  .practice-length .practice-available { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
-  .practice-number {
-    width: 72px;
-    min-height: 44px;
-    padding: 4px;
-    border: 1px solid #767676;
-    border-radius: 4px;
-    background: #fff;
-    color: inherit;
-    font: inherit;
-  }
-  .practice-topic-share { font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .practice-percentage .practice-number { width: 48px; margin-inline-end: 2px; }
-  .practice-number::-webkit-inner-spin-button, .practice-number::-webkit-outer-spin-button { appearance: none; }
-  .practice-number { appearance: textfield; }
-  .practice-summary { margin: 16px 0 24px; }
-  .practice-dialog .practice-summary p { margin: 0; }
-  .practice-total { font-weight: 700; }
-  .practice-feedback { color: var(--muted); font-size: 14px; }
-  .practice-plan { white-space: nowrap; }
-  .practice-topic-availability { display: block; color: var(--muted); font-weight: 400; }
-  .result-detail-content .result-topic { margin-block: 4px 12px; font-size: 14px; color: var(--muted); }
   .reference {
     display: flex;
     flex-wrap: wrap;
@@ -70,11 +15,6 @@
     font-size: 14px;
   }
   .reference select { min-height: 44px; max-width: 100%; padding: 4px 8px; font: inherit; }
-  @media (max-width: 600px) {
-    .practice-actions > button { width: 100%; }
-    .practice-dialog { padding: 16px; }
-    .practice-topics :is(th, td):not(:first-child) { padding-inline-start: 8px; }
-  }
 </style>
 </head>
 <body>
@@ -102,15 +42,15 @@
   </dialog>
   <dialog class="submission-dialog practice-dialog" id="practice" aria-labelledby="practice-title" aria-describedby="practice-intro">
     <form id="practice-form" novalidate>
-      <h2 id="practice-title"></h2>
-      <p id="practice-intro" class="practice-intro"></p>
-      <div class="practice-length" id="practice-length">
+      <h2 id="practice-title">Custom practice</h2>
+      <p id="practice-intro" class="practice-intro">Set a total, then choose topics and their percentages.</p>
+      <div class="practice-length">
         <label for="practice-length-input">Total questions</label>
         <input id="practice-length-input" class="practice-number" type="number" min="1" step="1" aria-describedby="practice-available" required>
         <p id="practice-available" class="practice-available"></p>
       </div>
       <table class="practice-topics">
-        <thead><tr><th scope="col">Topic</th><th scope="col" id="practice-questions-heading">Questions</th><th scope="col">Share</th></tr></thead>
+        <thead><tr><th scope="col">Topic</th><th scope="col">Planned</th><th scope="col">Share</th></tr></thead>
         <tbody id="practice-topics"></tbody>
       </table>
       <div class="practice-summary" role="status">
@@ -268,11 +208,9 @@ const practice = document.querySelector('#practice');
 const practiceForm = document.querySelector('#practice-form');
 const cancelPractice = document.querySelector('#cancel-practice');
 const startPractice = document.querySelector('#start-practice');
-const practiceLength = document.querySelector('#practice-length');
 const practiceLengthInput = document.querySelector('#practice-length-input');
 const practiceTotal = document.querySelector('#practice-total');
 const practiceFeedback = document.querySelector('#practice-feedback');
-const formatShare = new Intl.NumberFormat('en', { style: 'percent', maximumFractionDigits: 1 });
 let confirmAction;
 let attempt;
 
@@ -318,8 +256,8 @@ function catalogue() {
   preview.value = 'catalogue';
   const actions = el('div', undefined, 'practice-actions');
   actions.append(
-    action('Practice all topics', () => openPractice('all'), 'primary'),
-    action('Custom practice', () => openPractice('custom'), 'secondary'),
+    action('Practice all topics', () => startQuickPractice('All topics', datasets), 'primary'),
+    action('Custom practice', openCustomPractice, 'secondary'),
   );
 
   const list = el('ul', undefined, 'quiz-list');
@@ -332,9 +270,9 @@ function catalogue() {
       el('p', topic.learningGoal),
       el('p', [topic.product, topic.audience, questionCount(topic.questions.length), 'Reviewed'].join(' · '), 'quiz-meta'),
     );
-    const configure = action('Customize', () => openPractice('custom', topic), 'secondary configure-topic');
-    configure.setAttribute('aria-label', 'Customize ' + topic.title);
-    row.append(description, configure);
+    const launch = action('Practice', () => startQuickPractice(topic.title, [topic]), 'secondary topic-practice');
+    launch.setAttribute('aria-label', 'Practice ' + topic.title);
+    row.append(description, launch);
     list.append(row);
   }
   main.replaceChildren(
@@ -343,6 +281,20 @@ function catalogue() {
     list,
     el('p', 'Reviewed means a human review was recorded. Reviewer identity and source freshness are unchecked.', 'review-note'),
   );
+}
+
+function startQuickPractice(title, topics) {
+  const allocations = topics.map((topic) => ({ topic, count: 0 }));
+  const available = topics.reduce((sum, topic) => sum + topic.questions.length, 0);
+  let remaining = Math.min(50, available);
+  while (remaining > 0) {
+    for (const allocation of allocations) {
+      if (allocation.count === allocation.topic.questions.length) continue;
+      allocation.count++;
+      if (--remaining === 0) break;
+    }
+  }
+  startAttempt(title, allocations.flatMap(({ topic, count }) => questionsFrom(topic, count)));
 }
 
 function allocateQuestions(total, shares) {
@@ -358,26 +310,19 @@ function allocateQuestions(total, shares) {
   return counts;
 }
 
-function practiceRow(topic, allTopics, initialTopic) {
+function practiceRow(topic) {
   const row = el('tr');
   const name = el('th');
   name.scope = 'row';
-  const topicLabel = el(allTopics ? 'span' : 'label', undefined, 'practice-topic-label');
+  const topicLabel = el('label', undefined, 'practice-topic-label');
   const topicText = el('span', topic.title);
   const questions = el('td', undefined, 'practice-plan');
   const share = el('td', undefined, 'practice-topic-share');
   name.append(topicLabel);
   row.append(name, questions, share);
-  if (allTopics) {
-    topicLabel.append(topicText);
-    questions.textContent = topic.questions.length;
-    return { topic, row, share };
-  }
-
   const toggle = el('input');
   toggle.type = 'checkbox';
   toggle.disabled = topic.questions.length === 0;
-  toggle.checked = !toggle.disabled && topic === initialTopic;
   toggle.setAttribute('aria-label', topic.title);
   topicText.append(el('small', topic.questions.length + ' available', 'practice-topic-availability'));
   topicLabel.append(toggle, topicText);
@@ -395,22 +340,13 @@ function practiceRow(topic, allTopics, initialTopic) {
   return { topic, row, toggle, percentage, questions, editor, unused };
 }
 
-function openPractice(mode, initialTopic) {
-  const allTopics = mode === 'all';
+function openCustomPractice() {
   const available = datasets.reduce((sum, topic) => sum + topic.questions.length, 0);
-  preview.value = mode;
-  document.querySelector('#practice-title').textContent = allTopics ? 'Practice all topics' : 'Custom practice';
-  document.querySelector('#practice-intro').textContent = allTopics
-    ? 'This session includes every available question.'
-    : 'Set a total, then choose topics and their percentages.';
-  practiceLength.hidden = allTopics;
-  practiceLengthInput.disabled = allTopics;
+  preview.value = 'custom';
   practiceLengthInput.value = '';
   practiceLengthInput.max = String(available);
   document.querySelector('#practice-available').textContent = questionCount(available) + ' available';
-  document.querySelector('#practice-questions-heading').textContent = allTopics ? 'Questions' : 'Planned';
-
-  const rows = datasets.map((topic) => practiceRow(topic, allTopics, initialTopic));
+  const rows = datasets.map(practiceRow);
   document.querySelector('#practice-topics').replaceChildren(...rows.map(({ row }) => row));
   practiceFeedback.textContent = '';
 
@@ -428,22 +364,13 @@ function openPractice(mode, initialTopic) {
   }
 
   function updateSummary() {
-    if (allTopics) {
-      for (const { topic, share } of rows) {
-        share.textContent = formatShare.format(available ? topic.questions.length / available : 0);
-      }
-      practiceTotal.textContent = 'Total questions: ' + available;
-      startPractice.disabled = available === 0;
-      return rows.map(({ topic }) => ({ topic, count: topic.questions.length }));
-    }
-
     const selected = selectedRows();
     const shares = selected.map(({ percentage }) => percentage.valueAsNumber);
     const assigned = shares.reduce((sum, share) => sum + (Number.isFinite(share) ? share : 0), 0);
     const wholeShares = shares.every((share) => Number.isInteger(share) && share >= 1 && share <= 100);
     const total = practiceLengthInput.valueAsNumber;
     const wholeTotal = Number.isSafeInteger(total) && total >= 1 && Number.isSafeInteger(total * 100);
-    const counts = wholeTotal && wholeShares && assigned === 100 ? allocateQuestions(total, shares) : [];
+    const counts = wholeTotal && total <= available && wholeShares && assigned === 100 ? allocateQuestions(total, shares) : [];
     const plan = selected.map(({ topic }, index) => ({ topic, count: counts[index] }));
     const byTopic = new Map(plan.map(({ topic, count }) => [topic, count]));
     for (const { topic, toggle, percentage, questions, editor, unused } of rows) {
@@ -470,7 +397,6 @@ function openPractice(mode, initialTopic) {
   }
 
   practiceForm.oninput = ({ target }) => {
-    if (allTopics) return;
     const selected = selectedRows();
     if (rows.some(({ toggle }) => toggle === target)) {
       setDefaultShares(selected);
@@ -487,16 +413,14 @@ function openPractice(mode, initialTopic) {
     event.preventDefault();
     const plan = updateSummary();
     if (startPractice.disabled) return;
-    const title = allTopics ? 'All topics' : plan.length === 1 ? plan[0].topic.title : 'Custom practice';
+    const title = plan.length === 1 ? plan[0].topic.title : 'Custom practice';
     const items = plan.flatMap(({ topic, count }) => questionsFrom(topic, count));
     practice.close();
     startAttempt(title, items);
   };
-  if (!allTopics) setDefaultShares(selectedRows());
   updateSummary();
   practice.showModal();
-  if (allTopics) cancelPractice.focus();
-  else practiceLengthInput.focus();
+  practiceLengthInput.focus();
 }
 
 function questionsFrom(topic, count = topic.questions.length) {
@@ -703,9 +627,11 @@ preview.onchange = () => {
   if (screen === 'catalogue') {
     catalogue();
     moveFocus();
-  } else if (screen === 'custom' || screen === 'all') {
+  } else if (screen === 'custom') {
     showCatalogue();
-    openPractice(screen);
+    openCustomPractice();
+  } else if (screen === 'all') {
+    startQuickPractice('All topics', datasets);
   } else if (['question', 'multiple', 'results'].includes(screen)) {
     const topic = datasets.at(-1);
     startAttempt(topic.title, questionsFrom(topic));

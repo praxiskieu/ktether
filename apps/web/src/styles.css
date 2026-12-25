@@ -85,7 +85,15 @@ h1 {
   list-style: none;
 }
 
+.practice-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-block-end: 24px;
+}
+
 .quiz-row {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
@@ -93,6 +101,16 @@ h1 {
   padding-block: 24px;
   border-bottom: 1px solid var(--divider);
   overflow-wrap: anywhere;
+}
+
+.topic-practice::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.quiz-row:has(.topic-practice:hover:not(:disabled)) h2 {
+  text-decoration: underline;
 }
 
 .quiz-row h2 {
@@ -268,6 +286,124 @@ button:disabled {
   gap: 12px;
 }
 
+.practice-dialog {
+  max-height: calc(100% - 32px);
+  overflow-y: auto;
+}
+
+.practice-dialog .practice-intro {
+  margin-bottom: 16px;
+  color: var(--muted);
+}
+
+.practice-topics {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.practice-topics th, .practice-topics td {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--divider);
+  text-align: start;
+}
+
+.practice-topics thead th {
+  color: var(--muted);
+}
+
+.practice-topics th:first-child {
+  width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.practice-topics :is(th, td):not(:first-child) {
+  padding-inline-start: 12px;
+  text-align: end;
+}
+
+.practice-topic-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+
+label.practice-topic-label {
+  cursor: pointer;
+}
+
+.practice-topic-label input {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  margin: 0;
+  accent-color: var(--link);
+}
+
+.practice-length {
+  margin-bottom: 16px;
+}
+
+.practice-length label {
+  margin-inline-end: 8px;
+  font-weight: 700;
+}
+
+.practice-length .practice-available {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.practice-number {
+  appearance: textfield;
+  width: 72px;
+  min-height: 44px;
+  padding: 4px;
+  border: 1px solid #767676;
+  border-radius: 4px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+}
+
+.practice-number::-webkit-inner-spin-button, .practice-number::-webkit-outer-spin-button {
+  appearance: none;
+}
+
+.practice-topic-share, .practice-plan {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.practice-percentage .practice-number {
+  width: 48px;
+  margin-inline-end: 8px;
+}
+
+.practice-summary {
+  margin: 16px 0 24px;
+}
+
+.practice-dialog .practice-summary p {
+  margin: 0;
+}
+
+.practice-total {
+  font-weight: 700;
+}
+
+.practice-feedback, .practice-topic-availability {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.practice-topic-availability {
+  display: block;
+  font-weight: 400;
+}
+
 .quiz-results {
   overflow-wrap: anywhere;
 }
@@ -326,6 +462,12 @@ button:disabled {
   margin: 0;
 }
 
+.result-detail-content .result-topic {
+  margin-block: 4px 12px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
 .result-detail-content ul {
   padding-inline-start: 18px;
 }
@@ -366,6 +508,9 @@ button:disabled {
   .site-header-inner { min-height: 58px; }
   .page { padding-block: 28px 36px; }
   h1 { font-size: 27px; }
+  .practice-actions > button { width: 100%; }
+  .practice-dialog { padding: 16px; }
+  .practice-topics :is(th, td):not(:first-child) { padding-inline-start: 8px; }
 
   .quiz-row {
     grid-template-columns: minmax(0, 1fr);

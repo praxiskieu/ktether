@@ -1,5 +1,7 @@
 import type { PublishedQuizPackage, QuizSummary } from "@quiz/core";
 import { useEffect, useRef, useState } from "react";
+import { PracticeDialog } from "./practice-dialog.js";
+import { questionCount, quickPracticePlan, type PracticePlan, type PracticeSession } from "./practice-plan.js";
 import { QuizAttempt } from "./quiz-attempt.js";
 
 const cataloguePath = "/api/v1/quizzes";
@@ -8,21 +10,24 @@ type Catalogue =
   | { status: "loading" | "error" }
   | { status: "ready"; quizzes: QuizSummary[] };
 
-type QuizRequest =
+type PracticeRequest =
   | { status: "idle" }
-  | { status: "loading" | "error" | "missing"; quizId: string };
+  | { status: "loading" | "error"; plan: PracticePlan }
+  | { status: "missing" | "changed" };
 
-function questionCount(count: number) {
-  return `${count} ${count === 1 ? "question" : "questions"}`;
-}
+class CatalogueChanged extends Error {}
+class QuizMissing extends Error {}
 
 export function App() {
   const [catalogue, setCatalogue] = useState<Catalogue>({ status: "loading" });
   const [catalogueRequest, setCatalogueRequest] = useState(0);
-  const [request, setRequest] = useState<QuizRequest>({ status: "idle" });
-  const [attempt, setAttempt] = useState<{ quiz: PublishedQuizPackage; key: number } | null>(null);
+  const [request, setRequest] = useState<PracticeRequest>({ status: "idle" });
+  const [customOpen, setCustomOpen] = useState(false);
+  const [session, setSession] = useState<PracticeSession | null>(null);
+  const [attemptNumber, setAttemptNumber] = useState(0);
   const main = useRef<HTMLElement>(null);
   const opening = useRef<AbortController | null>(null);
+  const customTrigger = useRef<HTMLButtonElement>(null);
   const moved = useRef(false);
 
   useEffect(() => {
@@ -47,43 +52,54 @@ export function App() {
 
   useEffect(() => {
     if (moved.current) main.current?.focus();
-  }, [attempt, request.status, catalogueRequest]);
+  }, [session, attemptNumber, request.status, catalogueRequest]);
 
   function reloadCatalogue() {
     moved.current = true;
     opening.current?.abort();
     opening.current = null;
-    setAttempt(null);
+    setSession(null);
+    setCustomOpen(false);
     setRequest({ status: "idle" });
     setCatalogue({ status: "loading" });
     setCatalogueRequest((requestId) => requestId + 1);
   }
 
-  async function startQuiz(id: string) {
+  async function startPractice(plan: PracticePlan) {
     if (opening.current) return;
+    setCustomOpen(false);
     const controller = new AbortController();
     opening.current = controller;
-    setRequest({ status: "loading", quizId: id });
+    setRequest({ status: "loading", plan });
 
     try {
-      const response = await fetch(`${cataloguePath}/${encodeURIComponent(id)}`, { signal: controller.signal });
+      const groups = await Promise.all(plan.allocations.map(async ({ quiz: summary, count }) => {
+        const response = await fetch(`${cataloguePath}/${encodeURIComponent(summary.id)}`, { signal: controller.signal });
+        if (response.status === 404) throw new QuizMissing();
+        if (!response.ok) throw new Error("Quiz request failed.");
+        const quiz: PublishedQuizPackage = await response.json();
+        if (quiz.quiz.id !== summary.id || quiz.quiz.contentVersion !== summary.contentVersion
+          || quiz.quiz.questionIds.length !== summary.questionCount) throw new CatalogueChanged();
+        const questions = new Map(quiz.questions.map((question) => [question.id, question]));
+        return quiz.quiz.questionIds.slice(0, count).map((id) => {
+          const question = questions.get(id);
+          if (!question) throw new Error("Question missing from package.");
+          return { quiz, question };
+        });
+      }));
       if (controller.signal.aborted) return;
       moved.current = true;
-      if (response.status === 404) {
-        setRequest({ status: "missing", quizId: id });
-        return;
-      }
-      if (!response.ok) throw new Error("Quiz request failed.");
-      const quiz: PublishedQuizPackage = await response.json();
-      if (controller.signal.aborted) return;
-      setAttempt((previous) => ({ quiz, key: (previous?.key ?? 0) + 1 }));
+      setSession({ title: plan.title, mixed: groups.length > 1, items: groups.flat() });
       setRequest({ status: "idle" });
-    } catch {
+    } catch (error) {
       if (!controller.signal.aborted) {
         moved.current = true;
-        setRequest({ status: "error", quizId: id });
+        if (error instanceof QuizMissing) setRequest({ status: "missing" });
+        else if (error instanceof CatalogueChanged) setRequest({ status: "changed" });
+        else setRequest({ status: "error", plan });
       }
     } finally {
+      controller.abort();
       if (opening.current === controller) opening.current = null;
     }
   }
@@ -94,27 +110,29 @@ export function App() {
       <header className="site-header">
         <div className="site-header-inner">Ktether</div>
       </header>
-      <main ref={main} id="main" className={attempt ? "page question-layout" : "page"} tabIndex={-1}>
-        {!attempt && <h1>Practice quizzes</h1>}
+      <main ref={main} id="main" className={session ? "page question-layout" : "page"} tabIndex={-1}>
+        {!session && <h1>Practice quizzes</h1>}
         {request.status === "loading" && <p role="status">Loading quiz…</p>}
         {request.status === "error" && (
           <div className="load-status">
             <p role="alert">Could not open the quiz.</p>
-            <button className="primary" onClick={() => void startQuiz(request.quizId)}>Try again</button>
+            <button className="primary" onClick={() => void startPractice(request.plan)}>Try again</button>
           </div>
         )}
-        {request.status === "missing" && (
+        {(request.status === "missing" || request.status === "changed") && (
           <div className="load-status">
-            <p role="alert">This quiz is no longer available.</p>
-            {!attempt && <button className="primary" onClick={reloadCatalogue}>Return to quiz list</button>}
+            <p role="alert">{request.status === "missing"
+              ? "A selected quiz is no longer available."
+              : "The catalogue changed while setting up practice."}</p>
+            <button className="primary" onClick={reloadCatalogue}>Return to quiz list</button>
           </div>
         )}
-        {attempt ? (
+        {session ? (
           <QuizAttempt
-            key={attempt.key}
-            quiz={attempt.quiz}
+            key={attemptNumber}
+            session={session}
             onBack={reloadCatalogue}
-            onRetake={request.status === "idle" ? () => void startQuiz(attempt.quiz.quiz.id) : undefined}
+            onRetake={() => setAttemptNumber((number) => number + 1)}
           />
         ) : (
           <>
@@ -125,7 +143,7 @@ export function App() {
                 <button className="primary" onClick={reloadCatalogue}>Try again</button>
               </div>
             )}
-            {catalogue.status === "ready" && request.status !== "missing" && (
+            {catalogue.status === "ready" && request.status !== "missing" && request.status !== "changed" && (
               catalogue.quizzes.length === 0 ? (
                 <div className="load-status">
                   <p>No quizzes available. Export a reviewed quiz to add it to the catalogue.</p>
@@ -133,7 +151,20 @@ export function App() {
                 </div>
               ) : (
                 <>
-                  <ul className="quiz-list" aria-label="Available quizzes">
+                  <div className="practice-actions">
+                    <button
+                      className="primary"
+                      disabled={request.status === "loading"}
+                      onClick={() => void startPractice(quickPracticePlan(catalogue.quizzes, "All topics"))}
+                    >Practice all topics</button>
+                    <button
+                      ref={customTrigger}
+                      className="secondary"
+                      disabled={request.status === "loading"}
+                      onClick={() => setCustomOpen(true)}
+                    >Custom practice</button>
+                  </div>
+                  <ul className="quiz-list" aria-label="Available topics">
                     {catalogue.quizzes.map((quiz) => (
                       <li className="quiz-row" key={quiz.id}>
                         <div>
@@ -144,17 +175,27 @@ export function App() {
                           </p>
                         </div>
                         <button
-                          className="primary"
-                          aria-label={`Start quiz: ${quiz.title}`}
+                          className="secondary topic-practice"
+                          aria-label={`Practice ${quiz.title}`}
                           disabled={request.status === "loading"}
-                          onClick={() => void startQuiz(quiz.id)}
+                          onClick={() => void startPractice(quickPracticePlan([quiz], quiz.title))}
                         >
-                          Start quiz
+                          Practice
                         </button>
                       </li>
                     ))}
                   </ul>
                   <p className="review-note">Reviewed means a human review was recorded. Reviewer identity and source freshness are unchecked.</p>
+                  {customOpen && (
+                    <PracticeDialog
+                      quizzes={catalogue.quizzes}
+                      onStart={(plan) => void startPractice(plan)}
+                      onCancel={() => {
+                        setCustomOpen(false);
+                        customTrigger.current?.focus();
+                      }}
+                    />
+                  )}
                 </>
               )
             )}

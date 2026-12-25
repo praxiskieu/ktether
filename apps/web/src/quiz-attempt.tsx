@@ -1,17 +1,18 @@
-import { isCorrectAnswer, type PublishedQuizPackage } from "@quiz/core";
+import { isCorrectAnswer } from "@quiz/core";
 import { useEffect, useId, useRef, useState } from "react";
 import { ConfirmationDialog } from "./confirmation-dialog.js";
+import type { PracticeSession } from "./practice-plan.js";
 import { QuizResults, type SubmittedAnswer } from "./quiz-results.js";
 
 interface QuizAttemptProps {
-  quiz: PublishedQuizPackage;
+  session: PracticeSession;
   onBack: () => void;
-  onRetake?: () => void;
+  onRetake: () => void;
 }
 
-export function QuizAttempt({ quiz, onBack, onRetake }: QuizAttemptProps) {
+export function QuizAttempt({ session, onBack, onRetake }: QuizAttemptProps) {
   const [position, setPosition] = useState(0);
-  const [selections, setSelections] = useState<ReadonlyMap<string, readonly string[]>>(() => new Map());
+  const [selections, setSelections] = useState<ReadonlyMap<number, readonly string[]>>(() => new Map());
   const [result, setResult] = useState<readonly SubmittedAnswer[] | null>(null);
   const [confirmation, setConfirmation] = useState<"leave" | "submit" | null>(null);
   const questionPanel = useRef<HTMLElement>(null);
@@ -21,11 +22,11 @@ export function QuizAttempt({ quiz, onBack, onRetake }: QuizAttemptProps) {
   const groupId = useId();
   const progressId = `${groupId}-progress`;
   const hintId = `${groupId}-hint`;
-  const { questionIds, title } = quiz.quiz;
-  const total = questionIds.length;
+  const { items, title, mixed } = session;
+  const total = items.length;
   const answered = selections.size;
   const unanswered = total - answered;
-  const question = quiz.questions.find(({ id }) => id === questionIds[position]);
+  const item = items[position];
 
   useEffect(() => {
     if (hasNavigated.current) questionPanel.current?.focus();
@@ -35,46 +36,45 @@ export function QuizAttempt({ quiz, onBack, onRetake }: QuizAttemptProps) {
     return (
       <>
         <button className="text-action" onClick={onBack}>All quizzes</button>
-        <QuizResults quiz={quiz} answers={result} />
-        {onRetake && <button className="primary retake-action" onClick={onRetake}>Try again</button>}
+        <QuizResults session={session} answers={result} />
+        <button className="primary retake-action" onClick={onRetake}>Try again</button>
       </>
     );
   }
 
-  if (!question) return <p role="alert">Could not open this question.</p>;
+  if (!item) return <p role="alert">Could not open this question.</p>;
+  const { question, quiz } = item;
 
   function navigate(offset: number) {
     hasNavigated.current = true;
-    setPosition((current) => Math.max(0, Math.min(current + offset, questionIds.length - 1)));
+    setPosition((current) => Math.max(0, Math.min(current + offset, total - 1)));
   }
 
-  const questionId = question.id;
   const singleAnswer = question.type === "single_answer";
-  const selected = selections.get(questionId) ?? [];
+  const selected = selections.get(position) ?? [];
 
   function selectChoice(choiceId: string, checked: boolean) {
     setSelections((previous) => {
-      if (singleAnswer) return new Map(previous).set(questionId, [choiceId]);
+      if (singleAnswer) return new Map(previous).set(position, [choiceId]);
 
-      const choices = new Set(previous.get(questionId));
+      const choices = new Set(previous.get(position));
       if (checked) choices.add(choiceId);
       else choices.delete(choiceId);
 
       const updated = new Map(previous);
-      if (choices.size > 0) updated.set(questionId, [...choices]);
-      else updated.delete(questionId);
+      if (choices.size > 0) updated.set(position, [...choices]);
+      else updated.delete(position);
       return updated;
     });
   }
 
   function confirmSubmission() {
     setConfirmation(null);
-    setResult((previous) => previous ?? Object.freeze(quiz.questions.map((answer) => {
-      const selectedChoiceIds = Object.freeze([...(selections.get(answer.id) ?? [])]);
+    setResult((previous) => previous ?? Object.freeze(items.map(({ question }, index) => {
+      const selectedChoiceIds = Object.freeze([...(selections.get(index) ?? [])]);
       return Object.freeze({
-        questionId: answer.id,
         selectedChoiceIds,
-        correct: isCorrectAnswer(answer, selectedChoiceIds),
+        correct: isCorrectAnswer(question, selectedChoiceIds),
       });
     })));
   }
@@ -95,8 +95,10 @@ export function QuizAttempt({ quiz, onBack, onRetake }: QuizAttemptProps) {
           <span id={progressId}>Question {position + 1} of {total}</span>
           <span aria-live="polite">{answered} of {total} answered</span>
         </div>
-        <p className="question-type">{singleAnswer ? "Single answer" : "Multiple answer"}</p>
-        <fieldset key={questionId} className="answer-fieldset" aria-describedby={hintId}>
+        <p className="question-type">
+          {mixed && <>{quiz.quiz.title} · </>}{singleAnswer ? "Single answer" : "Multiple answer"}
+        </p>
+        <fieldset key={position} className="answer-fieldset" aria-describedby={hintId}>
           <legend className="question-prompt">{question.prompt}</legend>
           <p className="answer-hint" id={hintId}>
             {singleAnswer ? "Choose one answer." : "Select all that apply."}

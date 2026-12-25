@@ -445,8 +445,8 @@ Continue with **MVP-019** after provider-independent authoring instructions. The
 - [x] **Status:** Complete.
 - **Owner:** Developer
 - **Description:** Build the Practice quizzes page as flat rows using the approved catalogue reference.
-- **DoD:** Each row shows title, product/audience context, learning goal, question count, and a Start quiz action; reviewed status is descriptive, not authenticated identity or current freshness; selecting a quiz loads its validated package once; no hero, decorative card grid, or sample-only data is shipped.
-- **Example:** Reliable retries appears as a text row with its goal, Platform engineering, question count, and a blue Start quiz button.
+- **DoD:** Each row shows title, product and audience, learning goal, question count, reviewed status, and a Practice action. Practice all topics and the row action start up to 50 questions immediately. Custom practice opens setup for the total and topic percentages. Starting practice loads each selected validated package once.
+- **Example:** Select Practice on Reliable retries to begin its available questions, up to 50.
 - **Dependencies:** [MVP-030](#mvp-030), [MVP-031](#mvp-031), [MVP-061](#mvp-061)
 - **References:** [UI design guide](../assets/ui-reference/README.md), [Catalogue screen](../assets/ui-reference/01-catalogue.svg), [User journeys](USER_JOURNEYS.md), [API contract](API_AND_DATA_CONTRACTS.md)
 - **Completion evidence:** `npm run check` passed all 247 tests. Chromium against the production server showed live synthetic catalogue fields in flat rows, loaded one approved package with a single detail request from the keyboard, returned to the catalogue, and showed the empty state after withdrawal and reload.
@@ -545,7 +545,7 @@ Continue with **MVP-019** after provider-independent authoring instructions. The
 - **Example:** When the catalogue request fails, Try again retries that request; a successful empty response shows No quizzes available.
 - **Dependencies:** [MVP-034](#mvp-034), [MVP-031](#mvp-031)
 - **References:** [Prototype state previews](../assets/ui-reference/prototype.html), [API contract](API_AND_DATA_CONTRACTS.md)
-- **Completion evidence:** The Chromium suite observed loading for pending requests, catalogue and quiz error recovery through the real API, return to the list after a withdrawal, and reload from an empty catalogue. A failed retake preserved the loaded result until a retry succeeded.
+- **Completion evidence:** The Chromium suite observes loading for pending requests, catalogue and quiz error recovery through the real API, return to the list after a withdrawal or version change, and reload from an empty catalogue.
 
 <a id="mvp-063"></a>
 ### MVP-063 — Confirm leaving an attempt and reset on retake
@@ -553,11 +553,11 @@ Continue with **MVP-019** after provider-independent authoring instructions. The
 - [x] **Status:** Complete.
 - **Owner:** Developer
 - **Description:** Wire the header/All quizzes navigation and Try again result action to the approved in-memory lifecycle.
-- **DoD:** In-app navigation away from an answered, unsubmitted attempt asks before discarding; cancellation preserves selections and current question; confirmation clears the attempt and returns to the list; Try again starts at question one with blank choices and cleared result; a new attempt loads one package version; reload/close limitations are stated without promising recovery or storage.
+- **DoD:** Leaving an answered, unsubmitted attempt requires confirmation. Cancelling preserves selections and the current question. Confirming clears the attempt and returns to the list. Try again starts the loaded question set from question one with blank choices. Starting from the catalogue loads the current package versions.
 - **Example:** Clicking All quizzes after selecting an answer offers a leave confirmation; cancelling keeps the answer, while Try again after results starts a fresh quiz.
 - **Dependencies:** [MVP-037](#mvp-037), [MVP-038](#mvp-038)
 - **References:** [UI design guide](../assets/ui-reference/README.md), [Interactive prototype](../assets/ui-reference/prototype.html), [API contract](API_AND_DATA_CONTRACTS.md)
-- **Completion evidence:** Chromium verified that cancelling the leave dialog preserves the current question, selections, and focus. Confirming returns to the catalogue. Retake fetches the package once, clears the result and selections, and starts from question one.
+- **Completion evidence:** Chromium covers cancellation and confirmation of the leave dialog. Retake clears the result and selections and starts from question one with the same loaded questions.
 
 <a id="mvp-064"></a>
 ### MVP-064 — Check visual parity on desktop and mobile
@@ -665,7 +665,7 @@ Continue with **MVP-019** after provider-independent authoring instructions. The
 - [ ] **Status:** Protocol and template prepared. MVP-047 release-target walkthroughs pending.
 - **Owner:** Pilot coordinator
 - **Description:** Create a repeatable two-week trial script and measurement sheet.
-- **DoD:** Template captures installation/generation time, review minutes, rejected/accepted counts, completion, evidence finding, and safety failures; defines six learner sessions and median calculation; script follows Practice quizzes → Start quiz → answers → confirmation → results/evidence with desktop and phone-width observation; contains no real source bodies.
+- **DoD:** Template captures installation/generation time, review minutes, rejected/accepted counts, completion, evidence finding, and safety failures; defines six learner sessions and median calculation; script follows Practice quizzes → Practice → answers → confirmation → results/evidence with desktop and phone-width observation; contains no real source bodies.
 - **Example:** A session records whether a learner located evidence without assistance.
 - **Dependencies:** [MVP-047](#mvp-047)
 - **References:** [Review decisions](MVP_REVIEW_DECISIONS.md), [Test plan](TEST_PLAN.md), [UI design guide](../assets/ui-reference/README.md)

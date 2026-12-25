@@ -46,9 +46,10 @@ export const test = base.extend<{ learner: LearnerFixture }>({
         for (const question of version.questions) {
           question.review.contentDigest = computeReviewedContentDigest(version, question.id);
         }
-        const temporary = join(published, "browser-test.tmp");
+        const target = version.quiz.id === quiz.quiz.id ? file : join(published, `${version.quiz.id}.json`);
+        const temporary = `${target}.tmp`;
         await writeFile(temporary, JSON.stringify(version));
-        await rename(temporary, file);
+        await rename(temporary, target);
       };
       await publish(quiz);
 

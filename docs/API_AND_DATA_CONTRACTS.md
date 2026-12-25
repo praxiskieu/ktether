@@ -191,6 +191,8 @@ Use the loopback address and port printed at startup. The server requires a sing
 
 The MVP has no `POST` endpoint. The browser keeps the current answers in memory for the attempt and uses `isCorrectAnswer(question, selectedChoiceIds)` from `@quiz/core`. A single-answer response must select the one correct ID. A multiple-answer response must select every correct ID exactly once in any order. Blank, partial, duplicate, or extra selections count as incorrect. Show the correct answers, explanations, and source references after submission. The browser does not send attempt results to the server.
 
+Practice uses the same read-only endpoints. The browser builds a plan from catalogue counts, fetches each selected package, then checks the loaded ID, version, and question count against the plan. Quick practice takes up to 50 questions from one topic or distributes up to 50 across topics as evenly as availability allows. Custom practice uses the learner's total and topic percentages. If a selected package changes or disappears before loading, the learner reloads the catalogue and starts again. The attempt uses the selected questions in catalogue and package order. It keeps each question paired with its original package for evidence and retains the loaded question set on retake.
+
 ## Validation before export
 
 1. Parse the JSON and check the supported `schemaVersion`.

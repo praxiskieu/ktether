@@ -80,7 +80,7 @@ Check the intended operating-system user's access to local working files. A shar
 
 Run `npx playwright install chromium` and `npm run test:e2e` for the desktop and 390 px Chromium acceptance suite. It starts the built server on loopback with isolated synthetic packages. The suite exercises retry requests against the actual endpoints after an injected transport failure and replaces a synthetic package atomically during an open attempt. Screenshots of the catalogue, questions, results, and status states are saved in `test-results/`.
 
-The visual review uses those screenshots at 1440 px and 390 px and checks the gutter change at 600 px. On narrow screens, the Start quiz action sits below the row text and the results columns stack. Loading and error messages sit within the catalogue shell. Long evidence paths wrap, and the retake action remains within the page width.
+The visual review uses those screenshots at 1440 px and 390 px and checks the gutter change at 600 px. On narrow screens, the Home practice actions stack, **Practice** sits below the row text, and the results columns stack. Loading and error messages sit within the catalogue shell. Long evidence paths wrap, and the retake action remains within the page width.
 
 | ID | Scenario | Expected result |
 | --- | --- | --- |
@@ -91,6 +91,9 @@ The visual review uses those screenshots at 1440 px and 390 px and checks the gu
 | U5 | Call `GET /api/v1/quizzes` and `GET /api/v1/quizzes/{quizId}`. | The list contains only valid exported quizzes; detail returns the approved JSON. An unknown ID returns the documented `404`. |
 | U6 | Submit a quiz, then inspect server requests and attempt storage. | Scoring happens in the browser; no answer submission API or shared attempt record exists. |
 | U7 | Export a new quiz version while an attempt is open, then start another attempt after reload. | The first attempt uses its loaded version; the new attempt shows the new version. |
+| U8 | Start practice from the Home action or a topic row. | Both start immediately with up to 50 questions. The all-topic session redistributes unused places from smaller topics, presents questions in catalogue order, and keeps selections and evidence independent when question IDs match. |
+| U9 | Set a custom total of 50 and use 30% and 70% across two topics with sufficient questions. | The dialog plans 15 and 35 questions. Invalid totals, percentages, and per-topic counts prevent starting. Equal allocation remainders are resolved in catalogue order. |
+| U10 | Publish a new version after opening setup, or retake after submission. | A changed catalogue requires a fresh plan. Retake clears selections and uses the same loaded questions. |
 
 Correct answer IDs are present in the browser's approved JSON. The test checks that the UI waits until submission to **display** them; it does not treat them as secret from a person inspecting the browser.
 
@@ -98,7 +101,7 @@ Correct answer IDs are present in the browser's approved JSON. The test checks t
 
 Use the production server and a synthetic published quiz with both question types, literal HTML in a choice, a literal script tag in a prompt or explanation, and a long recorded source path.
 
-1. Use Tab and Enter from the catalogue to activate **Skip to content** and **Start quiz**. Complete a single-answer question with Space and the arrow keys, and a multiple-answer question with Tab and Space. Check labelled groups, visible focus, and 44 px action targets, including the full radio and checkbox rows.
+1. Use Tab and Enter from the catalogue to activate **Skip to content** and start **Practice all topics** or a topic's **Practice** action. Open **Custom practice** from Home and check that focus stays in the setup dialog and returns to the trigger on Escape. Complete a single-answer question with Space and the arrow keys, and a multiple-answer question with Tab and Space. Check labelled groups, visible focus, and 44 px action targets, including the full radio and checkbox rows.
 2. On the last question, open **Submit quiz**. Verify Tab and Shift+Tab cycle between the dialog controls. Press Escape and confirm focus returns to **Submit quiz** and selections are retained. Reopen and confirm using the keyboard.
 3. Check that focus moves to **Quiz results** and the accessibility tree associates the heading with the score. Expand a result using the keyboard and check that correctness has a text label. Check that the synthetic markup appears literally, creates no HTML elements, and executes no script.
 4. Repeat at a 390 px viewport and at 200% browser zoom. Check that the catalogue, question, dialog, and long evidence path fit without horizontal page scrolling.

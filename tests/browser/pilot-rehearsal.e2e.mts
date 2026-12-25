@@ -48,7 +48,7 @@ for (const { team, quizId, desktop, narrow } of topics) {
 
     await page.goto(demoUrl);
     await expect(page.getByRole("heading", { name: "Practice quizzes" })).toBeVisible();
-    await page.getByRole("button", { name: `Start quiz: ${quiz.quiz.title}` }).click();
+    await page.getByRole("button", { name: `Practice ${quiz.quiz.title}` }).click();
     for (const [index, question] of quiz.questions.entries()) {
       if (index > 0) await page.getByRole("button", { name: "Next" }).click();
       for (const { text } of question.choices.filter(({ id }) => question.correctChoiceIds.includes(id))) {

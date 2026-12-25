@@ -1,25 +1,22 @@
-import type { ApprovedQuestion, PublishedQuizPackage, SourceFile, SourceRoot } from "@quiz/core";
 import { useEffect, useId, useRef } from "react";
+import type { PracticeQuestion, PracticeSession } from "./practice-plan.js";
 
 export interface SubmittedAnswer {
-  readonly questionId: string;
   readonly selectedChoiceIds: readonly string[];
   readonly correct: boolean;
 }
 
 interface QuizResultsProps {
-  quiz: PublishedQuizPackage;
+  session: PracticeSession;
   answers: readonly SubmittedAnswer[];
 }
 
-interface ResultDetailProps {
-  question: ApprovedQuestion;
+interface ResultDetailProps extends PracticeQuestion {
   answer: SubmittedAnswer;
-  sources: ReadonlyMap<string, SourceFile>;
-  roots: ReadonlyMap<string, SourceRoot>;
+  mixed: boolean;
 }
 
-function ResultDetail({ question, answer, sources, roots }: ResultDetailProps) {
+function ResultDetail({ question, quiz, answer, mixed }: ResultDetailProps) {
   const choices = new Map(question.choices.map((choice) => [choice.id, choice.text]));
 
   return (
@@ -29,6 +26,7 @@ function ResultDetail({ question, answer, sources, roots }: ResultDetailProps) {
         <span>{question.prompt}</span>
       </summary>
       <div className="result-detail-content">
+        {mixed && <p className="result-topic">{quiz.quiz.title} · Version {quiz.quiz.contentVersion}</p>}
         <div className="result-answers">
           <section>
             <h3>Your answer</h3>
@@ -52,9 +50,9 @@ function ResultDetail({ question, answer, sources, roots }: ResultDetailProps) {
           <p>Freshness unchecked. Open the original document outside this app.</p>
           <ul>
             {question.sourceRefs.map((reference, index) => {
-              const source = sources.get(reference.sourceFileId);
+              const source = quiz.sourceFiles.find(({ id }) => id === reference.sourceFileId);
               if (!source) return null;
-              const root = roots.get(source.rootId);
+              const root = quiz.sourceSet.roots.find(({ id }) => id === source.rootId);
               const path = root ? `${root.path.replace(/\/+$/, "")}/${source.path}` : source.path;
               return (
                 <li key={index}>
@@ -78,31 +76,25 @@ function ResultDetail({ question, answer, sources, roots }: ResultDetailProps) {
   );
 }
 
-export function QuizResults({ quiz, answers }: QuizResultsProps) {
+export function QuizResults({ session, answers }: QuizResultsProps) {
   const heading = useRef<HTMLHeadingElement>(null);
   const scoreId = useId();
   useEffect(() => { heading.current?.focus(); }, []);
 
-  const { title, contentVersion, questionIds } = quiz.quiz;
+  const { title, items, mixed } = session;
+  const quiz = items[0]?.quiz;
   const correct = answers.filter((answer) => answer.correct).length;
-  const questions = new Map(quiz.questions.map((question) => [question.id, question]));
-  const answersById = new Map(answers.map((answer) => [answer.questionId, answer]));
-  const sources = new Map(quiz.sourceFiles.map((source) => [source.id, source]));
-  const roots = new Map(quiz.sourceSet.roots.map((root) => [root.id, root]));
 
   return (
     <div className="quiz-results">
       <h1 ref={heading} tabIndex={-1} aria-describedby={scoreId}>Quiz results</h1>
-      <p className="result-context">{title} · {quiz.topic.product} · {quiz.topic.audience} · Version {contentVersion}</p>
-      <p className="result-score" id={scoreId}><strong>{correct} of {questionIds.length}</strong> questions correct</p>
+      <p className="result-context">
+        {title}{quiz && !mixed && <> · {quiz.topic.product} · {quiz.topic.audience} · Version {quiz.quiz.contentVersion}</>}
+      </p>
+      <p className="result-score" id={scoreId}><strong>{correct} of {items.length}</strong> questions correct</p>
       <p>Practice result · This attempt is not saved</p>
       <h2>Review your answers</h2>
-      {questionIds.map((id) => {
-        const question = questions.get(id);
-        const answer = answersById.get(id);
-        if (!question || !answer) return null;
-        return <ResultDetail key={id} question={question} answer={answer} sources={sources} roots={roots} />;
-      })}
+      {items.map((item, index) => <ResultDetail key={index} {...item} answer={answers[index]} mixed={mixed} />)}
     </div>
   );
 }

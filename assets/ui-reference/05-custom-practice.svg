@@ -13,20 +13,20 @@
   <text x="244" y="267" font-family="Arial, Helvetica, sans-serif" font-size="21px" font-weight="700" fill="rgb(17, 17, 17)" dominant-baseline="text-before-edge" xml:space="preserve">Deployment rollback</text>
   <text x="244" y="303.3" font-family="Arial, Helvetica, sans-serif" font-size="16px" font-weight="400" fill="rgb(85, 85, 85)" dominant-baseline="text-before-edge" xml:space="preserve">Recognize the rollback trigger and verify recovery.</text>
   <text x="244" y="334.3" font-family="Arial, Helvetica, sans-serif" font-size="14px" font-weight="400" fill="rgb(85, 85, 85)" dominant-baseline="text-before-edge" xml:space="preserve">Synthetic checkout service · Release engineering · 2 questions · Reviewed</text>
-  <rect x="1090.5" y="287.6" width="105" height="43" rx="4" fill="rgb(255, 255, 255)" stroke="rgb(221, 221, 221)"/>
-  <text x="1107" y="300.3" font-family="Arial, Helvetica, sans-serif" font-size="14px" font-weight="700" fill="rgb(17, 17, 17)" dominant-baseline="text-before-edge" xml:space="preserve">Customize</text>
+  <rect x="1111.5" y="287.6" width="84" height="43" rx="4" fill="rgb(255, 255, 255)" stroke="rgb(221, 221, 221)"/>
+  <text x="1128" y="300.3" font-family="Arial, Helvetica, sans-serif" font-size="14px" font-weight="700" fill="rgb(17, 17, 17)" dominant-baseline="text-before-edge" xml:space="preserve">Practice</text>
   <path d="M244 515.1 L1196 515.1" stroke="rgb(221, 221, 221)"/>
   <text x="244" y="404.3" font-family="Arial, Helvetica, sans-serif" font-size="21px" font-weight="700" fill="rgb(17, 17, 17)" dominant-baseline="text-before-edge" xml:space="preserve">Incident handoff</text>
   <text x="244" y="440.6" font-family="Arial, Helvetica, sans-serif" font-size="16px" font-weight="400" fill="rgb(85, 85, 85)" dominant-baseline="text-before-edge" xml:space="preserve">Transfer incident ownership and record what the incoming responder needs.</text>
   <text x="244" y="471.6" font-family="Arial, Helvetica, sans-serif" font-size="14px" font-weight="400" fill="rgb(85, 85, 85)" dominant-baseline="text-before-edge" xml:space="preserve">Synthetic alerting service · On-call engineering · 2 questions · Reviewed</text>
-  <rect x="1090.5" y="424.9" width="105" height="43" rx="4" fill="rgb(255, 255, 255)" stroke="rgb(221, 221, 221)"/>
-  <text x="1107" y="437.6" font-family="Arial, Helvetica, sans-serif" font-size="14px" font-weight="700" fill="rgb(17, 17, 17)" dominant-baseline="text-before-edge" xml:space="preserve">Customize</text>
+  <rect x="1111.5" y="424.9" width="84" height="43" rx="4" fill="rgb(255, 255, 255)" stroke="rgb(221, 221, 221)"/>
+  <text x="1128" y="437.6" font-family="Arial, Helvetica, sans-serif" font-size="14px" font-weight="700" fill="rgb(17, 17, 17)" dominant-baseline="text-before-edge" xml:space="preserve">Practice</text>
   <path d="M244 652.4 L1196 652.4" stroke="rgb(221, 221, 221)"/>
   <text x="244" y="541.6" font-family="Arial, Helvetica, sans-serif" font-size="21px" font-weight="700" fill="rgb(17, 17, 17)" dominant-baseline="text-before-edge" xml:space="preserve">Retry procedure</text>
   <text x="244" y="577.9" font-family="Arial, Helvetica, sans-serif" font-size="16px" font-weight="400" fill="rgb(85, 85, 85)" dominant-baseline="text-before-edge" xml:space="preserve">Identify the checks and wait time before retrying.</text>
   <text x="244" y="608.9" font-family="Arial, Helvetica, sans-serif" font-size="14px" font-weight="400" fill="rgb(85, 85, 85)" dominant-baseline="text-before-edge" xml:space="preserve">Synthetic retry service · engineering · 2 questions · Reviewed</text>
-  <rect x="1090.5" y="562.2" width="105" height="43" rx="4" fill="rgb(255, 255, 255)" stroke="rgb(221, 221, 221)"/>
-  <text x="1107" y="574.9" font-family="Arial, Helvetica, sans-serif" font-size="14px" font-weight="700" fill="rgb(17, 17, 17)" dominant-baseline="text-before-edge" xml:space="preserve">Customize</text>
+  <rect x="1111.5" y="562.2" width="84" height="43" rx="4" fill="rgb(255, 255, 255)" stroke="rgb(221, 221, 221)"/>
+  <text x="1128" y="574.9" font-family="Arial, Helvetica, sans-serif" font-size="14px" font-weight="700" fill="rgb(17, 17, 17)" dominant-baseline="text-before-edge" xml:space="preserve">Practice</text>
   <text x="244" y="678.9" font-family="Arial, Helvetica, sans-serif" font-size="14px" font-weight="400" fill="rgb(85, 85, 85)" dominant-baseline="text-before-edge" xml:space="preserve">Reviewed means a human review was recorded. Reviewer identity and source freshness are unchecked.</text>
   <rect x="0" y="0" width="1440" height="1024" rx="0" fill="rgba(0, 0, 0, 0.4)"/>
   <rect x="480.5" y="237.3" width="479" height="549.5" rx="4" fill="rgb(255, 255, 255)" stroke="rgb(221, 221, 221)"/>

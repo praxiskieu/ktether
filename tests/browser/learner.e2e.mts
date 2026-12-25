@@ -15,7 +15,7 @@ function choice(page: Page, question: ApprovedQuestion, id: string) {
 }
 
 function start(page: Page, quiz: PublishedQuizPackage) {
-  return page.getByRole("button", { name: `Start quiz: ${quiz.quiz.title}` }).click();
+  return page.getByRole("button", { name: `Practice ${quiz.quiz.title}` }).click();
 }
 
 async function openSubmission(page: Page) {
@@ -96,7 +96,7 @@ test("completes, reviews and retakes a mixed quiz", async ({ page, learner }, in
   await expect(page.getByText("0 of 2 answered")).toBeVisible();
   await expect(page.getByRole("radio", { checked: true })).toHaveCount(0);
   const detailPath = `${cataloguePath}/${quiz.quiz.id}`;
-  expect(requests.filter((item) => item === `GET ${detailPath}`)).toHaveLength(2);
+  expect(requests.filter((item) => item === `GET ${detailPath}`)).toHaveLength(1);
   for (const request of requests) {
     const [method, path] = request.split(" ");
     expect(method).toBe("GET");
@@ -143,7 +143,8 @@ test("keeps the loaded version after a new publication", async ({ page, learner 
   await expect(page.getByText("Version 1", { exact: false })).toBeVisible();
   await expect(page.getByText(multiple.explanation)).toBeVisible();
   await expect(page.getByText(updated.questions[1].explanation)).toHaveCount(0);
-  await page.getByRole("button", { name: "Try again" }).click();
+  await page.getByRole("button", { name: "All quizzes" }).click();
+  await start(page, updated);
   await choice(page, single, single.correctChoiceIds[0]).check();
   await page.getByRole("button", { name: "Next" }).click();
   await (await openSubmission(page)).getByRole("button", { name: "Submit quiz" }).click();
@@ -216,9 +217,6 @@ test("recovers using the real catalogue and detail endpoints", async ({ page, le
 
   await page.getByRole("button", { name: "Next" }).click();
   await (await openSubmission(page)).getByRole("button", { name: "Submit quiz" }).click();
-  await page.route(`**${detailPath}`, (route) => route.abort(), { times: 1 });
-  await page.getByRole("button", { name: "Try again" }).click();
-  await expect(page.getByRole("alert")).toHaveText("Could not open the quiz.");
   await expect(page.getByText("0 of 2 questions correct")).toBeVisible();
   await page.getByRole("button", { name: "Try again" }).click();
   await expect(page.getByText("Question 1 of 2")).toBeVisible();
@@ -227,12 +225,12 @@ test("recovers using the real catalogue and detail endpoints", async ({ page, le
   const away = `${file}.withdrawn`;
   await rename(file, away);
   await start(page, quiz);
-  await expect(page.getByRole("alert")).toHaveText("This quiz is no longer available.");
+  await expect(page.getByRole("alert")).toHaveText("A selected quiz is no longer available.");
   await capture(page, info, "detail-missing");
   await page.getByRole("button", { name: "Return to quiz list" }).click();
   await expect(page.getByText("No quizzes available.", { exact: false })).toBeVisible();
   await capture(page, info, "catalogue-empty");
   await rename(away, file);
   await page.getByRole("button", { name: "Reload catalogue" }).click();
-  await expect(page.getByRole("button", { name: `Start quiz: ${quiz.quiz.title}` })).toBeVisible();
+  await expect(page.getByRole("button", { name: `Practice ${quiz.quiz.title}` })).toBeVisible();
 });

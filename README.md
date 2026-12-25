@@ -83,7 +83,9 @@ On a fresh checkout with no `./published` directory, `npm start` prepares three 
 
 For your own quizzes, `npm start` uses an existing `./published` directory. Use `--config ./quiz.config.json` to use the project's published path and port, or override them with `--published` and `--port`. An explicitly selected empty or missing directory yields an empty catalogue. The server validates packages at startup and on each quiz API request, and reports invalid packages in the terminal.
 
-Select **Start quiz** to load the approved package into the browser. Choose one option on single-answer questions or select all that apply on multiple-answer questions. **Previous** and **Next** preserve choices during the open attempt. On the last question, select **Submit quiz** to review the unanswered count before confirming. **Quiz results** shows the score, selected and correct answers, explanations, and recorded source locations. **Try again** starts a fresh attempt with the currently published package. The attempt stays in the current tab and source freshness is unchecked.
+**Practice all topics** starts immediately with up to 50 questions, distributed as evenly as availability allows. **Practice** on a topic row starts up to 50 questions from that topic. **Custom practice** opens the setup where you choose the total, select topics, and assign percentages that add up to 100%.
+
+Choose one option on single-answer questions or select all that apply on multiple-answer questions. **Previous** and **Next** preserve choices during the open attempt. On the last question, select **Submit quiz** to review the unanswered count before confirming. **Quiz results** shows the score, selected and correct answers, explanations, and recorded source locations. **Try again** resets your answers for the same question set. Return to **All quizzes** to start from the latest published catalogue. The attempt stays in the current tab and source freshness is unchecked.
 
 Open `http://127.0.0.1:4317/api/v1/quizzes` to view the JSON catalogue. It returns `[]` when there are no valid published packages. Append a quiz ID from the catalogue to the URL to retrieve its approved package.
 
