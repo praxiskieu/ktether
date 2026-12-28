@@ -22,7 +22,7 @@
     <text x="42" y="205.8" font-size="14" font-weight="700" fill="rgb(37, 69, 119)">Question 12 of 50</text>
     <rect x="242.5" y="192.8" width="110" height="43" fill="rgb(255, 255, 255)" rx="4" stroke="rgb(221, 221, 221)" stroke-width="1"/>
     <text x="250" y="205.5" font-size="14" font-weight="700" fill="rgb(23, 38, 61)">Flag question</text>
-    <text x="37" y="250.3" font-size="14" font-weight="700" fill="rgb(85, 85, 85)">Deployment rollback · Single answer</text>
+    <text x="37" y="250.3" font-size="14" font-weight="700" fill="rgb(85, 85, 85)">Deployment rollback</text>
     <text x="37" y="283.3" font-size="21" font-weight="700" fill="rgb(23, 38, 61)">When does the synthetic</text>
     <text x="37" y="310.6" font-size="21" font-weight="700" fill="rgb(23, 38, 61)">runbook call for a rollback?</text>
     <text x="37" y="346.9" font-size="16" font-weight="400" fill="rgb(85, 85, 85)">Choose one answer.</text>
