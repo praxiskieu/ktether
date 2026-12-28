@@ -653,6 +653,8 @@ function showQuestion() {
   return attempt.mode === 'exam' ? showExamQuestion() : showPracticeQuestion();
 }
 
+const answerCountWords = ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+
 function answerChoices(question, selected, outcome, lettered = false) {
   const single = question.type === 'single_answer';
   const choices = el('fieldset', undefined, 'answer-fieldset');
@@ -661,7 +663,9 @@ function answerChoices(question, selected, outcome, lettered = false) {
   choices.append(prompt);
   choices.disabled = Boolean(outcome) || (lettered && attempt.expired);
   if (!choices.disabled) {
-    const hint = el('p', single ? 'Choose one answer.' : 'Select all that apply.', 'answer-hint');
+    const count = question.correct.length;
+    const hintText = single ? 'Choose one answer.' : `Choose ${answerCountWords[count - 1] ?? count} answers.`;
+    const hint = el('p', hintText, 'answer-hint');
     hint.id = 'answer-hint';
     choices.setAttribute('aria-describedby', hint.id);
     choices.append(hint);

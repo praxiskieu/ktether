@@ -4,6 +4,8 @@ import type { PracticeQuestion } from "./practice-plan.js";
 export const outcomeLabels = { correct: "Correct", incorrect: "Incorrect", skipped: "Skipped" };
 export type AnswerOutcome = keyof typeof outcomeLabels;
 
+const answerCountWords = ["one", "two", "three"];
+
 interface QuestionCardProps {
   item: PracticeQuestion;
   position: number;
@@ -25,6 +27,8 @@ export function QuestionCard({
   const id = useId();
   const { question, quiz } = item;
   const single = question.type === "single_answer";
+  const answerCount = question.correctChoiceIds.length;
+  const hint = single ? "Choose one answer." : `Choose ${answerCountWords[answerCount - 1] ?? answerCount} answers.`;
 
   return (
     <section
@@ -42,7 +46,7 @@ export function QuestionCard({
       </p>
       <fieldset className="answer-fieldset" disabled={locked} aria-describedby={locked ? undefined : `${id}-hint`}>
         <legend className="question-prompt" id={`${id}-prompt`}>{question.prompt}</legend>
-        {!locked && <p className="answer-hint" id={`${id}-hint`}>{single ? "Choose one answer." : "Select all that apply."}</p>}
+        {!locked && <p className="answer-hint" id={`${id}-hint`}>{hint}</p>}
         {question.choices.map((choice, index) => {
           const checked = selected.includes(choice.id);
           const correctChoice = Boolean(outcome) && question.correctChoiceIds.includes(choice.id);

@@ -86,7 +86,7 @@ The visual review uses those screenshots at 1440 px and 390 px and checks the gu
 | --- | --- | --- |
 | U1 | Read an original local document, then open a quiz for its topic. | The learner finds the quiz without a separate learning page. |
 | U2 | Submit a correct and an incorrect single-answer response. | Each is scored correctly; the correct answer and explanation appear after submission. |
-| U3 | Submit all correct choices for a multiple-answer question; then try a partial set and a set with an extra choice. | Only the exact correct set receives credit. |
+| U3 | Open a multiple-answer question, then submit a correct, partial, or extra set of choices. | The question shows how many choices to select. Only the exact correct set receives credit. |
 | U4 | Open a source reference after a quiz. | The path and location identify the original file the learner can read outside the app. |
 | U5 | Call `GET /api/v1/quizzes` and `GET /api/v1/quizzes/{quizId}`. | The list contains only valid exported quizzes; detail returns the approved JSON. An unknown ID returns the documented `404`. |
 | U6 | Submit a quiz, then inspect server requests and attempt storage. | Scoring happens in the browser; no answer submission API or shared attempt record exists. |

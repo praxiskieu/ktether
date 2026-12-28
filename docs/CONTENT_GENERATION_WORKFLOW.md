@@ -123,6 +123,28 @@ Add `--apply` to display the candidate and record the decision after confirmatio
 
 Rejected questions stay out of the learner package. A question that needs changes remains a draft until it is corrected and reviewed again. If an approved question's answer, explanation, or evidence changes, clear its approval and request engineering review again.
 
+#### Review a batch
+
+Use `--all-drafts` to select questions that have no review decision yet. To leave a question out, add `--exclude <id>` to both commands for each excluded ID. Save the preview and independently review every selected question, answer, explanation, and evidence excerpt.
+
+```bash
+draft="./drafts/quiz.draft.json"
+config="./quiz.config.json"
+reviewer="Your Name"
+preview=$(mktemp)
+
+ktether review --input "$draft" --config "$config" \
+  --all-drafts --decision approved --reviewer "$reviewer" > "$preview"
+```
+
+After review, run the apply command in an interactive terminal and type the displayed confirmation, such as `approve 50`. Generate a new preview if the draft, decision, reviewer, or selected evidence changes. The CLI records one decision per question and saves the batch atomically.
+
+```bash
+ktether review --input "$draft" --config "$config" \
+  --all-drafts --decision approved --reviewer "$reviewer" \
+  --apply --from-preview "$preview"
+```
+
 ### 6. Validate and export
 
 Run final validation against the reviewed JSON, then publish the approved package.

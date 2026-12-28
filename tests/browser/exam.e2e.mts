@@ -83,6 +83,9 @@ test("keeps Exam answers and flags until final submission", async ({ page, learn
 test("sets proportional length and passes an 80% custom Exam", async ({ page, learner }, info) => {
   const { quiz, url } = learner;
   const other = topic(quiz, "deployment", "Deployment drills", 75);
+  const multiple = other.questions[1];
+  multiple.choices.push({ id: "d", text: "Use the incident notes for the failure record" });
+  multiple.correctChoiceIds.push("d");
   await learner.publish(other);
   await page.goto(url);
   await page.getByRole("button", { name: "Start exam", exact: true }).click();
@@ -104,6 +107,9 @@ test("sets proportional length and passes an 80% custom Exam", async ({ page, le
   await expectFullExamShell(page);
   await page.screenshot({ path: info.outputPath("exam-question.png"), fullPage: true });
   for (const question of [...other.questions.slice(0, 3), quiz.questions[0]]) {
+    if (question === multiple) {
+      await expect(page.getByRole("group", { name: question.prompt, exact: true })).toHaveAccessibleDescription("Choose three answers.");
+    }
     await correctAnswer(page, question);
     await navigation(page).getByRole("button", { name: "Next question" }).click();
   }

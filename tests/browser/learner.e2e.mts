@@ -61,6 +61,7 @@ test("completes, reviews and retakes Practice", async ({ page, learner }, info) 
   await capture(page, info, "catalogue");
 
   await start(page, quiz);
+  await expect(page.getByRole("group", { name: single.prompt, exact: true })).toHaveAccessibleDescription("Choose one answer.");
   await expect(page.getByRole("button", { name: "Previous", exact: true })).toBeDisabled();
   await expect(page.getByRole("button", { name: "Submit answer" })).toBeDisabled();
   await expect(page.getByRole("button", { name: "Next question" })).toHaveCount(0);
@@ -71,6 +72,7 @@ test("completes, reviews and retakes Practice", async ({ page, learner }, info) 
   await expect(page.getByRole("radio").first()).toBeDisabled();
   await page.getByRole("button", { name: "Next question" }).click();
 
+  await expect(page.getByRole("group", { name: multiple.prompt, exact: true })).toHaveAccessibleDescription("Choose two answers.");
   for (const id of [...multiple.correctChoiceIds].reverse()) await choice(page, multiple, id).check();
   await expect(choice(page, multiple, multiple.correctChoiceIds[0]).locator(".."))
     .toHaveCSS("background-color", "rgb(241, 245, 255)");
