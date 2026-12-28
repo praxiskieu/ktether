@@ -183,7 +183,7 @@ test("keeps the loaded version after a new publication", async ({ page, learner 
   }
 });
 
-test("confirms leaving an answered Practice attempt from the global navigation", async ({ page, learner }) => {
+test("confirms leaving an answered Practice attempt from the Ktether home button", async ({ page, learner }) => {
   const { quiz, url } = learner;
   const [single, multiple] = quiz.questions;
   await page.goto(url);
@@ -192,14 +192,15 @@ test("confirms leaving an answered Practice attempt from the global navigation",
   await submitAnswer(page);
   await page.getByRole("button", { name: "Next question" }).click();
   await choice(page, multiple, multiple.correctChoiceIds[0]).check();
-  const home = page.getByRole("button", { name: "Home", exact: true });
+  const home = page.getByRole("button", { name: "Ktether home", exact: true });
   const leave = page.getByRole("dialog", { name: "Leave this attempt?" });
   await home.click();
   await leave.getByRole("button", { name: "Keep answering" }).click();
   await expect(home).toBeFocused();
   await expect(choice(page, multiple, multiple.correctChoiceIds[0])).toBeChecked();
-  await home.click();
+  await home.press("Enter");
   await leave.getByRole("button", { name: "Leave quiz" }).click();
+  await expect(page.getByRole("heading", { name: "Practice quizzes", exact: true })).toBeVisible();
   await start(page, quiz);
   await expect(page.getByText("Question 1 of 2")).toBeVisible();
   await expect(page.getByRole("radio", { checked: true })).toHaveCount(0);

@@ -3,6 +3,13 @@
   justify-content: space-between;
   gap: 12px 24px;
 }
+.brand-home {
+  padding: 0;
+  border: 0;
+  color: inherit;
+  background: transparent;
+  font: inherit;
+}
 .primary-nav {
   display: flex;
   flex-wrap: wrap;
@@ -29,7 +36,7 @@
 }
 .primary-nav .nav-exam:hover:not(:disabled) { background: #204fae; }
 .primary-nav button:disabled { opacity: 0.55; }
-.primary-nav button:focus-visible { outline-color: #9cbbff; }
+.brand-home:focus-visible, .primary-nav button:focus-visible { outline-color: #9cbbff; }
 .nav-short { display: none; }
 @media (max-width: 650px) {
   .learner-header-inner {
@@ -39,6 +46,7 @@
     gap: 4px;
     padding-block: 8px;
   }
+  .brand-home { align-self: flex-start; }
   .primary-nav {
     justify-content: space-between;
     gap: 4px;

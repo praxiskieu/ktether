@@ -22,7 +22,7 @@ Practice uses a single-question layout designed for immediate feedback. The choi
 
 ## Interaction rules
 
-- The header contains **Home**, **Practice all topics**, **Custom practice**, and **Start exam** on every screen. Switching away from an answered practice session or an open exam asks for confirmation.
+- The header contains **Home**, **Practice all topics**, **Custom practice**, and **Start exam** on every screen. Select **Ktether** or **Home** to return to the catalogue. Switching away from an answered practice session or an open exam asks for confirmation.
 - **Practice all topics** starts immediately with up to 50 questions. Distribute questions as evenly as the topics' available counts allow, assigning extra questions in catalogue order. If there are more than 50 topics, use the first 50. Present the questions in catalogue order.
 - **Practice** and **Exam** on a topic row each start immediately with up to 50 questions from that topic. The topic exam starts its countdown immediately, based on the number of questions available.
 - **Custom practice** and **Start exam** open the same allocation controls. Enter a total, select topics, and enter a whole percentage for each. Changing the topic selection splits 100% as evenly as possible. With two topics, editing either share gives the other topic the remainder.

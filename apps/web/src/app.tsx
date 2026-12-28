@@ -145,7 +145,9 @@ export function App() {
       <a className="skip-link" href="#main">Skip to content</a>
       <header className="site-header">
         <div className="site-header-inner learner-header-inner">
-          <span>Ktether</span>
+          <button type="button" className="brand-home" aria-label="Ktether home" onClick={(event) => navigate(event.currentTarget, reloadCatalogue)}>
+            Ktether
+          </button>
           <nav className="primary-nav" aria-label="Main navigation">
             <button aria-current={!session ? "page" : undefined} onClick={(event) => navigate(event.currentTarget, reloadCatalogue)}>Home</button>
             <button

@@ -24,7 +24,7 @@
   <div class="learner-shell">
     <header class="site-header">
       <div class="site-header-inner learner-header-inner">
-        <span>Ktether</span>
+        <button type="button" id="brand-home" class="brand-home" aria-label="Ktether home">Ktether</button>
         <nav class="primary-nav" aria-label="Main navigation">
           <button type="button" id="nav-home">Home</button>
           <button type="button" id="nav-practice-all" aria-label="Practice all topics">
@@ -1153,6 +1153,7 @@ preview.onchange = () => {
 };
 
 navHome.onclick = () => navigateTo(showCatalogue);
+document.querySelector('#brand-home').onclick = navHome.onclick;
 document.querySelector('#nav-practice-all').onclick = () => navigateTo(() => startQuickPractice('All topics', datasets));
 document.querySelector('#nav-custom').onclick = () => navigateTo(() => {
   catalogue();
