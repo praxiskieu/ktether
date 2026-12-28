@@ -140,8 +140,15 @@ for (const selection of ["partial", "extra"] as const) {
     for (const id of ids) await choice(page, multiple, id).check();
     await submitAnswer(page);
     await expect(page.getByRole("heading", { name: "Incorrect", exact: true })).toBeFocused();
-    await expect(page.getByText("Correct answer", { exact: true })).toHaveCount(multiple.correctChoiceIds.length);
-    if (selection === "extra") await expect(page.getByText("Your answer · Incorrect")).toBeVisible();
+    await expect(page.locator(".answer-row.answer-correct")).toHaveCount(multiple.correctChoiceIds.length);
+    await expect(choice(page, multiple, multiple.correctChoiceIds[0])).toHaveAccessibleDescription("Correct choice.");
+    await expect(page.getByText("Correct answer", { exact: true })).toHaveCount(0);
+    await expect(page.getByText("Your answer · Incorrect", { exact: true })).toHaveCount(0);
+    if (selection === "extra") {
+      const wrong = page.locator(".answer-row.answer-incorrect input");
+      await expect(wrong).toBeChecked();
+      await expect(wrong).toHaveAccessibleDescription("Incorrect choice.");
+    }
     await page.getByRole("button", { name: "View summary" }).click();
     await expect(page.getByText("1/2 questions correct")).toBeVisible();
     await page.getByRole("button", { name: "Show questions" }).click();

@@ -670,6 +670,14 @@ function answerChoices(question, selected, outcome, lettered = false) {
     choices.setAttribute('aria-describedby', hint.id);
     choices.append(hint);
   }
+  if (outcome) {
+    const correct = el('span', 'Correct choice.');
+    const incorrect = el('span', 'Incorrect choice.');
+    correct.id = 'correct-choice';
+    incorrect.id = 'incorrect-choice';
+    correct.hidden = incorrect.hidden = true;
+    choices.append(correct, incorrect);
+  }
   question.choices.forEach((choice, choiceIndex) => {
     const label = el('label', undefined, 'answer-row');
     const input = el('input');
@@ -689,10 +697,10 @@ function answerChoices(question, selected, outcome, lettered = false) {
     const text = el('span', choice);
     if (outcome && question.correct.includes(choiceIndex)) {
       label.classList.add('answer-correct');
-      text.append(el('small', 'Correct answer', 'choice-outcome'));
+      input.setAttribute('aria-describedby', 'correct-choice');
     } else if (outcome && input.checked) {
       label.classList.add('answer-incorrect');
-      text.append(el('small', 'Your answer · Incorrect', 'choice-outcome'));
+      input.setAttribute('aria-describedby', 'incorrect-choice');
     }
 
     label.append(input);

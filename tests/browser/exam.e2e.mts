@@ -74,7 +74,10 @@ test("keeps Exam answers and flags until final submission", async ({ page, learn
   await expect(questionReview.getByRole("button", { name: "Previous question" })).toBeDisabled();
   await questionReview.getByRole("button", { name: "Next question" }).click();
   await expect(page.getByRole("heading", { name: "Skipped", exact: true })).toBeVisible();
-  await expect(page.getByText("Correct answer", { exact: true })).toHaveCount(quiz.questions[1].correctChoiceIds.length);
+  const correct = page.locator(".answer-row.answer-correct input");
+  await expect(correct).toHaveCount(quiz.questions[1].correctChoiceIds.length);
+  await expect(correct.first()).toHaveAccessibleDescription("Correct choice.");
+  await expect(page.getByText("Correct answer", { exact: true })).toHaveCount(0);
   await expect(questionReview.getByRole("button", { name: "Next question" })).toBeDisabled();
   await questionReview.getByRole("button", { name: "Back to results" }).click();
   await expect(resultReview(page).getByRole("button", { name: quiz.questions[1].prompt, exact: true })).toBeFocused();

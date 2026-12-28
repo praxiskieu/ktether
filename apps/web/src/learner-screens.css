@@ -72,12 +72,6 @@
   border-color: var(--outcome-border);
   background: var(--outcome-fill);
 }
-.choice-outcome {
-  display: block;
-  color: var(--outcome-color);
-  font-size: 14px;
-  font-weight: 700;
-}
 .answer-feedback {
   margin-block-start: 16px;
   padding: 12px 16px;

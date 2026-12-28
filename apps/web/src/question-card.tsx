@@ -47,27 +47,28 @@ export function QuestionCard({
       <fieldset className="answer-fieldset" disabled={locked} aria-describedby={locked ? undefined : `${id}-hint`}>
         <legend className="question-prompt" id={`${id}-prompt`}>{question.prompt}</legend>
         {!locked && <p className="answer-hint" id={`${id}-hint`}>{hint}</p>}
+        {outcome && <>
+          <span id={`${id}-correct-choice`} hidden>Correct choice.</span>
+          <span id={`${id}-incorrect-choice`} hidden>Incorrect choice.</span>
+        </>}
         {question.choices.map((choice, index) => {
           const checked = selected.includes(choice.id);
           const correctChoice = Boolean(outcome) && question.correctChoiceIds.includes(choice.id);
           const incorrectChoice = Boolean(outcome) && checked && !correctChoice;
-          const state = correctChoice ? " answer-correct" : incorrectChoice ? " answer-incorrect" : "";
+          const grade = correctChoice ? "correct" : incorrectChoice ? "incorrect" : undefined;
           return (
-            <label className={`answer-row${state}`} key={choice.id}>
+            <label className={grade ? `answer-row answer-${grade}` : "answer-row"} key={choice.id}>
               <input
                 type={single ? "radio" : "checkbox"}
                 name={id}
                 value={choice.id}
                 checked={checked}
+                aria-describedby={grade ? `${id}-${grade}-choice` : undefined}
                 onChange={(event) => onChoice(choice.id, event.currentTarget.checked)}
               />
               <span className={exam ? "exam-choice" : undefined}>
                 {exam && <span className="choice-letter" aria-hidden="true">{index < 26 ? String.fromCharCode(65 + index) : index + 1}.</span>}
-                <span>
-                  {choice.text}
-                  {correctChoice && <small className="choice-outcome">Correct answer</small>}
-                  {incorrectChoice && <small className="choice-outcome">Your answer · Incorrect</small>}
-                </span>
+                <span>{choice.text}</span>
               </span>
             </label>
           );

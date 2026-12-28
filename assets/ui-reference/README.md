@@ -39,7 +39,7 @@ Practice uses a single-question layout designed for immediate feedback. The choi
 
 On mobile, the navigation actions sit below the Ktether name and retain their full accessible labels. The Exam shell fills the viewport. The desktop exam workspace uses two columns. At 760 px and below, the progress panel starts collapsed below the question and expands in place. The number buttons have text labels for their statuses and mark the current question for assistive technology. The exam result card centers below the header. Long review tables scroll within the dialog and keep the column headings visible. Tab from **Close** to the scrollable table region to scroll with the keyboard. **Close** or Escape returns focus to the button that opened the dialog.
 
-Use semantic headings and table headers, labelled native controls, visible focus, and text for correctness. Focus moves to the question on navigation and to the results heading on completion. Returning from a review restores focus to the chosen question in the table. Dialogs retain keyboard focus and return it to the triggering control when cancelled. The footer screen selector is for design review.
+Use semantic headings and table headers, labelled native controls, and visible focus. Graded choices retain their selection indicators and use color for correctness, with descriptions for assistive technology. Focus moves to the question on navigation and to the results heading on completion. Returning from a review restores focus to the chosen question in the table. Dialogs retain keyboard focus and return it to the triggering control when cancelled. The footer screen selector is for design review.
 
 ## Scope
 
