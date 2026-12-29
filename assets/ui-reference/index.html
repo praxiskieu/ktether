@@ -5,64 +5,78 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Ktether UI reference</title>
   <link rel="stylesheet" href="../../apps/web/src/styles.css">
-  <style>
-    a { color: var(--link); }
-    .gallery-links { display: flex; flex-wrap: wrap; gap: 12px 24px; margin: 24px 0; }
-    .gallery-screen { margin-block: 40px; }
-    .gallery-screen h2 { margin: 0 0 8px; font-size: 22px; }
-    .gallery-screen p { margin: 0 0 16px; color: var(--muted); }
-    .gallery-screen img { display: block; width: 100%; height: auto; border: 1px solid var(--divider); border-radius: 4px; }
-    .gallery-screen .mobile { max-width: 390px; }
-  </style>
+  <link rel="stylesheet" href="reference.css">
+  <link rel="stylesheet" href="gallery.css">
 </head>
 <body>
-  <header class="site-header"><div class="site-header-inner">Ktether</div></header>
+  <header class="site-header"><div class="site-header-inner"><a class="reference-brand" href="prototype.html"><span class="brand-mark" aria-hidden="true"></span>Ktether</a></div></header>
   <main class="page">
     <h1>UI reference</h1>
     <p>Try immediate answer feedback in Practice or a timed test in Exam.</p>
     <nav class="gallery-links" aria-label="Reference links">
-      <a href="prototype.html">Open interactive prototype</a>
-      <a href="../demo/README.md">Current demo</a>
+      <a href="prototype.html" class="gallery-open">Open interactive prototype</a>
       <a href="README.md">Design guide</a>
     </nav>
     <nav class="gallery-links" aria-label="Reference screens">
       <a href="#home">Home</a>
       <a href="#practice">Custom setup</a>
       <a href="#practice-question">Practice question</a>
+      <a href="#practice-summary">Practice summary</a>
       <a href="#question">Exam question</a>
       <a href="#summary">Exam results</a>
       <a href="#mobile">Mobile</a>
+      <a href="#catalogue-states">Catalogue states</a>
     </nav>
 
-    <section class="gallery-screen" id="home">
+    <section class="gallery-screen surface" id="home">
       <h2>Home</h2>
-      <p>Each topic has a <strong>Practice</strong> and an <strong>Exam</strong> action. Both start up to 50 questions from that topic.</p>
-      <a href="01-catalogue.svg"><img src="01-catalogue.svg" width="1440" height="1024" alt="Quiz home with shared navigation and separate Practice and Exam buttons on each topic row."></a>
+      <p>Search the catalogue or use a topic’s <strong>Practice</strong> or <strong>Exam</strong> button to start up to 50 questions.</p>
+      <a href="01-home.svg"><img src="01-home.svg" width="1536" height="1024" alt="Searchable quiz catalogue with three topic cards and the Practice dropdown open."></a>
     </section>
-    <section class="gallery-screen" id="practice">
+    <section class="gallery-screen surface" id="practice">
       <h2>Custom setup</h2>
       <p>Set the total and allocate percentages by topic. <a href="prototype.html#custom">Open Custom practice</a> or <a href="prototype.html#exam-setup">try a custom exam with 75 sample questions</a>.</p>
-      <a href="05-custom-practice.svg"><img src="05-custom-practice.svg" width="1440" height="1024" alt="Custom practice popup showing a total of three questions. A 30% deployment share allocates one question and a 70% retry share allocates two." loading="lazy"></a>
+      <a href="02-custom-practice.svg"><img src="02-custom-practice.svg" width="1536" height="1024" alt="Custom practice dialog showing a total of three questions, split one and two across selected topics." loading="lazy"></a>
     </section>
-    <section class="gallery-screen" id="practice-question">
+    <section class="gallery-screen surface" id="practice-question">
       <h2>Practice question</h2>
-      <p>Select <strong>Submit answer</strong> to reveal the correct choices and explanation on the same screen. <a href="prototype.html#multiple">Try a practice question</a>, <a href="prototype.html#feedback">preview its feedback</a>, or <a href="prototype.html#practice-summary">open the summary</a>.</p>
-      <a href="06-practice-question.svg"><img src="06-practice-question.svg" width="1440" height="1024" alt="Practice question with ID q-2 after submission, with the correct choices in green, an incorrect selection in red, and the explanation below." loading="lazy"></a>
+      <p>Select <strong>Submit answer</strong> for immediate feedback. <a href="prototype.html#multiple">Try a question</a>, <a href="prototype.html#correct">view correct feedback</a>, or <a href="prototype.html#feedback">view incorrect feedback</a>.</p>
+      <div class="gallery-images">
+        <a href="03-practice-correct.svg"><img src="03-practice-correct.svg" width="1536" height="1024" alt="Correct Practice response with blue check marks beside the right choices and an explanation below." loading="lazy"></a>
+        <a href="04-practice-incorrect.svg"><img src="04-practice-incorrect.svg" width="1536" height="1024" alt="Incorrect Practice response with blue check marks on the right choices and a red cross on the wrong selection." loading="lazy"></a>
+      </div>
     </section>
-    <section class="gallery-screen" id="question">
+    <section class="gallery-screen surface" id="practice-summary">
+      <h2>Practice summary</h2>
+      <p><a href="prototype.html#practice-summary">Open the summary</a> for a compact question list, or select <strong>Show details</strong> to reveal choices and explanations.</p>
+      <a href="05-practice-summary.svg"><img src="05-practice-summary.svg" width="1536" height="810" alt="Practice summary with the score, a compact list of graded questions, and a Show details button." loading="lazy"></a>
+    </section>
+    <section class="gallery-screen surface" id="question">
       <h2>Exam question</h2>
       <p>Use the countdown and question navigator, then review unanswered and flagged items before submitting. <a href="prototype.html#workspace">Try the 50-question, 35-minute exam</a> or <a href="prototype.html#exam-setup">change the length in the exam setup preview</a>.</p>
-      <a href="02-question.svg"><img src="02-question.svg" width="1440" height="1024" alt="Ktether exam showing a 35-minute countdown and question 12 beside a navigator with 11 answered and two flagged questions." loading="lazy"></a>
+      <a href="06-exam.svg"><img src="06-exam.svg" width="1536" height="1024" alt="Exam showing question 12 and the countdown beside a 50-question progress panel." loading="lazy"></a>
     </section>
-    <section class="gallery-screen" id="results">
+    <section class="gallery-screen surface" id="results">
       <h2 id="summary">Exam results</h2>
       <p>Results show the score and pass status. Select <strong>See details</strong> to open the scrollable question review dialog. Try the <a href="prototype.html#summary">80% passing result</a> or the <a href="prototype.html#below-pass">60% result below the threshold</a>.</p>
-      <a href="03-results.svg"><img src="03-results.svg" width="1440" height="1024" alt="Exam result card showing Passed with an 80% score, 40 correct answers, 10 incorrect answers, and a See details button." loading="lazy"></a>
+      <div class="gallery-images">
+        <a href="07-exam-results.svg"><img src="07-exam-results.svg" width="1536" height="1024" alt="Exam results with a blue 80% score ring, a Passed badge, and answer totals." loading="lazy"></a>
+        <a href="08-exam-review.svg"><img src="08-exam-review.svg" width="1536" height="1024" alt="Scrollable Exam review dialog showing question IDs and outcomes." loading="lazy"></a>
+      </div>
     </section>
-    <section class="gallery-screen" id="mobile">
+    <section class="gallery-screen surface" id="mobile">
       <h2>Mobile exam</h2>
       <p>Expand <strong>Exam progress</strong> below the question to jump to another item on mobile.</p>
-      <a href="04-mobile-question.svg"><img class="mobile" src="04-mobile-question.svg" width="390" height="900" alt="Mobile exam question with the countdown above the choices and a collapsible Exam progress panel." loading="lazy"></a>
+      <a href="09-exam-mobile.svg"><img class="mobile" src="09-exam-mobile.svg" width="390" height="900" alt="Mobile exam question with the countdown above the choices and a collapsible Exam progress panel." loading="lazy"></a>
+    </section>
+    <section class="gallery-screen surface" id="catalogue-states">
+      <h2>Catalogue states</h2>
+      <p>Preview the <a href="prototype.html#loading">loading</a>, <a href="prototype.html#empty">empty</a>, and <a href="prototype.html#error">load error</a> states.</p>
+      <div class="gallery-images">
+        <a href="10-loading.svg"><img src="10-loading.svg" width="1100" height="640" alt="Loading state with a progress indicator and a Loading quizzes heading." loading="lazy"></a>
+        <a href="11-empty.svg"><img src="11-empty.svg" width="1100" height="640" alt="Empty catalogue with a Reload catalogue button." loading="lazy"></a>
+        <a href="12-error.svg"><img src="12-error.svg" width="1100" height="640" alt="Load error state with a Try again button." loading="lazy"></a>
+      </div>
     </section>
   </main>
 </body>
