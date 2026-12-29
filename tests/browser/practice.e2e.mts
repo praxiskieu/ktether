@@ -11,6 +11,7 @@ test("practices every topic in catalogue order with independent answers and evid
   await learner.publish(other);
   await page.goto(url);
 
+  await page.locator(".practice-menu > summary").press("Enter");
   const trigger = page.getByRole("button", { name: "Practice all topics" });
   await expect(trigger).toBeEnabled();
   await trigger.press("Enter");
@@ -41,15 +42,13 @@ test("practices every topic in catalogue order with independent answers and evid
   await submit.click();
   await page.getByRole("button", { name: "View summary" }).click();
   await expect(page.getByRole("heading", { name: "Practice summary" })).toBeVisible();
-  await page.getByRole("button", { name: "Show questions" }).click();
-  const review = page.getByRole("dialog", { name: "Review questions" });
+  const review = page.getByRole("region", { name: "Review questions" });
   for (const version of [quiz, other]) {
     await review.getByRole("button", { name: version.questions[0].prompt, exact: true }).click();
     await page.locator(".result-evidence summary").click();
     await expect(page.getByText(version.sourceFiles[0].path, { exact: false })).toBeVisible();
     await page.getByRole("button", { name: "Back to summary" }).click();
   }
-  await review.getByRole("button", { name: "Close" }).click();
   await page.getByRole("button", { name: "Try again" }).click();
   await expect(page.getByText(other.questions[0].prompt)).toBeVisible();
   await expect(page.getByRole("radio", { checked: true })).toHaveCount(0);
@@ -62,6 +61,7 @@ test("quick practice caps sessions at 50 and redistributes unused places across 
   await learner.publish(large);
   await page.goto(learner.url);
 
+  await page.locator(".practice-menu > summary").click();
   await page.getByRole("button", { name: "Practice all topics" }).click();
   await expect(page.getByText("Question 1 of 50")).toBeVisible();
   await expect(page.getByText(small.questions[0].prompt, { exact: true })).toBeVisible();
@@ -92,6 +92,8 @@ test("allocates a custom total by percentage and validates topic capacity", asyn
   await learner.publish(large);
   await page.goto(learner.url);
 
+  const menu = page.locator(".practice-menu > summary");
+  await menu.click();
   const launch = page.getByRole("button", { name: "Custom practice" });
   await launch.click();
   const setup = page.getByRole("dialog", { name: "Custom practice" });
@@ -105,7 +107,8 @@ test("allocates a custom total by percentage and validates topic capacity", asyn
   await page.keyboard.press("Tab");
   await expect(total).toBeFocused();
   await page.keyboard.press("Escape");
-  await expect(launch).toBeFocused();
+  await expect(menu).toBeFocused();
+  await menu.press("Enter");
   await launch.press("Enter");
   await total.fill("50");
   await setup.getByRole("checkbox", { name: small.quiz.title }).check();
@@ -118,6 +121,7 @@ test("allocates a custom total by percentage and validates topic capacity", asyn
   await expect(largeShare).toHaveValue("70");
   await expect(row(setup, small.quiz.title).getByRole("cell").first()).toHaveText("15");
   await expect(row(setup, large.quiz.title).getByRole("cell").first()).toHaveText("35");
+  await expect(setup.getByRole("status")).toHaveText("100% allocated · 50 questions planned");
   await expect(start).toBeEnabled();
   expect(await setup.evaluate((element) => element.scrollWidth)).toBeLessThanOrEqual(await setup.evaluate((element) => element.clientWidth));
   await page.screenshot({ path: info.outputPath("custom-practice.png") });

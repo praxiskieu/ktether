@@ -40,7 +40,7 @@ Expect `v26.15.1` and `11.21.3`. Run `npm run check` for lint, build, type check
 
 ## Try the offline demo
 
-Run `npm run demo` and open the printed URL on `127.0.0.1`. Pick **Retry procedure**, **Deployment rollback**, or **Incident handoff**. Submit both Practice questions, then select **View summary** and **Show questions** to revisit an answer and expand **Source evidence**. Press Ctrl+C to stop the server and remove the demo's temporary workspace. If port 4317 is busy, run `npm run demo -- --port 4318`.
+Run `npm run demo` and open the printed URL on `127.0.0.1`. Pick **Retry procedure**, **Deployment rollback**, or **Incident handoff**. Submit both Practice questions, then select **View summary**. Open a question from the summary to revisit its answer and expand **Source evidence**. Press Ctrl+C to stop the server and remove the demo's temporary workspace. If port 4317 is busy, run `npm run demo -- --port 4318`.
 
 ## Run the learner app in Docker
 
@@ -54,7 +54,7 @@ docker run --rm --name ktether -p 127.0.0.1:4317:4317 \
   ktether:local
 ```
 
-Open [Practice quizzes](http://127.0.0.1:4317/) and confirm your approved exports appear. The mount source must already exist. Omit the mount to use the bundled quizzes. The image runs as UID and GID `1000:1000`. If your mounted exports are owned by a different regular user, set a readable runtime UID and GID with Docker's `--user` option. Ktether writes exports with owner-only permissions, so use a suitable runtime identity or grant access to that identity. [Docker bind mounts](https://docs.docker.com/engine/storage/bind-mounts/)
+Open the [learner catalogue](http://127.0.0.1:4317/) and confirm your approved exports appear. The mount source must already exist. Omit the mount to use the bundled quizzes. The image runs as UID and GID `1000:1000`. If your mounted exports are owned by a different regular user, set a readable runtime UID and GID with Docker's `--user` option. Ktether writes exports with owner-only permissions, so use a suitable runtime identity or grant access to that identity. [Docker bind mounts](https://docs.docker.com/engine/storage/bind-mounts/)
 
 | Runtime setting | Default | Purpose |
 | --- | --- | --- |

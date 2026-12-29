@@ -65,7 +65,7 @@ Command results go to stdout, and warnings and errors go to stderr. Put `--json-
 | `1` | The operation or validation failed. |
 | `2` | The command or its arguments were invalid. |
 
-After `npm run build`, `npm start` serves **Practice quizzes** at `http://127.0.0.1:4317`. It uses an existing `./published` directory. On a fresh checkout where that directory is absent, it prepares the same temporary synthetic workspace as the demo. Pass `--config ./quiz.config.json` to use the project's published directory and port. Explicit `--published` or `--port` options override those settings. An explicit empty or missing published directory yields an empty catalogue. A busy port reports an error and suggests `--port`. Press Ctrl+C to close the server. See the [published-package index contract](API_AND_DATA_CONTRACTS.md#published-package-index).
+After `npm run build`, `npm start` serves the learner catalogue at `http://127.0.0.1:4317`. It uses an existing `./published` directory. On a fresh checkout where that directory is absent, it prepares the same temporary synthetic workspace as the demo. Pass `--config ./quiz.config.json` to use the project's published directory and port. Explicit `--published` or `--port` options override those settings. An explicit empty or missing published directory yields an empty catalogue. A busy port reports an error and suggests `--port`. Press Ctrl+C to close the server. See the [published-package index contract](API_AND_DATA_CONTRACTS.md#published-package-index).
 
 Run `npx playwright install chromium` and `npm run test:e2e` to build the workspaces and exercise the production browser flow with synthetic packages.
 

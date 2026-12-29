@@ -94,7 +94,7 @@ The visual review uses those screenshots at 1440 px and 390 px and checks the gu
 | U8 | Start practice from the Home action or a topic row. | Both start immediately with up to 50 questions. The all-topic session redistributes unused places from smaller topics, presents questions in catalogue order, and keeps selections and evidence independent when question IDs match. |
 | U9 | Set a custom total of 50 and use 30% and 70% across two topics with sufficient questions. | The dialog plans 15 and 35 questions. Invalid totals, percentages, and per-topic counts prevent starting. Equal allocation remainders are resolved in catalogue order. |
 | U10 | Publish a new version after opening setup, or retake after submission. | A changed catalogue requires a fresh plan. Retake clears selections and uses the same loaded questions. |
-| U11 | Submit an individual Practice answer. | Feedback and evidence appear, the answer locks, and the learner can proceed. The summary lists each graded question in the review dialog. |
+| U11 | Submit an individual Practice answer. | Feedback and evidence appear, the answer locks, and the learner can proceed. The Practice summary lists graded questions inline and includes a control for showing choices and explanations. |
 | U12 | Start a topic or custom Exam, then flag a question and revisit it. | The countdown allows 42 seconds per question. Answers and flags persist through navigation. The final submission review lists unanswered and flagged questions. |
 | U13 | Let an Exam expire and submit. | The answers lock at zero and the submission review opens. Results score the exact answers, report skipped questions, and use 80% as the passing threshold. The review dialog supports revisiting adjacent graded answers. |
 

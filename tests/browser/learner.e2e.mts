@@ -19,7 +19,7 @@ function start(page: Page, quiz: PublishedQuizPackage) {
 }
 
 function reviewQuestions(page: Page) {
-  return page.getByRole("dialog", { name: "Review questions" });
+  return page.getByRole("region", { name: "Review questions" });
 }
 
 function submitAnswer(page: Page) {
@@ -41,18 +41,36 @@ test("completes, reviews and retakes Practice", async ({ page, learner }, info) 
   await page.goto(url);
   await expect(page).toHaveTitle("Ktether - KnowledgeTether");
   const nav = page.getByRole("navigation", { name: "Main navigation" });
-  for (const label of ["Home", "Practice all topics", "Custom practice", "Start exam"]) {
+  for (const label of ["Home", "Start exam"]) {
     await expect(nav.getByRole("button", { name: label, exact: true })).toBeVisible();
   }
+  const practiceMenu = nav.locator(".practice-menu > summary");
+  await practiceMenu.press("Enter");
+  await expect(nav.getByRole("button", { name: "Practice all topics" })).toBeVisible();
+  await expect(nav.getByRole("button", { name: "Custom practice" })).toBeVisible();
+  await practiceMenu.press("Escape");
+  await expect(practiceMenu).toBeFocused();
+  await expect(nav.getByRole("button", { name: "Custom practice" })).toHaveCount(0);
   const row = page.getByRole("listitem");
-  for (const text of [quiz.quiz.title, quiz.topic.product, quiz.topic.audience, quiz.topic.learningGoal, "2 questions", "Reviewed"]) {
+  for (const text of [quiz.quiz.title, quiz.topic.learningGoal, "2 questions", "Reviewed"]) {
     await expect(row).toContainText(text);
   }
+  const search = page.getByRole("searchbox");
+  await search.fill("no matching quiz topic");
+  await expect(page.getByRole("heading", { name: "No topics match your search." })).toBeVisible();
+  await page.getByRole("button", { name: "Clear search" }).press("Enter");
+  await expect(search).toBeFocused();
+  await expect(search).toHaveValue("");
+  for (const term of [quiz.topic.product, quiz.topic.audience]) {
+    await search.fill(term);
+    await expect(row).toContainText(quiz.quiz.title);
+  }
+  await search.clear();
   await expect(page.getByRole("combobox")).toHaveCount(0);
   expect(await page.locator("main").evaluate((main) => getComputedStyle(main).paddingLeft))
-    .toBe(info.project.name === "narrow" ? "20px" : "24px");
+    .toBe(info.project.name === "narrow" ? "16px" : "24px");
   if (info.project.name === "desktop") {
-    for (const [width, gutter] of [[600, "20px"], [601, "24px"]] as const) {
+    for (const [width, gutter] of [[600, "16px"], [601, "24px"]] as const) {
       await page.setViewportSize({ width, height: 1024 });
       expect(await page.locator("main").evaluate((main) => getComputedStyle(main).paddingLeft)).toBe(gutter);
     }
@@ -62,6 +80,7 @@ test("completes, reviews and retakes Practice", async ({ page, learner }, info) 
 
   await start(page, quiz);
   await expect(page.getByRole("group", { name: single.prompt, exact: true })).toHaveAccessibleDescription("Choose one answer.");
+  await expect(page.getByText(`ID: ${single.id}`, { exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Previous", exact: true })).toBeDisabled();
   await expect(page.getByRole("button", { name: "Submit answer" })).toBeDisabled();
   await expect(page.getByRole("button", { name: "Next question" })).toHaveCount(0);
@@ -75,24 +94,25 @@ test("completes, reviews and retakes Practice", async ({ page, learner }, info) 
   await expect(page.getByRole("group", { name: multiple.prompt, exact: true })).toHaveAccessibleDescription("Choose two answers.");
   for (const id of [...multiple.correctChoiceIds].reverse()) await choice(page, multiple, id).check();
   await expect(choice(page, multiple, multiple.correctChoiceIds[0]).locator(".."))
-    .toHaveCSS("background-color", "rgb(241, 245, 255)");
+    .toHaveCSS("background-color", "rgb(232, 242, 255)");
   await capture(page, info, "practice-question");
   await submitAnswer(page);
   await expect(page.getByText(multiple.explanation, { exact: false })).toBeVisible();
   await page.getByRole("button", { name: "View summary" }).click();
   await expect(page.getByRole("heading", { name: "Practice summary" })).toBeFocused();
   await expect(page.getByText("2/2 questions correct")).toBeVisible();
-  await expect(page.getByRole("table", { name: "Review questions" })).toHaveCount(0);
+  const review = reviewQuestions(page);
+  await expect(review.getByRole("table", { name: "Review questions" })).toBeVisible();
+  await expect(review.getByText(single.explanation, { exact: false })).toHaveCount(0);
   await capture(page, info, "practice-summary");
 
-  const show = page.getByRole("button", { name: "Show questions" });
+  const footer = page.getByRole("contentinfo");
+  const footerTop = await footer.evaluate((element) => element.offsetTop);
+  const show = page.getByRole("button", { name: "Show details" });
   await show.click();
-  const dialog = reviewQuestions(page);
-  await expect(dialog.getByRole("button", { name: "Close" })).toBeFocused();
-  await page.keyboard.press("Escape");
-  await expect(show).toBeFocused();
-  await show.click();
-  await dialog.getByRole("button", { name: single.prompt, exact: true }).click();
+  await expect(review.getByText(single.explanation, { exact: false })).toBeVisible();
+  expect(await footer.evaluate((element) => element.offsetTop)).toBe(footerTop);
+  await review.getByRole("button", { name: single.prompt, exact: true }).click();
   await page.locator(".result-evidence summary").press("Enter");
   await expect(page.getByText(quiz.sourceFiles[0].path, { exact: false })).toBeVisible();
   await expect(page.getByText("Freshness unchecked.", { exact: false })).toBeVisible();
@@ -110,8 +130,11 @@ test("completes, reviews and retakes Practice", async ({ page, learner }, info) 
   await expect(page.getByText(single.explanation, { exact: false })).toBeVisible();
   await next.click();
   await reviewNavigation.getByRole("button", { name: "Back to summary" }).click();
-  await expect(dialog.getByRole("button", { name: multiple.prompt, exact: true })).toBeFocused();
-  await dialog.getByRole("button", { name: "Close" }).click();
+  await expect(review.getByRole("button", { name: multiple.prompt, exact: true })).toBeFocused();
+  const minimize = page.getByRole("button", { name: "Show minimal" });
+  await expect(minimize).toBeVisible();
+  await minimize.click();
+  await expect(review.getByText(multiple.explanation, { exact: false })).toHaveCount(0);
 
   await page.getByRole("button", { name: "Try again" }).click();
   await expect(page.getByText("Question 1 of 2")).toBeVisible();
@@ -151,7 +174,6 @@ for (const selection of ["partial", "extra"] as const) {
     }
     await page.getByRole("button", { name: "View summary" }).click();
     await expect(page.getByText("1/2 questions correct")).toBeVisible();
-    await page.getByRole("button", { name: "Show questions" }).click();
     await expect(reviewQuestions(page).getByRole("row").filter({ hasText: multiple.prompt })).toContainText("Incorrect");
   });
 }
@@ -200,7 +222,7 @@ test("confirms leaving an answered Practice attempt from the Ktether home button
   await expect(choice(page, multiple, multiple.correctChoiceIds[0])).toBeChecked();
   await home.press("Enter");
   await leave.getByRole("button", { name: "Leave quiz" }).click();
-  await expect(page.getByRole("heading", { name: "Practice quizzes", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Practice what matters", exact: true })).toBeVisible();
   await start(page, quiz);
   await expect(page.getByText("Question 1 of 2")).toBeVisible();
   await expect(page.getByRole("radio", { checked: true })).toHaveCount(0);
@@ -222,7 +244,7 @@ test("recovers using the real catalogue and detail endpoints", async ({ page, le
   } finally {
     release();
   }
-  await expect(page.getByRole("alert")).toHaveText("Could not load the quiz catalogue.");
+  await expect(page.getByRole("alert")).toHaveText("Could not load the quiz catalogue");
   await capture(page, info, "catalogue-error");
   const catalogueResponse = page.waitForResponse((response) => new URL(response.url()).pathname === cataloguePath);
   await page.getByRole("button", { name: "Try again" }).click();
@@ -265,7 +287,7 @@ test("recovers using the real catalogue and detail endpoints", async ({ page, le
   await expect(page.getByRole("alert")).toHaveText("A selected quiz is no longer available.");
   await capture(page, info, "detail-missing");
   await page.getByRole("button", { name: "Return to quiz list" }).click();
-  await expect(page.getByText("No quizzes available.", { exact: false })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "No quizzes available" })).toBeVisible();
   await capture(page, info, "catalogue-empty");
   await rename(away, file);
   await page.getByRole("button", { name: "Reload catalogue" }).click();

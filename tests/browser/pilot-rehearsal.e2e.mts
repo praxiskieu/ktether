@@ -47,7 +47,7 @@ for (const { team, quizId, desktop, narrow } of topics) {
     info.annotations.push({ type: "Synthetic rehearsal slot", description: info.project.name === "narrow" ? narrow : desktop });
 
     await page.goto(demoUrl);
-    await expect(page.getByRole("heading", { name: "Practice quizzes" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Practice what matters" })).toBeVisible();
     await page.getByRole("button", { name: `Practice ${quiz.quiz.title}` }).click();
     for (const [index, question] of quiz.questions.entries()) {
       if (index > 0) await page.getByRole("button", { name: "Next question" }).click();
@@ -61,13 +61,12 @@ for (const { team, quizId, desktop, narrow } of topics) {
     await page.getByRole("button", { name: "View summary" }).click();
     await expect(page.getByRole("heading", { name: "Practice summary" })).toBeVisible();
     await expect(page.getByText("2/2 questions correct")).toBeVisible();
-    await page.getByRole("button", { name: "Show questions" }).click();
 
     const question = quiz.questions[0];
     const reference = question.sourceRefs[0];
     const source = quiz.sourceFiles.find(({ id }) => id === reference.sourceFileId);
     if (!source) throw new Error("Expected a synthetic source reference.");
-    await page.getByRole("dialog", { name: "Review questions" }).getByRole("button", { name: question.prompt, exact: true }).click();
+    await page.getByRole("region", { name: "Review questions" }).getByRole("button", { name: question.prompt, exact: true }).click();
     const result = page.locator(".result-evidence");
     await result.locator("summary").click();
     await expect(result.getByText(source.path, { exact: false })).toBeVisible();

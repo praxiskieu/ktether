@@ -14,7 +14,7 @@ Open the [interactive prototype](prototype.html) to try Practice or Exam across 
 | Exam results | [Passing result](prototype.html#summary) and [result below the threshold](prototype.html#below-pass) | [Score and question review](index.html#results) |
 | Catalogue states | [Loading](prototype.html#loading), [empty](prototype.html#empty), and [load error](prototype.html#error) | [Catalogue states](index.html#catalogue-states) |
 
-[Reference styles](reference.css) extend the shared learner styles with a light header, blue background, white cards, and a circular Exam score. Blue marks reviewed topics, correct choices, complete allocations, and passing scores. Red marks incorrect choices and results below the passing threshold. The [gallery](index.html) links to SVG exports numbered in display order from 01 to 12. The 50-question reference preview repeats synthetic examples to demonstrate navigator density and result states.
+The reference and the app use the same [learner theme](../../apps/web/src/learner-theme.css) for the light header, blue background, white cards, and circular Exam score. Blue marks reviewed topics, correct choices, complete allocations, and passing scores. Red marks incorrect choices and results below the passing threshold. The [gallery](index.html) links to SVG exports numbered in display order from 01 to 12. The 50-question reference preview repeats synthetic examples to demonstrate navigator density and result states.
 
 ## Design decisions
 
@@ -52,7 +52,7 @@ Use semantic headings and table headers, labelled native controls, and visible f
 
 The reference uses static fixtures, in-memory selections, and local assets. The shipped learner scores published packages with the shared core module. See the [MVP delivery plan](../../docs/MVP_DELIVERY_PLAN.md) and [learner acceptance tests](../../docs/TEST_PLAN.md).
 
-The prototype loads the [synthetic topics](prototype-data.js) before the [interaction script](prototype.js) at the end of the HTML. Both are classic scripts so the prototype can open directly from disk. [Reference styles](reference.css) apply to both pages, and [gallery styles](gallery.css) apply to the screenshot gallery.
+The prototype loads the [synthetic topics](prototype-data.js) before the [interaction script](prototype.js) at the end of the HTML. Both are classic scripts so the prototype can open directly from disk. [Reference styles](reference.css) style the prototype's screen selector, and [gallery styles](gallery.css) apply to the screenshot gallery.
 
 ## Verification
 
