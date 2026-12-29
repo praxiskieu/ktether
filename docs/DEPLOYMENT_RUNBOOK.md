@@ -166,8 +166,8 @@ Use the [synthetic configuration](../examples/retry-runbook/README.md) as a fiel
 
 ## Loading an updated content package
 
-1. Run the local source change check. Record which approved question IDs cite changed files.
-2. Ask the engineering team to review affected questions. If a question's answer, explanation, or evidence is edited, clear its prior approval. Use a new quiz `contentVersion` for changed quiz content.
+1. Run the local source change check against the published package. Record which approved question IDs cite changed files.
+2. Follow the [existing-quiz workflow](CONTENT_GENERATION_WORKFLOW.md#update-an-existing-quiz) to refresh affected questions or add coverage for a feature. Get engineering approval for new or changed questions, confirm which question IDs will ship, and set a new quiz `contentVersion` for the updated package.
 3. Run final validation and export again. After a successful export, [back up the workspace](#backup).
 4. Request the catalogue and quiz detail again. Confirm that the API returns the new `contentVersion` and expected question IDs without restarting the server. An open attempt uses the package loaded when that attempt started.
 
