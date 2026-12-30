@@ -28,6 +28,8 @@ FROM node:26.15.1-bookworm-slim
 WORKDIR /app
 ENV NODE_ENV=production PORT=4317 KTETHER_PUBLISHED_DIR=/data/published
 
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
+
 COPY --from=runtime-dependencies /app/node_modules ./node_modules
 COPY --from=runtime-dependencies /app/apps/server ./apps/server
 COPY --from=runtime-dependencies /app/packages/core ./packages/core

@@ -107,11 +107,12 @@ test("completes, reviews and retakes Practice", async ({ page, learner }, info) 
   await capture(page, info, "practice-summary");
 
   const footer = page.getByRole("contentinfo");
-  const footerTop = await footer.evaluate((element) => element.offsetTop);
+  const measureFooterTop = () => footer.evaluate((element) => element.getBoundingClientRect().top + window.scrollY);
+  const footerTop = await measureFooterTop();
   const show = page.getByRole("button", { name: "Show details" });
   await show.click();
   await expect(review.getByText(single.explanation, { exact: false })).toBeVisible();
-  expect(await footer.evaluate((element) => element.offsetTop)).toBe(footerTop);
+  expect(await measureFooterTop()).toBeCloseTo(footerTop);
   await review.getByRole("button", { name: single.prompt, exact: true }).click();
   await page.locator(".result-evidence summary").press("Enter");
   await expect(page.getByText(quiz.sourceFiles[0].path, { exact: false })).toBeVisible();

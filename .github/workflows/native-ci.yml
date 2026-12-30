@@ -9,15 +9,47 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
+  quality:
+    name: Workflow quality and dependency audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up pinned Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: package.json
+          package-manager-cache: false
+
+      - name: Lint GitHub Actions and CI shell scripts
+        run: |
+          scratch=$(mktemp -d)
+          trap 'rm -rf -- "$scratch"' EXIT
+          archive=actionlint_1.7.12_linux_amd64.tar.gz
+          curl --fail --silent --show-error --location --retry 3 --max-time 60 \
+            "https://github.com/rhysd/actionlint/releases/download/v1.7.12/$archive" --output "$scratch/$archive"
+          printf '%s  %s\n' '8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8' "$scratch/$archive" | sha256sum --check
+          tar -xzf "$scratch/$archive" -C "$scratch" actionlint
+          "$scratch/actionlint"
+          shellcheck -x .github/scripts/*.sh
+
+      - name: Audit locked npm dependencies
+        run: npm audit --audit-level=high
+
   checks:
-    name: ${{ matrix.os }}
-    runs-on: ${{ matrix.os }}
+    name: ubuntu-24.04
+    needs: quality
+    runs-on: ubuntu-24.04
     timeout-minutes: 25
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-24.04, macos-15]
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -31,13 +63,8 @@ jobs:
           package-manager-cache: false
 
       - name: Record runner and verify pinned toolchain
-        shell: bash
         run: |
-          if [[ "$RUNNER_OS" == "macOS" ]]; then
-            sw_vers
-          else
-            cat /etc/os-release
-          fi
+          cat /etc/os-release
           uname -rm
           git --version
           python3 --version
@@ -46,25 +73,18 @@ jobs:
           test "$(npm --version)" = "$(node -p 'require("./package.json").engines.npm')"
 
       - name: Install locked dependencies
-        run: npm ci
+        run: npm ci --no-audit
 
       - name: Lint, build, typecheck and run tests
         run: npm run check
 
-      - name: Install Chromium on Linux
-        if: runner.os == 'Linux'
+      - name: Install Chromium
         run: npm exec -- playwright install --with-deps chromium
 
-      - name: Install Chromium on macOS
-        if: runner.os == 'macOS'
-        run: npm exec -- playwright install chromium
-
       - name: Run Chromium learner flow
-        run: npm run test:e2e
+        run: npm exec -- playwright test --config tests/playwright.config.ts
 
       - name: Verify Ubuntu drafting boundary with synthetic inputs
-        if: runner.os == 'Linux'
-        shell: bash
         run: |
           sudo apt-get update
           sudo apt-get install -y apparmor bubblewrap
@@ -73,10 +93,41 @@ jobs:
           fi
           bash .github/scripts/ubuntu-boundary.sh
 
-      - name: Record macOS drafting boundary limitation
-        if: runner.os == 'macOS'
-        shell: bash
+  image:
+    name: Learner image build, smoke test, and scan
+    needs: quality
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      KTETHER_CI_IMAGE: ktether:ci
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up pinned Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: package.json
+          package-manager-cache: false
+
+      - name: Build synthetic fixture tooling
         run: |
-          sysctl kern.hv_support || true
-          printf '%s\n' 'Lima VZ boundary and inference require a Mac with Virtualization.framework support.' \
-            'Hosted macOS arm64 runners lack nested virtualization. See instructions/macos-local-model.md.'
+          npm ci --no-audit
+          npm run build --workspace @quiz/core --workspace @quiz/cli
+
+      - name: Check Dockerfile and build learner image
+        run: bash .github/scripts/build-ci-image.sh "$KTETHER_CI_IMAGE"
+
+      - name: Smoke test learner image
+        run: bash .github/scripts/smoke-image.sh "$KTETHER_CI_IMAGE"
+
+      - name: Scan image for fixable high and critical vulnerabilities
+        uses: anchore/scan-action@11983a512817154c80a9db660c1a184be7513ed6 # v7.4.3
+        with:
+          image: ${{ env.KTETHER_CI_IMAGE }}
+          fail-build: true
+          severity-cutoff: high
+          only-fixed: true
+          output-format: table

@@ -634,16 +634,16 @@ Continue with **MVP-019** after provider-independent authoring instructions. The
 - **Completion evidence:** `npm run check` passed all 274 tests. A sixth successful backup pruned only the oldest verified snapshot for the project. Tests preserved snapshots belonging to another project with the same directory label, plus corrupt, incomplete, and linked entries. The root CLI exercised the retention override, the export reminder, the backup lock failure, and the warning when retention could not finish after finalization. The deployment runbook requires a backup before upgrades.
 
 <a id="mvp-046"></a>
-### MVP-046 — Run the native OS CI matrix
+### MVP-046 — Run Ubuntu CI and verify release targets
 
 - [ ] **Status:** Workflow implemented. Native run evidence pending.
 - **Owner:** Developer
-- **Description:** Add native Ubuntu and macOS jobs for install, validation, build, and browser flow.
-- **DoD:** Jobs use pinned toolchain, lockfile installs, and available native runners; core/CLI checks, boundary fixtures, and Chromium flow pass; OS-specific sandbox probes have reproducible evidence; unsupported environments are not claimed supported.
-- **Example:** A pull request runs the same digest and source-selection fixtures on Linux and macOS.
+- **Description:** Run routine CI on Ubuntu, including learner image and workflow checks. Verify macOS manually on the release target.
+- **DoD:** Ubuntu CI uses the pinned toolchain and lockfile. Core and CLI checks, boundary fixtures, Chromium, and the learner image checks pass. Record evidence from the manual macOS release checks and platform sandbox probes before claiming OS support.
+- **Example:** A pull request runs the source-selection fixtures, Chromium flow, dependency audit, and an image smoke test with synthetic evidence.
 - **Dependencies:** [MVP-002](#mvp-002), [MVP-020](#mvp-020), [MVP-040](#mvp-040), [MVP-044](#mvp-044)
 - **References:** [Delivery plan](MVP_DELIVERY_PLAN.md), [Review decisions](MVP_REVIEW_DECISIONS.md), [Test plan](TEST_PLAN.md)
-- **Completion evidence:** The [Native CI workflow](../.github/workflows/native-ci.yml) passed actionlint. On Debian 12 x86-64, `npm run check` passed all 274 tests, and a clean `npm ci` install passed all 14 Chromium tests. The Ubuntu Base archive matched its pinned digest. Hosted Ubuntu 24.04 and macOS 15 job results and the manual Lima VZ boundary evidence remain pending.
+- **Completion evidence:** On Debian 12 x86-64, `npm run check` passed all 274 tests, and a clean `npm ci` install passed all 14 Chromium tests. The Ubuntu Base archive matched its pinned digest. Hosted [Ubuntu CI](../.github/workflows/native-ci.yml) and manual macOS release evidence remain pending.
 
 <a id="mvp-047"></a>
 ### MVP-047 — Write and exercise the installation guide

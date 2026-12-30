@@ -123,7 +123,7 @@ Perform these checks after the first local setup, after an application update, a
 
 ## Release gate
 
-The [Native CI workflow](../.github/workflows/native-ci.yml) runs the lockfile install, repository checks, and Chromium flow on Ubuntu 24.04 and macOS 15. Repository checks include the source-selection, digest, backup, and restore fixtures. Record the workflow run and runner versions alongside the [Ubuntu boundary probe](../instructions/ubuntu-local-model.md#check-the-boundary-with-synthetic-sources) and the [manual macOS Lima verification](../instructions/macos-local-model.md#run-the-markdown-verification).
+The [Native CI workflow](../.github/workflows/native-ci.yml) first lints workflows and CI shell scripts and audits locked dependencies at high severity. The Ubuntu 24.04 repository checks and the learner image checks start in parallel after that job passes. Repository checks cover Chromium, source selection, digests, backup, and restore. The container smoke test checks startup health, the non-root user, the built browser asset, and the bundled synthetic catalogue and quiz detail. Record the workflow run and runner versions alongside the [Ubuntu boundary probe](../instructions/ubuntu-local-model.md#check-the-boundary-with-synthetic-sources) and the [manual macOS Lima verification](../instructions/macos-local-model.md#run-the-markdown-verification).
 
 The local MVP is ready for an internal trial only when the contract and access tests pass, the engineering reviewer approves every exported question against its source, both learner question types work end to end, the server runs only on loopback, and a backup can be restored and used. Record any known limitation next to the trial result. Do not call an unreviewed AI draft an approved quiz.
 
