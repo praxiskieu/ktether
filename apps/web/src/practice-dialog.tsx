@@ -1,5 +1,6 @@
 import type { QuizSummary } from "@quiz/core";
 import { useEffect, useId, useRef, useState } from "react";
+import { keepDialogFocus } from "./dialog-focus.js";
 import { examSecondsPerQuestion, formatExamDuration } from "./exam-timing.js";
 import { allocateQuestions, defaultQuestionCount, questionCount, type PracticePlan, type QuizMode } from "./practice-plan.js";
 
@@ -71,6 +72,7 @@ export function PracticeDialog({ quizzes, mode, onCancel, onStart }: PracticeDia
     <dialog
       ref={dialog}
       className="submission-dialog practice-dialog"
+      data-mode={mode}
       aria-labelledby={`${id}-title`}
       aria-describedby={`${id}-intro`}
       onCancel={(event) => {
@@ -78,16 +80,7 @@ export function PracticeDialog({ quizzes, mode, onCancel, onStart }: PracticeDia
         dialog.current?.close();
         onCancel();
       }}
-      onKeyDown={(event) => {
-        if (event.key !== "Tab" || event.altKey || event.ctrlKey || event.metaKey) return;
-        const inputs = event.currentTarget.querySelectorAll<HTMLElement>("input:enabled, button:enabled");
-        const first = inputs[0];
-        const last = inputs[inputs.length - 1];
-        if (event.shiftKey ? event.target === first : event.target === last) {
-          event.preventDefault();
-          (event.shiftKey ? last : first).focus();
-        }
-      }}
+      onKeyDown={keepDialogFocus}
     >
       <form noValidate onSubmit={(event) => {
         event.preventDefault();
@@ -161,8 +154,8 @@ export function PracticeDialog({ quizzes, mode, onCancel, onStart }: PracticeDia
             ))}
           </tbody>
         </table>
-        <div className="practice-summary" role="status">
-          <p className="practice-total">Assigned: {assigned}% of 100%</p>
+        <div className="practice-summary" role="status" data-ready={!feedback}>
+          <p className="practice-total">{feedback ? `Assigned: ${assigned}% of 100%` : `100% allocated · ${questionCount(total)} planned`}</p>
           {feedback && <p className="practice-feedback">{feedback}</p>}
         </div>
         <div className="submission-actions">

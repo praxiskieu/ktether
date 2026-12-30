@@ -13,6 +13,45 @@ import { createRetryRunbookFixtures } from "./create-fixtures.mjs";
 const entry = fileURLToPath(new URL("../../apps/server/dist/index.js", import.meta.url));
 const usage = "Usage: npm run demo -- [--port <1-65535>]";
 
+export async function prepareDemoWorkspace() {
+  const directory = await createRetryRunbookFixtures({ includeContractFixtures: false });
+  try {
+    const reviewedPath = join(directory, "drafts", "retry.reviewed.json");
+    const reviewed = JSON.parse(await readFile(reviewedPath, "utf8"));
+    const additional = await createAdditionalTopicFixtures(directory);
+    if (!additional.ok) {
+      console.error(formatValidationErrors(additional));
+      throw new Error("Could not prepare the synthetic topics.");
+    }
+    const fixtures = [
+      { configPath: join(directory, "quiz.config.json"), reviewedPath, reviewed },
+      ...additional.value,
+    ];
+
+    for (const fixture of fixtures) {
+      // Compute approval digests only for the demo's generated synthetic review records.
+      for (const question of fixture.reviewed.questions) {
+        if (question.review.status !== "approved") continue;
+        if (question.review.reviewerName !== "Synthetic schema fixture") {
+          throw new Error("Expected a synthetic approval fixture.");
+        }
+        question.review.contentDigest = computeReviewedContentDigest(fixture.reviewed, question.id);
+      }
+
+      const exported = await publishApprovedPackage(fixture.reviewed, { configPath: fixture.configPath });
+      if (!exported.ok) {
+        console.error(formatValidationErrors(exported));
+        throw new Error("Could not export the synthetic demo.");
+      }
+      await writeFile(fixture.reviewedPath, JSON.stringify(fixture.reviewed, null, 2) + "\n");
+    }
+    return directory;
+  } catch (error) {
+    await rm(directory, { recursive: true, force: true });
+    throw error;
+  }
+}
+
 export async function runDemo(args = process.argv.slice(2)) {
   let values;
   try {
@@ -49,36 +88,7 @@ export async function runDemo(args = process.argv.slice(2)) {
   process.on("SIGTERM", stop);
 
   try {
-    directory = await createRetryRunbookFixtures({ includeContractFixtures: false });
-    const reviewedPath = join(directory, "drafts", "retry.reviewed.json");
-    const reviewed = JSON.parse(await readFile(reviewedPath, "utf8"));
-    const additional = await createAdditionalTopicFixtures(directory);
-    if (!additional.ok) {
-      console.error(formatValidationErrors(additional));
-      return 1;
-    }
-    const fixtures = [
-      { configPath: join(directory, "quiz.config.json"), reviewedPath, reviewed },
-      ...additional.value,
-    ];
-
-    for (const fixture of fixtures) {
-      // Compute approval digests only for the demo's generated synthetic review records.
-      for (const question of fixture.reviewed.questions) {
-        if (question.review.status !== "approved") continue;
-        if (question.review.reviewerName !== "Synthetic schema fixture") {
-          throw new Error("Expected a synthetic approval fixture.");
-        }
-        question.review.contentDigest = computeReviewedContentDigest(fixture.reviewed, question.id);
-      }
-
-      const exported = await publishApprovedPackage(fixture.reviewed, { configPath: fixture.configPath });
-      if (!exported.ok) {
-        console.error(formatValidationErrors(exported));
-        return 1;
-      }
-      await writeFile(fixture.reviewedPath, JSON.stringify(fixture.reviewed, null, 2) + "\n");
-    }
+    directory = await prepareDemoWorkspace();
     if (stopping) return 0;
 
     console.log(`Synthetic demo workspace: ${directory}`);

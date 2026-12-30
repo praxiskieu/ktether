@@ -31,7 +31,7 @@ Record elapsed minutes and the outcome for each activity. If an activity spans s
 
 ## Observe six learner sessions
 
-Use the production loopback server and start each attempt from **Practice quizzes**. Set the viewport before opening the page. Use a 390 CSS px viewport for phone-width sessions on the same workstation. Allow normal input methods and accessibility tools.
+Use the production loopback server and start each attempt from the **Practice what matters** catalogue. Set the viewport before opening the page. Use a 390 CSS px viewport for phone-width sessions on the same workstation. Allow normal input methods and accessibility tools.
 
 | Session | Team | Learner | Viewport |
 | --- | --- | --- | --- |
@@ -42,7 +42,7 @@ Use the production loopback server and start each attempt from **Practice quizze
 | C1 | C | C-L1 | Desktop |
 | C2 | C | C-L2 | 390 px |
 
-1. Say “Find your team's practice quiz, practice its questions, and submit your answers.” Observe **Practice quizzes**, the topic's **Practice** action, the answer controls, and the feedback after **Submit answer**. Record whether the learner reaches **Practice summary** and whether someone had to explain a control or intervene.
+1. Say “Find your team's practice quiz, practice its questions, and submit your answers.” Observe the catalogue, the topic's **Practice** action, the answer controls, and the feedback after **Submit answer**. Record whether the learner reaches **Practice summary** and whether someone had to explain a control or intervene.
 2. At results, say “Find the recorded source and location for this answer.” Pick a question with a heading or line reference before the session. Observe whether the learner can expand the result and identify the source and location without a hint. Record whether they notice that freshness is unchecked. Record the outcome even if the learner needed help reaching results.
 3. At both widths, record any clipped text or controls, unexpected horizontal scrolling, and points where the learner hesitates or cannot proceed. Note issues with answer selection, submission, or evidence expansion. Record behavior without transcribing answers or evidence. [Learner UI reference](../assets/ui-reference/README.md#interaction-rules)
 4. Give help if needed and record what required it. Score completion and evidence lookup separately as **Unassisted**, **Assisted**, **Incomplete**, or **Not run**. A quiz score has no bearing on these measures. Keep every planned baseline session in the denominator, including blocked or missed sessions. Record follow-up attempts separately from the baseline.

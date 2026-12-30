@@ -1,6 +1,6 @@
 ---
 name: quiz-authoring
-description: Turn a Ktether brief and explicitly selected local files, folders, or document links into an evidence-backed JSON draft for human review and export. Use when a creator wants questions and answers for Developer, Sales, Training, or another audience.
+description: Create, refresh, or extend a Ktether quiz using explicitly selected evidence. Prepare evidence-backed questions for human review and export, or check an existing topic for outdated sources.
 ---
 
 # Author a Ktether quiz
@@ -13,9 +13,18 @@ Use details the creator already supplied. Ask together for any missing essential
 
 - Audience, product or system, topic, and what learners should be able to do after the quiz.
 - Desired question count and the exact source files, folders, or document URLs.
-- Drafting model. Reuse an explicit choice from chat. Otherwise ask the creator to choose **Offline local model** (the existing path), **Current Codex model (online)**, or **Manual drafting**. Include this choice with any missing brief details.
+- Drafting model when question writing is needed. Reuse an explicit choice from chat. Otherwise ask the creator to choose **Offline local model** (the existing path), **Current Codex model (online)**, or **Manual drafting**. Include this choice with any missing brief details. A source check by itself needs no drafting model.
 
 Example: “Create 10 Sales questions about what Ktether v0.1 supports, using `docs/MVP_SCOPE.md`.” Use both supported question types where the evidence supports them. Carry forward any requested language, concepts to revisit, or difficulty mix without making them required inputs. Reuse an existing config when the creator requests it.
+
+## Maintain an existing topic
+
+Resolve the target quiz ID and config from the creator's context. Ask which quiz to update if multiple quizzes match the topic. Use the current published package for source checks and a new copy of the authoring file for edits. Keep the quiz and topic IDs and the order and IDs of unchanged questions.
+
+- **Check or refresh sources.** Run `./bin/ktether check-sources --input <published-quiz> --config <config>` before editing a published quiz. For an unpublished quiz, use authoring validation against its recorded evidence. Report changed, missing, or unreadable sources and affected question IDs, including questions that depend on a linked process. For a check-only request, stop at the report. For an update, verify the authoritative sources, recollect and stage, and revisit only affected questions. A citation with a new source version needs a fresh human review even when the answer is unchanged. Check linked documents against fresh authorized snapshots. When evidence is unavailable or no longer supports the answer, report the gap for the creator to resolve.
+- **Add coverage for a feature.** Check the existing evidence first, then compare the requested feature with the quiz's current coverage. Confirm any new source selections, keeping the sources required by retained questions. Collect and stage the complete selection. Draft the requested number of additional questions with unused IDs and append them to the same quiz. Treat gaps caused by stale existing evidence as a refresh alongside the addition. A clean source check confirms existing citations still match their recorded bytes.
+
+Merge locally using the [existing-quiz workflow](../../../docs/CONTENT_GENERATION_WORKFLOW.md#update-an-existing-quiz). Preserve unchanged approved records and their exact reviewed evidence records. Mark new or changed questions as draft and report any affected or unsupported questions that would be left out of a release. Keep `schemaVersion` at `"1"` and assign a new `quiz.contentVersion` for a changed publication. Validate the new or revised draft separately before checking the merged authoring file as reviewed. Hand off the retained, changed, added, and unresolved IDs and counts for human review before export.
 
 ## Check every source before drafting
 

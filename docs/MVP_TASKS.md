@@ -448,7 +448,7 @@ Continue with **MVP-019** after provider-independent authoring instructions. The
 - **DoD:** Each row shows title, product and audience, learning goal, question count, reviewed status, and a Practice action. Practice all topics and the row action start up to 50 questions immediately. Custom practice opens setup for the total and topic percentages. Starting practice loads each selected validated package once.
 - **Example:** Select Practice on Reliable retries to begin its available questions, up to 50.
 - **Dependencies:** [MVP-030](#mvp-030), [MVP-031](#mvp-031), [MVP-061](#mvp-061)
-- **References:** [UI design guide](../assets/ui-reference/README.md), [Catalogue screen](../assets/ui-reference/01-catalogue.svg), [User journeys](USER_JOURNEYS.md), [API contract](API_AND_DATA_CONTRACTS.md)
+- **References:** [UI design guide](../assets/ui-reference/README.md), [Catalogue screen](../assets/ui-reference/01-home.svg), [User journeys](USER_JOURNEYS.md), [API contract](API_AND_DATA_CONTRACTS.md)
 - **Completion evidence:** `npm run check` passed all 247 tests. Chromium against the production server showed live synthetic catalogue fields in flat rows, loaded one approved package with a single detail request from the keyboard, returned to the catalogue, and showed the empty state after withdrawal and reload.
 
 <a id="mvp-035"></a>
@@ -472,7 +472,7 @@ Continue with **MVP-019** after provider-independent authoring instructions. The
 - **DoD:** Native checkboxes allow independent selections; question type and “Select all that apply” are visible; selected rows use the same blue treatment as single answers; selections persist between questions without changing the answer key; correctness remains hidden before submission.
 - **Example:** q-2 can hold selections a and c simultaneously.
 - **Dependencies:** [MVP-035](#mvp-035)
-- **References:** [UI design guide](../assets/ui-reference/README.md), [Question screen](../assets/ui-reference/02-question.svg), [Content model](CONTENT_MODEL.md)
+- **References:** [UI design guide](../assets/ui-reference/README.md), [Question screen](../assets/ui-reference/06-exam.svg), [Content model](CONTENT_MODEL.md)
 - **Completion evidence:** `npm run check` passed all 247 tests. Chromium against the production server verified independent checkbox selection and clearing, including Space key toggling, and confirmed that selections persist across single- and multiple-answer questions. Selected rows used the approved colors at desktop and 390 px. The browser showed no correctness feedback, sent no answer writes, and left the published answer key intact.
 
 <a id="mvp-037"></a>
@@ -496,7 +496,7 @@ Continue with **MVP-019** after provider-independent authoring instructions. The
 - **DoD:** Show correct-count/total, recorded quiz context, and “Practice result · This attempt is not saved”; each question has a text Correct/Incorrect label; incorrect details start open and correct details can expand; selected/correct choices, explanation, and actual recorded path/location/version are available; evidence freshness is explicitly unchecked; no file-read link, answer upload, or persistent history is added; the result uses the attempt’s loaded package.
 - **Example:** Selected [a] against correct [a,c] shows Incorrect, both answer sets, the explanation, and the recorded source location; no source body is fetched.
 - **Dependencies:** [MVP-010](#mvp-010), [MVP-037](#mvp-037), [MVP-033](#mvp-033)
-- **References:** [UI design guide](../assets/ui-reference/README.md), [Results screen](../assets/ui-reference/03-results.svg), [API contract](API_AND_DATA_CONTRACTS.md), [Test plan](TEST_PLAN.md)
+- **References:** [UI design guide](../assets/ui-reference/README.md), [Results screen](../assets/ui-reference/07-exam-results.svg), [API contract](API_AND_DATA_CONTRACTS.md), [Test plan](TEST_PLAN.md)
 - **Completion evidence:** `npm run check` passed all 247 tests. Chromium against the production server verified a correct score and incorrect outcomes for partial and blank answers, the default disclosure states and keyboard expansion, and the selected answers, correct answers, explanations, and recorded evidence. The result used the loaded version after the published package was replaced and the original sources were removed. The 390 px view stayed within the viewport, and the browser made no source requests, answer uploads, or history writes.
 
 <a id="mvp-039"></a>
@@ -508,7 +508,7 @@ Continue with **MVP-019** after provider-independent authoring instructions. The
 - **DoD:** Both types complete with keyboard alone; headings, fieldset/legend, labelled inputs, skip link, visible focus, and at least 44 px targets are present; dialogs keep focus and restore it on cancellation; results are announced; text remains usable at 200% zoom and 390 px width without horizontal page scrolling; HTML/script fixtures stay inert; correctness does not depend on colour.
 - **Example:** A prompt containing a script tag displays literally without executing.
 - **Dependencies:** [MVP-038](#mvp-038)
-- **References:** [UI design guide](../assets/ui-reference/README.md), [Mobile screen](../assets/ui-reference/04-mobile-question.svg), [Security policy](../SECURITY.md), [Test plan](TEST_PLAN.md)
+- **References:** [UI design guide](../assets/ui-reference/README.md), [Mobile screen](../assets/ui-reference/09-exam-mobile.svg), [Security policy](../SECURITY.md), [Test plan](TEST_PLAN.md)
 - **Completion evidence:** `npm run check` passed all 247 tests. Chromium 161 completed both question types using the keyboard alone at 390 px and at native 200% browser zoom. Checks covered the skip link, labelled groups, visible focus, 44 px targets, dialog focus cycling and restoration, and the score description on the focused results heading in the browser accessibility tree. Synthetic HTML and script text rendered literally, long evidence paths wrapped, and correctness was conveyed in text. See the [keyboard, zoom, and safe-text checks](TEST_PLAN.md#keyboard-zoom-and-safe-text-checks).
 
 <a id="mvp-040"></a>
@@ -568,7 +568,7 @@ Continue with **MVP-019** after provider-independent authoring instructions. The
 - **DoD:** Capture and review catalogue, question, results, and status states at 1440 px and 390 px widths; verify the 600 px layout change, long prompts/source paths, 200% zoom, selected controls, and visible focus; confirm simple typography, flat rows, white/black/blue palette, and no question sidebar; record accepted differences and fix material mismatches; screenshots use only synthetic content.
 - **Example:** A long source path wraps on the mobile results page without moving the Try again control outside the viewport.
 - **Dependencies:** [MVP-039](#mvp-039), [MVP-062](#mvp-062), [MVP-063](#mvp-063)
-- **References:** [Design guide](../assets/ui-reference/README.md), [Desktop catalogue](../assets/ui-reference/01-catalogue.svg), [Desktop question](../assets/ui-reference/02-question.svg), [Results](../assets/ui-reference/03-results.svg), [Mobile question](../assets/ui-reference/04-mobile-question.svg)
+- **References:** [Design guide](../assets/ui-reference/README.md), [Desktop catalogue](../assets/ui-reference/01-home.svg), [Desktop question](../assets/ui-reference/06-exam.svg), [Results](../assets/ui-reference/07-exam-results.svg), [Mobile question](../assets/ui-reference/09-exam-mobile.svg)
 - **Completion evidence:** Reviewed synthetic Chromium screenshots of the catalogue, question, results, and status states at 1440 px and 390 px. Verified the 600 px gutter breakpoint, selected rows and focus, long prompt and source-path wrapping, and native 200% zoom. Narrow catalogue actions and result columns stack, and status messages use the shared catalogue shell. See the [visual checks](TEST_PLAN.md#learner-journey-and-api-tests).
 
 ## M4 — Try and operate
@@ -634,16 +634,16 @@ Continue with **MVP-019** after provider-independent authoring instructions. The
 - **Completion evidence:** `npm run check` passed all 274 tests. A sixth successful backup pruned only the oldest verified snapshot for the project. Tests preserved snapshots belonging to another project with the same directory label, plus corrupt, incomplete, and linked entries. The root CLI exercised the retention override, the export reminder, the backup lock failure, and the warning when retention could not finish after finalization. The deployment runbook requires a backup before upgrades.
 
 <a id="mvp-046"></a>
-### MVP-046 — Run the native OS CI matrix
+### MVP-046 — Run Ubuntu CI and verify release targets
 
 - [ ] **Status:** Workflow implemented. Native run evidence pending.
 - **Owner:** Developer
-- **Description:** Add native Ubuntu and macOS jobs for install, validation, build, and browser flow.
-- **DoD:** Jobs use pinned toolchain, lockfile installs, and available native runners; core/CLI checks, boundary fixtures, and Chromium flow pass; OS-specific sandbox probes have reproducible evidence; unsupported environments are not claimed supported.
-- **Example:** A pull request runs the same digest and source-selection fixtures on Linux and macOS.
+- **Description:** Run routine CI on Ubuntu, including learner image and workflow checks. Verify macOS manually on the release target.
+- **DoD:** Ubuntu CI uses the pinned toolchain and lockfile. Core and CLI checks, boundary fixtures, Chromium, and the learner image checks pass. Record evidence from the manual macOS release checks and platform sandbox probes before claiming OS support.
+- **Example:** A pull request runs the source-selection fixtures, Chromium flow, dependency audit, and an image smoke test with synthetic evidence.
 - **Dependencies:** [MVP-002](#mvp-002), [MVP-020](#mvp-020), [MVP-040](#mvp-040), [MVP-044](#mvp-044)
 - **References:** [Delivery plan](MVP_DELIVERY_PLAN.md), [Review decisions](MVP_REVIEW_DECISIONS.md), [Test plan](TEST_PLAN.md)
-- **Completion evidence:** The [Native CI workflow](../.github/workflows/native-ci.yml) passed actionlint. On Debian 12 x86-64, `npm run check` passed all 274 tests, and a clean `npm ci` install passed all 14 Chromium tests. The Ubuntu Base archive matched its pinned digest. Hosted Ubuntu 24.04 and macOS 15 job results and the manual Lima VZ boundary evidence remain pending.
+- **Completion evidence:** On Debian 12 x86-64, `npm run check` passed all 274 tests, and a clean `npm ci` install passed all 14 Chromium tests. The Ubuntu Base archive matched its pinned digest. Hosted [Ubuntu CI](../.github/workflows/native-ci.yml) and manual macOS release evidence remain pending.
 
 <a id="mvp-047"></a>
 ### MVP-047 — Write and exercise the installation guide

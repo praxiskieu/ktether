@@ -280,7 +280,7 @@ test("serves the quiz APIs and production page and releases the port on SIGINT",
     if (!entryScript) throw new Error("The production page should reference a built script.");
     const script = await fetch(new URL(entryScript, url));
     expect(script.status).toBe(200);
-    expect(await script.text()).toContain("Practice quizzes");
+    expect(await script.text()).toContain("Practice what matters");
 
     const authority = `${host}:${port}`;
     for (const { path, headers } of [

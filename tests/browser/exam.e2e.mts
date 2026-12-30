@@ -33,6 +33,7 @@ test("keeps Exam answers and flags until final submission", async ({ page, learn
   await page.getByRole("button", { name: `Exam for ${quiz.quiz.title}` }).click();
   await expect(page.getByText("Question 1 of 2")).toBeVisible();
   await expect(page.getByRole("timer")).toBeVisible();
+  await expect(page.locator(".question-id")).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Submit answer" })).toHaveCount(0);
   const home = page.getByRole("button", { name: "Home", exact: true });
   await home.click();
@@ -64,17 +65,22 @@ test("keeps Exam answers and flags until final submission", async ({ page, learn
   await navigator.getByRole("button", { name: "Review and submit" }).click();
   await submission.getByRole("button", { name: "Submit exam" }).click();
   await expect(page.getByRole("heading", { name: "Exam results" })).toBeFocused();
-  await expect(page.getByRole("definition").first()).toHaveText(/^50%\s*1\/2 correct/);
+  await expect(page.locator(".exam-score-ring")).toHaveText("50%");
+  await expect(page.getByRole("heading", { name: "Exam results" })).toHaveAccessibleDescription(/1 of 2 correct/);
   await expect(page.getByText("Did not pass")).toBeVisible();
   await expect(page.getByText("Skipped", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "See details" }).click();
   await resultReview(page).getByRole("button", { name: quiz.questions[0].prompt, exact: true }).click();
+  await expect(page.locator(".question-id")).toHaveText(quiz.questions[0].id);
   const questionReview = page.getByRole("navigation", { name: "Result review navigation" });
   expect(await questionReview.getByRole("button").allTextContents()).toEqual(["Previous question", "Back to results", "Next question"]);
   await expect(questionReview.getByRole("button", { name: "Previous question" })).toBeDisabled();
   await questionReview.getByRole("button", { name: "Next question" }).click();
   await expect(page.getByRole("heading", { name: "Skipped", exact: true })).toBeVisible();
-  await expect(page.getByText("Correct answer", { exact: true })).toHaveCount(quiz.questions[1].correctChoiceIds.length);
+  const correct = page.locator(".answer-row.answer-correct input");
+  await expect(correct).toHaveCount(quiz.questions[1].correctChoiceIds.length);
+  await expect(correct.first()).toHaveAccessibleDescription("Correct choice.");
+  await expect(page.getByText("Correct answer", { exact: true })).toHaveCount(0);
   await expect(questionReview.getByRole("button", { name: "Next question" })).toBeDisabled();
   await questionReview.getByRole("button", { name: "Back to results" }).click();
   await expect(resultReview(page).getByRole("button", { name: quiz.questions[1].prompt, exact: true })).toBeFocused();
@@ -83,6 +89,9 @@ test("keeps Exam answers and flags until final submission", async ({ page, learn
 test("sets proportional length and passes an 80% custom Exam", async ({ page, learner }, info) => {
   const { quiz, url } = learner;
   const other = topic(quiz, "deployment", "Deployment drills", 75);
+  const multiple = other.questions[1];
+  multiple.choices.push({ id: "d", text: "Use the incident notes for the failure record" });
+  multiple.correctChoiceIds.push("d");
   await learner.publish(other);
   await page.goto(url);
   await page.getByRole("button", { name: "Start exam", exact: true }).click();
@@ -104,12 +113,16 @@ test("sets proportional length and passes an 80% custom Exam", async ({ page, le
   await expectFullExamShell(page);
   await page.screenshot({ path: info.outputPath("exam-question.png"), fullPage: true });
   for (const question of [...other.questions.slice(0, 3), quiz.questions[0]]) {
+    if (question === multiple) {
+      await expect(page.getByRole("group", { name: question.prompt, exact: true })).toHaveAccessibleDescription("Choose three answers.");
+    }
     await correctAnswer(page, question);
     await navigation(page).getByRole("button", { name: "Next question" }).click();
   }
   await navigation(page).getByRole("button", { name: "Review and submit" }).click();
   await page.getByRole("dialog", { name: "Review your exam" }).getByRole("button", { name: "Submit exam" }).click();
-  await expect(page.getByRole("definition").first()).toHaveText(/^80%\s*4\/5 correct/);
+  await expect(page.locator(".exam-score-ring")).toHaveText("80%");
+  await expect(page.getByRole("heading", { name: "Exam results" })).toHaveAccessibleDescription(/4 of 5 correct/);
   await expect(page.getByText("Passed", { exact: true })).toBeVisible();
   await expectFullExamShell(page);
   await page.screenshot({ path: info.outputPath("exam-results.png"), fullPage: true });

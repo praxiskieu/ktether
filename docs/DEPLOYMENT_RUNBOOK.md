@@ -40,7 +40,7 @@ Expect `v26.15.1` and `11.21.3`. Run `npm run check` for lint, build, type check
 
 ## Try the offline demo
 
-Run `npm run demo` and open the printed URL on `127.0.0.1`. Pick **Retry procedure**, **Deployment rollback**, or **Incident handoff**. Submit both Practice questions, then select **View summary** and **Show questions** to revisit an answer and expand **Source evidence**. Press Ctrl+C to stop the server and remove the demo's temporary workspace. If port 4317 is busy, run `npm run demo -- --port 4318`.
+Run `npm run demo` and open the printed URL on `127.0.0.1`. Pick **Retry procedure**, **Deployment rollback**, or **Incident handoff**. Submit both Practice questions, then select **View summary**. Open a question from the summary to revisit its answer and expand **Source evidence**. Press Ctrl+C to stop the server and remove the demo's temporary workspace. If port 4317 is busy, run `npm run demo -- --port 4318`.
 
 ## Run the learner app in Docker
 
@@ -54,7 +54,7 @@ docker run --rm --name ktether -p 127.0.0.1:4317:4317 \
   ktether:local
 ```
 
-Open [Practice quizzes](http://127.0.0.1:4317/) and confirm your approved exports appear. The mount source must already exist. Omit the mount to use the bundled quizzes. The image runs as UID and GID `1000:1000`. If your mounted exports are owned by a different regular user, set a readable runtime UID and GID with Docker's `--user` option. Ktether writes exports with owner-only permissions, so use a suitable runtime identity or grant access to that identity. [Docker bind mounts](https://docs.docker.com/engine/storage/bind-mounts/)
+Open the [learner catalogue](http://127.0.0.1:4317/) and confirm your approved exports appear. The mount source must already exist. Omit the mount to use the bundled quizzes. The image runs the learner with Node as UID and GID `1000:1000`. npm and npx are build tools. If your mounted exports are owned by a different regular user, set a readable runtime UID and GID with Docker's `--user` option. Ktether writes exports with owner-only permissions, so use a suitable runtime identity or grant access to that identity. [Docker bind mounts](https://docs.docker.com/engine/storage/bind-mounts/)
 
 | Runtime setting | Default | Purpose |
 | --- | --- | --- |
@@ -68,6 +68,10 @@ Open [Practice quizzes](http://127.0.0.1:4317/) and confirm your approved export
 - **Kubernetes and Helm**. Use the image in a Deployment with a Service targeting port `4317`. Mount a read-only directory of regular published JSON files and configure the accepted ingress host. When provisioning from projected ConfigMaps or Secrets, copy the files into a regular directory before the server starts, since the package loader rejects symbolic links. A TCP probe on the container port checks whether it is listening. [Kubernetes probes](https://kubernetes.io/docs/concepts/workloads/pods/probes/)
 
 For a shared deployment, grant access at the ingress or platform and mount only the packages approved for that audience. The browser receives question content, answers, and evidence metadata.
+
+### Verify the image in CI
+
+The [Learner image job](../.github/workflows/native-ci.yml) runs Docker build checks and builds a disposable image from the checked-out revision with a synthetic demo export. Its smoke test uses in-container loopback to check health, UID and GID, the browser asset, and the catalogue and quiz endpoints. Grype fails the job for image vulnerabilities rated high or critical with a fix available. The dependency audit gates on high and critical npm advisories. [Docker build checks](https://docs.docker.com/build/checks/) · [Anchore scan inputs](https://github.com/anchore/scan-action#action-inputs) · [npm audit threshold](https://docs.npmjs.com/cli/npm-audit/#audit-level)
 
 ## Exercise installation through restore
 
@@ -166,8 +170,8 @@ Use the [synthetic configuration](../examples/retry-runbook/README.md) as a fiel
 
 ## Loading an updated content package
 
-1. Run the local source change check. Record which approved question IDs cite changed files.
-2. Ask the engineering team to review affected questions. If a question's answer, explanation, or evidence is edited, clear its prior approval. Use a new quiz `contentVersion` for changed quiz content.
+1. Run the local source change check against the published package. Record which approved question IDs cite changed files.
+2. Follow the [existing-quiz workflow](CONTENT_GENERATION_WORKFLOW.md#update-an-existing-quiz) to refresh affected questions or add coverage for a feature. Get engineering approval for new or changed questions, confirm which question IDs will ship, and set a new quiz `contentVersion` for the updated package.
 3. Run final validation and export again. After a successful export, [back up the workspace](#backup).
 4. Request the catalogue and quiz detail again. Confirm that the API returns the new `contentVersion` and expected question IDs without restarting the server. An open attempt uses the package loaded when that attempt started.
 
@@ -249,6 +253,6 @@ Remove only the matching lock after confirming that the writer has stopped. For 
 | --- | --- |
 | Debian 12 x86-64 | Clean checkout `ab43c8b` with Git 2.39.5, Node.js 26.15.1, npm 11.21.3, and Chromium 161.0.8219.4. Install, collect, stage, validation, review preview and cancellation, export with synthetic fixture approvals, source-change reporting, backup, and restore passed. Chromium completed both the original quiz and the restored quiz with the original sources offline for the restore check. |
 | Ubuntu 24.04 x86-64 | Native CI and operator walkthrough pending. |
-| macOS 15 arm64 | Native CI and operator walkthrough pending. macOS 14 also has no recorded installation walkthrough. |
+| macOS 15 arm64 | Manual release-target verification and operator walkthrough pending. macOS 14 also has no recorded installation walkthrough. |
 
-Record the application revision, OS version and architecture, Git, Node.js, npm, and browser versions. Ask a second operator to follow the guide through restore on each release target and record any steps that needed help. The [Native CI workflow](../.github/workflows/native-ci.yml) provides automated checks alongside this walkthrough. Private AI drafting has its own verification requirements in the platform drafting runbooks.
+Record the application revision, OS version and architecture, Git, Node.js, npm, and browser versions. Ask a second operator to follow the guide through restore on each release target and record any steps that needed help. The [Native CI workflow](../.github/workflows/native-ci.yml) provides automated Ubuntu checks. On macOS, run `npm ci`, `npm run check`, and `npm run test:e2e` when verifying the release target. Follow the platform drafting runbooks for private AI drafting verification.

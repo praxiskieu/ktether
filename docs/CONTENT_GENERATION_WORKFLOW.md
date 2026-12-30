@@ -123,6 +123,28 @@ Add `--apply` to display the candidate and record the decision after confirmatio
 
 Rejected questions stay out of the learner package. A question that needs changes remains a draft until it is corrected and reviewed again. If an approved question's answer, explanation, or evidence changes, clear its approval and request engineering review again.
 
+#### Review a batch
+
+Use `--all-drafts` to select questions that have no review decision yet. To leave a question out, add `--exclude <id>` to both commands for each excluded ID. Save the preview and independently review every selected question, answer, explanation, and evidence excerpt.
+
+```bash
+draft="./drafts/quiz.draft.json"
+config="./quiz.config.json"
+reviewer="Your Name"
+preview=$(mktemp)
+
+ktether review --input "$draft" --config "$config" \
+  --all-drafts --decision approved --reviewer "$reviewer" > "$preview"
+```
+
+After review, run the apply command in an interactive terminal and type the displayed confirmation, such as `approve 50`. Generate a new preview if the draft, decision, reviewer, or selected evidence changes. The CLI records one decision per question and saves the batch atomically.
+
+```bash
+ktether review --input "$draft" --config "$config" \
+  --all-drafts --decision approved --reviewer "$reviewer" \
+  --apply --from-preview "$preview"
+```
+
 ### 6. Validate and export
 
 Run final validation against the reviewed JSON, then publish the approved package.
@@ -147,6 +169,21 @@ ktether check-sources --input ./published/quiz-1.json --config ./quiz.config.jso
 ```
 
 The command compares current file bytes with the fingerprints stored in the published package. It lists affected question IDs for changed, missing, or unreadable evidence, including evidence cited only by a linked process. A new Git commit with unchanged bytes needs no evidence review. The report leaves approvals, evidence versions, and the published package intact. Regenerated or edited questions need a new content version and engineering approval before a new package is exported.
+
+## Update an existing quiz
+
+Find the existing quiz ID, the project configuration, and the current published JSON if available. Use a new copy of the authoring file for revisions. If the working file is missing, look for it in the workspace backup. The published file is a comparison baseline and the input for `check-sources`. Export requires a reviewed authoring file.
+
+Run the [source change check](#7-check-for-source-changes) before changing a published quiz. For an unpublished quiz, run authoring validation with its existing manifest to identify stale citations. For linked sources, obtain a fresh snapshot through an authorized route when checking the live document. The CLI compares local bytes. A clean report confirms the existing citations match their recorded versions. The creator still decides whether the quiz covers a new feature.
+
+| Request | What to do |
+| --- | --- |
+| Refresh outdated sources | Confirm which current documents are authoritative. Recollect and stage them. Revisit the reported questions using the new evidence, and verify each affected answer, explanation, and exact citation location. Keep the question ID when it still tests the same concept. A new evidence version needs fresh review even when the wording stays the same. Report unsupported questions and missing sources for resolution. |
+| Add questions for a new feature | Map the new feature to the existing quiz's coverage and confirm the extra question count and source selection. Keep the sources required by retained questions. Recollect and stage the selection, reserve unused IDs, and draft only the requested additions. Append them to the existing `quiz.questionIds` in the intended learner order. Refresh any affected existing questions identified by the source check as part of the same revision. |
+
+Validate the new or revised questions in a draft-only file with `ktether validate --stage draft` and the same configuration used for staging. When merging locally, keep the quiz and topic IDs. Preserve an existing approval only when the reviewed question, topic, linked process, and cited source records are identical and the evidence still checks out. For example, preserve an unchanged cited record's original Git commit metadata rather than replacing it during recollection. Changing the shared topic or linked process can affect the whole quiz. Put new or changed questions in `review: {"status":"draft"}` and resolve their evidence gaps before human approval.
+
+Validate the mixed authoring file with `ktether validate --stage reviewed` to check the retained approvals. A human reviews the new or revised questions and records the decisions with `ktether review --apply`. Compare retained, added, and omitted question IDs with the current published package when one exists. The exporter leaves drafts and rejected questions out, so resolve any unexpected omissions before publishing. Use a new `quiz.contentVersion` when published membership, order, content, or cited evidence changes. Then run [reviewed validation and export](#6-validate-and-export) and verify the new version and question count in the catalogue.
 
 ## Ready-to-use checklist
 

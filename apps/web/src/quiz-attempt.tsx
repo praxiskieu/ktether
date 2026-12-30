@@ -25,6 +25,7 @@ export function QuizAttempt({ session, leaving, onProtect, onRetake }: QuizAttem
   const [submitting, setSubmitting] = useState(false);
   const [reviewPosition, setReviewPosition] = useState<number>();
   const [returnedFrom, setReturnedFrom] = useState<number>();
+  const [practiceDetailed, setPracticeDetailed] = useState(false);
   const [deadline] = useState(() => Date.now() + total * examSecondsPerQuestion * 1000);
   const [seconds, setSeconds] = useState(total * examSecondsPerQuestion);
   const questionPanel = useRef<HTMLElement>(null);
@@ -132,8 +133,11 @@ export function QuizAttempt({ session, leaving, onProtect, onRetake }: QuizAttem
     return <QuizResults
       session={session}
       outcomes={outcomes}
+      selections={selections}
       flags={flags}
       reviewedIndex={returnedFrom}
+      practiceDetailed={practiceDetailed}
+      onPracticeDetails={setPracticeDetailed}
       onReview={setReviewPosition}
       onRetake={onRetake}
     />;
